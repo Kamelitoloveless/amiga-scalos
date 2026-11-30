@@ -201,14 +201,20 @@ else
 # AmigaOS GCC
 ##############################################################################
 
-CC 		=	m68k-amigaos-gcc
-#AS 		=	m68k-amigaos-as
-AS		=	SYS:bin/PhxAss
-LD 		=	m68k-amigaos-ld
-AR		=	m68k-amigaos-ar
-RANLIB		=	m68k-amigaos-ranlib
-STRIP		=	m68k-amigaos-strip
-DUMP		=	m68k-amigaos-objdump
+ifndef AMIGA_CROSS_PREFIX
+	AMIGA_CROSS_PREFIX := /home/kamelito/ApolloCrossDev/Compilers/GCC-6.50-Dev
+endif
+
+AMIGA_TARGET_PREFIX := $(AMIGA_CROSS_PREFIX)/m68k-amigaos
+AMIGA_BIN_PREFIX := $(AMIGA_CROSS_PREFIX)/bin
+
+CC 		=	$(AMIGA_BIN_PREFIX)/m68k-amigaos-gcc
+AS		=	$(AMIGA_BIN_PREFIX)/m68k-amigaos-as
+LD 		=	$(AMIGA_BIN_PREFIX)/m68k-amigaos-ld
+AR		=	$(AMIGA_BIN_PREFIX)/m68k-amigaos-ar
+RANLIB		=	$(AMIGA_BIN_PREFIX)/m68k-amigaos-ranlib
+STRIP		=	$(AMIGA_BIN_PREFIX)/m68k-amigaos-strip
+DUMP		=	$(AMIGA_BIN_PREFIX)/m68k-amigaos-objdump
 
 CODETYPE	=	M68K
 
@@ -221,12 +227,19 @@ OPTIONS		=	-noixemul -msoft-float -fno-strict-aliasing
 
 OPTIMIZE	=	-O2 -fomit-frame-pointer 
 
-INCLUDES	=	-I$(TOPLEVEL)/include -Igg:include -Iinclude:
+INCLUDES	=	-I$(TOPLEVEL)/include \
+			-I$(AMIGA_TARGET_PREFIX)/include \
+			-I$(AMIGA_TARGET_PREFIX)/clib2/include \
+			-I$(AMIGA_TARGET_PREFIX)/libnix/include \
+			-I$(AMIGA_TARGET_PREFIX)/ndk-include \
+			-I$(AMIGA_TARGET_PREFIX)/ndk13-include
 
 DEBUG		=	-g
 
 LFLAGS		=	-noixemul -L $(TOPLEVEL)/68k-gcc-lib \
-			-Lgg:lib -Lgg:lib/libnix
+			-L$(AMIGA_TARGET_PREFIX)/lib \
+			-L$(AMIGA_TARGET_PREFIX)/libnix/lib \
+			-L$(AMIGA_TARGET_PREFIX)/clib2/lib
 
 CFLAGS		=	$(WARNINGS) $(OPTIMIZE) $(DEBUG) $(CPU) $(OPTIONS) $(INCLUDES) -I.
 
@@ -234,12 +247,11 @@ SFLAGS		=	--strip-all --strip-unneeded --remove-section .comment
 
 DFLAGS	 	=	 --syms --reloc --disassemble-all
 
-ASFLAGS		=	quiet m=68020 linedebug opt=NRQB i=sc:Assembler_Headers/
+ASFLAGS		=
 
-LIBPATH	 	= 	gg:lib
+LIBPATH	 	=	$(AMIGA_TARGET_PREFIX)/libnix/lib
 
-STARTUP 	= 	$(LIBPATH)/libnix/ncrt0.o 
-#STARTUP 	= 	$(LIBPATH)/libnix/detach.o gg:lib/asm_debug.o 
+STARTUP 	=	$(LIBPATH)/ncrt0.o
 
 OBJDIR		=	.obj_os3
 BINDIR		=	.bin_os3
@@ -267,7 +279,9 @@ MKDIR		=	mkdir
 LN		=	ln
 SED		=	sed
 CATCOMP		=	CatComp
-FLEXCAT		=	flexcat
+ifndef FLEXCAT
+	FLEXCAT		=	/home/kamelito/ApolloOS/bin/linux-x86_64/tools/flexcat
+endif
 
 ##############################################################################
 
