@@ -29,7 +29,6 @@ $(BINDIR):
 #endef
 
 define build_subdir
-@$(MKDIR) -p $(1)/$(OBJDIR) $(1)/$(BINDIR);
 $(MAKE) -s --directory=$(1) --file="makefile-new" TOPLEVEL="$(TOPLEVEL)" $(patsubst %_subdirs,%,$@);
 endef
 
