@@ -19,16 +19,16 @@ BOOL checkfor64bitcommandset(struct IOStdReq *io)
 	UWORD *cmdcheck;
 
 	// newstyle = FALSE;
-	nsdqr.SizeAvailable  = 0;
-	nsdqr.DevQueryFormat = 0;
+	nsdqr.nsdqr_SizeAvailable  = 0;
+	nsdqr.nsdqr_DevQueryFormat = 0;
 
 	io->io_Command = NSCMD_DEVICEQUERY;
 	io->io_Length  = sizeof(nsdqr);
 	io->io_Data    = (APTR)&nsdqr;
 	error = DoIO((struct IORequest *)io);
 	if ((!error) && (io->io_Actual >= 16) &&
-		(nsdqr.SizeAvailable == io->io_Actual) &&
-		(nsdqr.DeviceType == NSDEVTYPE_TRACKDISK))
+		(nsdqr.nsdqr_SizeAvailable == io->io_Actual) &&
+		(nsdqr.nsdqr_DeviceType == NSDEVTYPE_TRACKDISK))
 		{
 		// Ok, this must be a new style trackdisk device
 		// newstyle = TRUE;
@@ -36,7 +36,7 @@ BOOL checkfor64bitcommandset(struct IOStdReq *io)
 		// Is it safe to use 64 bits with this driver? We can reject
 		// bad mounts pretty easily via this check!
 
-		for(cmdcheck = nsdqr.SupportedCommands; *cmdcheck; cmdcheck++)
+		for(cmdcheck = nsdqr.nsdqr_SupportedCommands; *cmdcheck; cmdcheck++)
 		if(*cmdcheck == NSCMD_TD_READ64)
 			does64bit = TRUE;
 			// This trackdisk style device supports the complete
