@@ -11,8 +11,15 @@ __default_rule:	all
 
 define run-cc
 $(ECHO) "Compile $(notdir $<)"
+	@$(MKDIR) -p $(OBJDIR)
 $(CC) $(DEFINES) $(CFLAGS) -c $< -o $(OBJDIR)/$*.o
 endef
+
+$(OBJDIR):
+	$(MKDIR) -p $(OBJDIR)
+
+$(BINDIR):
+	$(MKDIR) -p $(BINDIR)
 
 #define run-cc-deps
 #$(ECHO) "Compile $(notdir $<)"
@@ -22,27 +29,32 @@ endef
 #endef
 
 define build_subdir
+@$(MKDIR) -p $(1)/$(OBJDIR) $(1)/$(BINDIR);
 $(MAKE) -s --directory=$(1) --file="makefile-new" TOPLEVEL="$(TOPLEVEL)" $(patsubst %_subdirs,%,$@);
 endef
 
 $(OBJDIR)/%.d :: %.c
 	-@$(ECHO) "Update dependencies for $<"; \
+	$(MKDIR) -p $(OBJDIR); \
 	set -e; rm -f $@; \
 	$(CC) -MM $(DEFINES) $(CFLAGS) $< > $@.$$$$; \
 	sed 's,\($*\)\.o[ :]*,$(OBJDIR)/\1.o $@ : ,g' < $@.$$$$ > $@; \
 	rm -f $@.$$$$
 
 
-$(OBJDIR)/%.o: %.c
+$(OBJDIR)/%.d :: %.c | $(OBJDIR)
+
+
+$(OBJDIR)/%.o: %.c | $(OBJDIR)
 	@$(run-cc)
 	
-$(OBJDIR)/%.o : %.asm
+$(OBJDIR)/%.o : %.asm | $(OBJDIR)
 	@$(ECHO) "Assemble $<"
 	@$(AS) $(ASFLAGS) $< TO $(OBJDIR)/$*.obj
 	@hunk2aout $(OBJDIR)/$*.obj >/dev/null
 	@mv obj.0000.* $@
 
-$(OBJDIR)/%.o : %.s
+$(OBJDIR)/%.o : %.s | $(OBJDIR)
 	@$(ECHO) "Assemble $<"
 	@$(AS) $(ASFLAGS) $< TO $(OBJDIR)/$*.obj
 	@hunk2aout $(OBJDIR)/$*.obj >/dev/null

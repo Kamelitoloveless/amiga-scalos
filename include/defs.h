@@ -2335,7 +2335,7 @@
 	//======================================================
 
 	#define	M68KFUNC_PROTO(name, libbase, returntype) 	\
-		SAVEDS(returntype##) ASM INTERRUPT name##(REG(a6, struct Library *libbase##))
+		SAVEDS(returntype) ASM INTERRUPT name(REG(a6, struct Library *libbase))
 
 	#define	M68KFUNC_P1_PROTO(returntype, funcname, 	\
 			register1, type1, name1) 		\
