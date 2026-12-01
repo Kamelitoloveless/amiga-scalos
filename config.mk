@@ -231,8 +231,7 @@ INCLUDES	=	-I$(TOPLEVEL)/include \
 			-I$(AMIGA_TARGET_PREFIX)/include \
 			-I$(AMIGA_TARGET_PREFIX)/clib2/include \
 			-I$(AMIGA_TARGET_PREFIX)/libnix/include \
-			-I$(AMIGA_TARGET_PREFIX)/ndk-include \
-			-I$(AMIGA_TARGET_PREFIX)/ndk13-include
+			-I$(AMIGA_TARGET_PREFIX)/ndk-include
 
 DEBUG		=	-g
 
@@ -258,7 +257,9 @@ BINDIR		=	.bin_os3
 
 ##############################################################################
 
-DEFINES		=	-D$(CODETYPE) -DSVN_VERSION=$(SVNVERSION)
+DEFINES		=	-D$(CODETYPE) \
+			-D__UtilityBase=UtilityBase \
+			-DSVN_VERSION=$(SVNVERSION)
 
 ##############################################################################
 # End of AmigaOS GCC

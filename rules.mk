@@ -62,6 +62,12 @@ $(OBJDIR)/%.o : %.s | $(OBJDIR)
 nodebug:
 	-@splat -s -o "d2(" "d1(" "#?.c"
 
-all_subdirs clean_subdirs install_subdirs nodebug_subdirs:
+all_subdirs:
+	@find $(TOPLEVEL) -type f -name makefile-new -exec dirname {} \; | sort -u | while IFS= read -r dir; do \
+		$(MKDIR) -p "$$dir/$(OBJDIR)" "$$dir/$(BINDIR)"; \
+	done
+	@$(foreach subdir,$(SUBDIRS),$(call build_subdir,$(subdir))) true
+
+clean_subdirs install_subdirs nodebug_subdirs:
 	@$(foreach subdir,$(SUBDIRS),$(call build_subdir,$(subdir))) true
 

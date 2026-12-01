@@ -187,7 +187,7 @@ static STRPTR ScaFormatString(CONST_STRPTR FormatString, STRPTR Buffer, size_t M
 static M68KFUNC_P3_PROTO(void, FormatDateHookFunc,
 	A0, struct Hook *, theHook,
 	A2, struct Locale *, locale,
-	A1, char, ch);
+	A1, ULONG, ch);
 
 static void ByteCount(STRPTR Buffer, size_t BuffLen, LONG NumBlocks, LONG BytesPerBlock);
 static char TextDeviceUsed[128];
@@ -1226,7 +1226,7 @@ static STRPTR ScaFormatString(CONST_STRPTR formatString, STRPTR Buffer, size_t M
 static M68KFUNC_P3(void, FormatDateHookFunc,
 	A0, struct Hook *, theHook,
 	A2, struct Locale *, locale,
-	A1, char, ch)
+	A1, ULONG, ch)
 {
 	struct FormatDateHookData *fd = (struct FormatDateHookData *) theHook->h_Data;
 

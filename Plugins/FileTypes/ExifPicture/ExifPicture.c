@@ -376,6 +376,22 @@ static struct SignalSemaphore MemPoolSemaphore;
 
 //---------------------------------------------------------------------------------------
 
+size_t stccpy(char *dest, const char *src, size_t MaxLen)
+{
+	size_t Count = 0;
+
+	if (dest && src && MaxLen)
+	{
+		while (*src && Count + 1 < MaxLen)
+		{
+			dest[Count++] = *src++;
+		}
+		dest[Count] = '\0';
+	}
+
+	return Count;
+}
+
 struct DosLibrary *DOSBase;
 T_UTILITYBASE UtilityBase;
 T_LOCALEBASE LocaleBase;
@@ -430,7 +446,7 @@ static void ScaFormatDate(struct DateTime *dt, ULONG DayMaxLen, ULONG DateMaxLen
 static M68KFUNC_P3_PROTO(void, FormatDateHookFunc,
 	A0, struct Hook *, theHook,
 	A2, struct Locale *, locale,
-	A1, char, ch);
+	A1, ULONG, ch);
 
 static struct FileInfoBlock fib;
 static BOOL FibValid = FALSE;
@@ -957,7 +973,7 @@ static void ScaFormatDate(struct DateTime *dt, ULONG DayMaxLen, ULONG DateMaxLen
 static M68KFUNC_P3(void, FormatDateHookFunc,
 	A0, struct Hook *, theHook,
 	A2, struct Locale *, locale,
-	A1, char, ch)
+	A1, ULONG, ch)
 {
 	struct FormatDateHookData *fd = (struct FormatDateHookData *) theHook->h_Data;
 

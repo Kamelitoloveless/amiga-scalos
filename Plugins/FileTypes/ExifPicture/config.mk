@@ -64,7 +64,12 @@ else
 
 INCLUDES	+=	#
 
-LFLAGS	+=	-lmempools \
+LFLAGS	+=	-nostartfiles \
+		-lm \
+		-lgcc \
+		-lnix \
+		-lnixmain \
+		-lmempools \
 		-ldebug \
 		-lamiga21 \
 		-lamiga \

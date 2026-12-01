@@ -295,7 +295,7 @@ static void ScaFormatDate(struct DateTime *dt, ULONG DayMaxLen, ULONG DateMaxLen
 static M68KFUNC_P3_PROTO(void, FormatDateHookFunc,
 	A0, struct Hook *, theHook,
 	A2, struct Locale *, locale,
-	A1, char, ch);
+	A1, ULONG, ch);
 static void BtoCstring(BSTR bstr, STRPTR Buffer, size_t BuffLen);
 static void ByteCount(STRPTR Buffer, size_t BuffLen, LONG NumBlocks, LONG BytesPerBlock);
 static UBYTE MakePrintable(UBYTE ch);
@@ -4001,7 +4001,7 @@ static void ScaFormatDate(struct DateTime *dt, ULONG DayMaxLen, ULONG DateMaxLen
 static M68KFUNC_P3(void, FormatDateHookFunc,
 	A0, struct Hook *, theHook,
 	A2, struct Locale *, locale,
-	A1, char, ch)
+	A1, ULONG, ch)
 {
 	struct FormatDateHookData *fd = (struct FormatDateHookData *) theHook->h_Data;
 

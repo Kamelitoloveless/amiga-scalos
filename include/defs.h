@@ -46,7 +46,7 @@
 	#define	LIB_SAVEDS(x)	SAVEDS(x)
 
 	#define	COMPILER_STRING	" (VBCC)";
-	#define	T_UTILITYBASE	struct UtilityBase *
+	#define	T_UTILITYBASE	struct Library *
 	#define	T_INPUTBASE	struct Device *
 	#define	WBENCHMSG	WBenchMsg
 	#define	T_LOCALEBASE	struct LocaleBase *
@@ -167,7 +167,7 @@
 	#define	ALIGNED		__aligned
 
 	#define	T_LOCALEBASE	struct LocaleBase *
-	#define	T_UTILITYBASE	struct UtilityBase *
+	#define	T_UTILITYBASE	struct Library *
 	#define	T_INPUTBASE	struct Device *
 	#define T_REXXSYSBASE   struct RxsLib *
 	#define T_TIMERBASE	struct Device *
@@ -2714,7 +2714,7 @@
 	//=======================================================
 
 	#define	CALLM68KFUNC(name, libbase) 			\
-		name##(libbase)
+		name(libbase)
 
 	#define	CALLM68KFUNC_P1(funcname, register1, arg1)	\
 		funcname(arg1);

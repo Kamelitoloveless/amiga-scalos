@@ -828,7 +828,7 @@ WORD HandleMainMessages(void)
 static M68KFUNC_P3(void, FormatDateHookFunc,
 	A0, struct Hook *, theHook,
 	A2, struct Locale *, locale,
-	A1, char, ch)
+	A1, ULONG, ch)
 {
 	struct FormatDateHookData *fd = (struct FormatDateHookData *) theHook->h_Data;
 
