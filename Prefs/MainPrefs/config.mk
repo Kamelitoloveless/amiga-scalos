@@ -56,8 +56,7 @@ else
 # remove "-msmall-code"
 OPTIMIZE	=	-O3 -fomit-frame-pointer
 
-LFLAGS	+=	-lstack \
-		-lnix \
+LFLAGS	+=	-lnix \
 		-lnixmain \
 		-lamiga21 \
 		-lamiga \

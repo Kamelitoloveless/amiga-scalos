@@ -2,10 +2,6 @@
 // $Date$
 // $Revision$
 
-#ifdef __AROS__
-#define MUIMASTER_YES_INLINE_STDARG
-#endif
-
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -34,6 +30,7 @@
 #endif
 
 #include <openssl/pem.h>
+#include <openssl/evp.h>
 #include <scalos/scalos.h>
 
 #define	CURL_DISABLE_TYPECHECK
@@ -189,8 +186,7 @@ static void AslIntuiMsgHookFunc(struct Hook *hook, Object *o, Msg msg);
 static void UpdateSelectedCount(void);
 static int CheckForUpdatesProgressFunc(void *clientp, double dltotal, double dlnow, double ultotal, double ulnow);
 static int PerformUpdateProgressFunc(void *clientp, double dltotal, double dlnow, double ultotal, double ulnow);
-static BOOL CalculateFileHash(CONST_STRPTR Filename, unsigned char *digest);
-static RSA* GetScalosPublicKey(void);
+static EVP_PKEY *GetScalosPublicKey(void);
 static BOOL VerifyFileSignature(CONST_STRPTR FileName, CONST_STRPTR SignatureString);
 static BOOL VerifyVersionsFileSignature(const struct VersionFileHandle *vfhFile, const struct VersionFileHandle *vfhSig);
 static void decodeblock(const unsigned char in[4], unsigned char out[3]);
@@ -335,7 +331,7 @@ static struct MUI_CustomClass *myComponentsNListClass;
 #define myComponentsNListObject NewObject(myComponentsNListClass->mcc_Class, 0
 #endif
 
-static RSA *ScalosPubKeyRSA;		// Scalos Public key for signature verification
+static EVP_PKEY *ScalosPubKey;		// Scalos public key for signature verification
 
 //----------------------------------------------------------------------------
 
@@ -855,10 +851,10 @@ static VOID fail(APTR APP_Main, CONST_STRPTR str, int rc)
 		MUI_FreeAslRequest(SaveLogAslRequest);
 		SaveLogAslRequest = NULL;
 		}
-	if (ScalosPubKeyRSA)
+	if (ScalosPubKey)
 		{
-		RSA_free(ScalosPubKeyRSA);
-		ScalosPubKeyRSA = NULL;
+		EVP_PKEY_free(ScalosPubKey);
+		ScalosPubKey = NULL;
 		}
 	if (ContextMenuComponents)
 		{
@@ -961,8 +957,8 @@ static BOOL init(void)
 		fail(NULL, "No AmiSSL", 20);
 		}
 
-	ScalosPubKeyRSA	= GetScalosPublicKey();
-	if (NULL == ScalosPubKeyRSA)
+	ScalosPubKey = GetScalosPublicKey();
+	if (NULL == ScalosPubKey)
 		{
 		fail(NULL, "Couldn't get Scalos Public Key!", 20);
 		}
@@ -2767,54 +2763,7 @@ static int PerformUpdateProgressFunc(void *clientp, double dltotal, double dlnow
 
 //----------------------------------------------------------------------------
 
-static BOOL CalculateFileHash(CONST_STRPTR Filename, unsigned char *digest)
-{
-	FILE *fh = NULL;
-	UBYTE *Buffer = NULL;
-	BOOL Success = FALSE;
-
-	d1(KPrintF("%s/%s/%ld: START  Filename=<%s>\n", __FILE__, __FUNC__, __LINE__, Filename));
-
-	do	{
-		size_t nBytes;
-		size_t BuffSize = 4096;
-		SHA_CTX	ctx;
-
-		memset(&ctx, 0, sizeof(ctx));
-		SHA1_Init(&ctx);
-
-		Buffer = malloc(BuffSize);
-		if (NULL == Buffer)
-			break;
-
-		fh = fopen(Filename, "rb");
-		if (NULL == fh)
-			break;
-
-		while ((nBytes = fread(Buffer, 1, BuffSize, fh)) > 0)
-			{
-			d1(KPrintF("%s/%s/%ld: nBytes=%ld\n", __FILE__, __FUNC__, __LINE__, nBytes));
-			SHA1_Update(&ctx, Buffer, nBytes);
-			}
-
-		SHA1_Final(digest, &ctx);
-
-		Success = TRUE;
-		} while (0);
-
-	if (fh)
-		fclose(fh);
-	if (Buffer)
-		free(Buffer);
-
-	d1(KPrintF("%s/%s/%ld: END  Success=%ld\n", __FILE__, __FUNC__, __LINE__, Success));
-
-	return Success;
-}
-
-//----------------------------------------------------------------------------
-
-static RSA *GetScalosPublicKey(void)
+static EVP_PKEY *GetScalosPublicKey(void)
 {
 	static CONST_STRPTR ScalosPubKey =
 		"-----BEGIN PUBLIC KEY-----\n"
@@ -2823,7 +2772,7 @@ static RSA *GetScalosPublicKey(void)
 		"mWE5ZmV1mYH4UxU95zZfCgLDAiQDVp/dMHR5YBcb9MUMWYZGewiQo29yNUbSd+hQ\n"
 		"W595xYqTCIN3lAfezwIDAQAB\n"
 		"-----END PUBLIC KEY-----";
-	RSA *rsa = NULL;
+	EVP_PKEY *pkey = NULL;
 	BIO *bp;
 
 	d1(KPrintF("%s/%s/%ld: START \n", __FILE__, __FUNC__, __LINE__));
@@ -2832,11 +2781,11 @@ static RSA *GetScalosPublicKey(void)
 	d1(KPrintF("%s/%s/%ld:  bp=%08lx\n", __FILE__, __FUNC__, __LINE__, bp));
 	if (bp)
 		{
-		rsa = PEM_read_bio_RSA_PUBKEY(bp, NULL, NULL, NULL);
+		pkey = PEM_read_bio_PUBKEY(bp, NULL, NULL, NULL);
 
-		if (NULL == rsa)
+		if (NULL == pkey)
 			{
-			OpenSSLError(__FUNCTION__, "PEM_read_bio_RSA_PUBKEY");
+			OpenSSLError(__FUNCTION__, "PEM_read_bio_PUBKEY");
 			}
 		BIO_free(bp);
 		}
@@ -2845,9 +2794,9 @@ static RSA *GetScalosPublicKey(void)
 		OpenSSLError(__FUNCTION__, "BIO_new_mem_buf");
 		}
 
-	d1(KPrintF("%s/%s/%ld: END  rsa=%08lx\n", __FILE__, __FUNC__, __LINE__, rsa));
+	d1(KPrintF("%s/%s/%ld: END  pkey=%08lx\n", __FILE__, __FUNC__, __LINE__, pkey));
 
-	return rsa;
+	return pkey;
 }
 
 //----------------------------------------------------------------------------
@@ -2855,16 +2804,20 @@ static RSA *GetScalosPublicKey(void)
 static BOOL VerifyFileSignature(CONST_STRPTR FileName, CONST_STRPTR SignatureString)
 {
 	BOOL Success = FALSE;
+	EVP_MD_CTX *ctx = NULL;
+	FILE *fh = NULL;
+	UBYTE *Buffer = NULL;
 
 	d1(KPrintF("%s/%s/%ld: START  Filename=<%s>\n", __FILE__, __FUNC__, __LINE__, FileName));
 	d1(KPrintF("%s/%s/%ld: SignatureString=<%s>\n", __FILE__, __FUNC__, __LINE__, SignatureString));
 
 	do	{
 		unsigned char signature[128];
-		unsigned char digest[SHA_DIGEST_LENGTH];
-		int rc;
+		size_t nBytes;
+		int rc = 0;
+		BOOL UpdateSuccess = TRUE;
 
-		if (RSA_size(ScalosPubKeyRSA) != sizeof(signature))
+		if (EVP_PKEY_get_size(ScalosPubKey) != sizeof(signature))
 			break;
 
 		if (!Base64Decode(SignatureString, signature, sizeof(signature)))
@@ -2876,21 +2829,40 @@ static BOOL VerifyFileSignature(CONST_STRPTR FileName, CONST_STRPTR SignatureStr
 
 		d1(KPrintF("%s/%s/%ld: signature=%08lx\n", __FILE__, __FUNC__, __LINE__, signature));
 		//ByteDump(signature, sizeof(signature));
-		d1(KPrintF("%s/%s/%ld: digest=%08lx\n", __FILE__, __FUNC__, __LINE__, digest));
-		//ByteDump(digest, sizeof(digest));
-
-		if (!CalculateFileHash(FileName, digest))
+		ctx = EVP_MD_CTX_new();
+		Buffer = malloc(4096);
+		fh = fopen(FileName, "rb");
+		if (NULL == ctx)
 			{
-			d1(KPrintF("%s/%s/%ld:  CalculateFileHash(%s) failed.\n", __FILE__, __FUNC__, __LINE__, FileName));
+			OpenSSLError(__FUNCTION__, "EVP_MD_CTX_new");
+			break;
+			}
+		if (NULL == Buffer || NULL == fh)
+			{
+			d1(KPrintF("%s/%s/%ld: Failed to open or allocate file buffer.\n", __FILE__, __FUNC__, __LINE__));
 			break;
 			}
 
-		d1(KPrintF("%s/%s/%ld:  RSA_size=%ld.\n", __FILE__, __FUNC__, __LINE__, RSA_size(ScalosPubKeyRSA)));
+		if (EVP_DigestVerifyInit(ctx, NULL, EVP_sha1(), NULL, ScalosPubKey) != 1)
+			{
+			OpenSSLError(__FUNCTION__, "EVP_DigestVerifyInit");
+			break;
+			}
 
-		rc = RSA_verify(NID_sha1, digest, sizeof(digest),
-			signature, sizeof(signature), ScalosPubKeyRSA);
+		while ((nBytes = fread(Buffer, 1, 4096, fh)) > 0)
+			{
+			if (EVP_DigestVerifyUpdate(ctx, Buffer, nBytes) != 1)
+				{
+				OpenSSLError(__FUNCTION__, "EVP_DigestVerifyUpdate");
+				UpdateSuccess = FALSE;
+				break;
+				}
+			}
+		if (!UpdateSuccess || ferror(fh))
+			break;
+		rc = EVP_DigestVerifyFinal(ctx, signature, sizeof(signature));
 
-		d1(KPrintF("%s/%s/%ld:  RSA_verify returned %ld.\n", __FILE__, __FUNC__, __LINE__, rc));
+		d1(KPrintF("%s/%s/%ld:  EVP_DigestVerifyFinal returned %ld.\n", __FILE__, __FUNC__, __LINE__, rc));
 
 		if (1 == rc)
 			{
@@ -2898,9 +2870,16 @@ static BOOL VerifyFileSignature(CONST_STRPTR FileName, CONST_STRPTR SignatureStr
 			}
 		else
 			{
-			OpenSSLError(__FUNCTION__, "RSA_verify");
+			OpenSSLError(__FUNCTION__, "EVP_DigestVerifyFinal");
 			}
 		} while (0);
+
+	if (fh)
+		fclose(fh);
+	if (Buffer)
+		free(Buffer);
+	if (ctx)
+		EVP_MD_CTX_free(ctx);
 
 	return Success;
 }
@@ -2913,11 +2892,10 @@ static BOOL VerifyVersionsFileSignature(const struct VersionFileHandle *vfhFile,
 
 	do	{
 		unsigned char signature[128];
-		unsigned char digest[SHA_DIGEST_LENGTH];
-		SHA_CTX	ctx;
-		int rc;
+		EVP_MD_CTX *ctx = NULL;
+		int rc = 0;
 
-		if (RSA_size(ScalosPubKeyRSA) != sizeof(signature))
+		if (EVP_PKEY_get_size(ScalosPubKey) != sizeof(signature))
 			break;
 
 		if (!Base64Decode(vfhSig->vfh_AllocatedBuffer, signature, sizeof(signature)))
@@ -2928,24 +2906,24 @@ static BOOL VerifyVersionsFileSignature(const struct VersionFileHandle *vfhFile,
 
 		d1(KPrintF("%s/%s/%ld: signature=%08lx\n", __FILE__, __FUNC__, __LINE__, signature));
 		//ByteDump(signature, sizeof(signature));
-		d1(KPrintF("%s/%s/%ld: digest=%08lx\n", __FILE__, __FUNC__, __LINE__, digest));
-		//ByteDump(digest, sizeof(digest));
+		ctx = EVP_MD_CTX_new();
+		if (NULL == ctx)
+			{
+			OpenSSLError(__FUNCTION__, "EVP_MD_CTX_new");
+			break;
+			}
+		if (EVP_DigestVerifyInit(ctx, NULL, EVP_sha1(), NULL, ScalosPubKey) != 1
+			|| EVP_DigestVerifyUpdate(ctx, vfhFile->vfh_AllocatedBuffer, vfhFile->vfh_TotalLength) != 1)
+			{
+			OpenSSLError(__FUNCTION__, "EVP_DigestVerifyInit or Update");
+			EVP_MD_CTX_free(ctx);
+			break;
+			}
 
-		// calculate digest from versions file contents in vfhFile
-		memset(&ctx, 0, sizeof(ctx));
-		SHA1_Init(&ctx);
+		rc = EVP_DigestVerifyFinal(ctx, signature, sizeof(signature));
+		EVP_MD_CTX_free(ctx);
 
-		d1(KPrintF("%s/%s/%ld: nBytes=%ld\n", __FILE__, __FUNC__, __LINE__, vfhSig->vfh_TotalLength));
-		SHA1_Update(&ctx, vfhFile->vfh_AllocatedBuffer, vfhFile->vfh_TotalLength);
-
-		SHA1_Final(digest, &ctx);
-
-		d1(KPrintF("%s/%s/%ld:  RSA_size=%ld.\n", __FILE__, __FUNC__, __LINE__, RSA_size(ScalosPubKeyRSA)));
-
-		rc = RSA_verify(NID_sha1, digest, sizeof(digest),
-			signature, sizeof(signature), ScalosPubKeyRSA);
-
-		d1(KPrintF("%s/%s/%ld:  RSA_verify returned %ld.\n", __FILE__, __FUNC__, __LINE__, rc));
+		d1(KPrintF("%s/%s/%ld:  EVP_DigestVerifyFinal returned %ld.\n", __FILE__, __FUNC__, __LINE__, rc));
 
 		if (1 == rc)
 			{
@@ -2953,7 +2931,7 @@ static BOOL VerifyVersionsFileSignature(const struct VersionFileHandle *vfhFile,
 			}
 		else
 			{
-			OpenSSLError(__FUNCTION__, "RSA_verify");
+			OpenSSLError(__FUNCTION__, "EVP_DigestVerifyFinal");
 			}
 		} while (0);
 

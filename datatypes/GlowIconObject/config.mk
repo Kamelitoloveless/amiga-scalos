@@ -47,7 +47,7 @@ else
 ###############################################################################
 # AmigaOS
 
-LFLAGS	+=	-ldebug -lmcpgfx -lnix -lamiga -lstubs
+LFLAGS	+=	-nostartfiles -ldebug -lmempools -lz -lnix -lamiga -lstubs
 
 endif
 endif

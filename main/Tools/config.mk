@@ -58,8 +58,7 @@ else
 
 INCLUDES	+=
 
-LFLAGS	+=	-lstack \
-		-lnix \
+LFLAGS	+=	-lnix \
 		-lnixmain \
 		-lamiga21 \
 		-lamiga \

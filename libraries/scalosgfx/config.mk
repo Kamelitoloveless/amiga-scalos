@@ -10,42 +10,4 @@ endif
 include $(TOPLEVEL)/config.mk
 include $(TOPLEVEL)/rules.mk
 
-###############################################################################
-# Check compiler
-
-ifeq ($(MACHINE), ppc-morphos)
-
-###############################################################################
-# MorphOS
-
-LFLAGS	+=	-nostartfiles \
-#		--verbose
-
-
-else
-ifeq ($(MACHINE), ppc-amigaos)
-
-###############################################################################
-# AmigaOS4
-
-LFLAGS	+=	-nostartfiles \
-#		--verbose
-
-else
-ifeq ($(MACHINE), i386-aros)
-
-###############################################################################
-# i386-aros
-
-LFLAGS	+=	-nostartfiles -larossupport
-
-else
-
-###############################################################################
-# AmigaOS
-
-LFLAGS	+=	-lstack -lnix -lnixmain -lamiga -lstubs
-
-endif
-endif
-endif
+LFLAGS	+=	-nostartfiles -lm -ldebug -lgcc -lnix -lnixmain -lamiga -lstubs

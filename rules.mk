@@ -66,8 +66,8 @@ all_subdirs:
 	@find $(TOPLEVEL) -type f -name makefile-new -exec dirname {} \; | sort -u | while IFS= read -r dir; do \
 		$(MKDIR) -p "$$dir/$(OBJDIR)" "$$dir/$(BINDIR)"; \
 	done
-	@$(foreach subdir,$(SUBDIRS),$(call build_subdir,$(subdir))) true
+	@set -e; $(foreach subdir,$(SUBDIRS),$(call build_subdir,$(subdir)))
 
 clean_subdirs install_subdirs nodebug_subdirs:
-	@$(foreach subdir,$(SUBDIRS),$(call build_subdir,$(subdir))) true
+	@set -e; $(foreach subdir,$(SUBDIRS),$(call build_subdir,$(subdir)))
 

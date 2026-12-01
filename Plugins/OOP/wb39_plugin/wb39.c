@@ -1732,6 +1732,9 @@ LIBFUNC_END
 #ifdef __SASC
 #elif !defined(__amigaos4__) /* __SASC */
 
+#ifdef errno
+#undef errno
+#endif
 void exit(int x)
 {
 	(void) x;

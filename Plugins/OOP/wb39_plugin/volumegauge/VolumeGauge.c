@@ -230,16 +230,6 @@ static ULONG LayoutVolumeGauge(Class *cl, struct Gadget *g, struct gpLayout *gpl
 		inst->ActiveFillPen = gpl->gpl_GInfo->gi_DrInfo->dri_Pens[FILLPEN];
 		inst->InactiveFillPen = gpl->gpl_GInfo->gi_DrInfo->dri_Pens[DETAILPEN];
 
-#if DRI_VERSION >= 3 && !defined(__MORPHOS__)
-		if (gpl->gpl_GInfo->gi_DrInfo->dri_Version >= 3)
-			{
-			inst->ActiveShinePen = gpl->gpl_GInfo->gi_DrInfo->dri_Pens[FILLSHINEPEN];
-			inst->ActiveShadowPen = gpl->gpl_GInfo->gi_DrInfo->dri_Pens[FILLSHADOWPEN];
-		        inst->InactiveFillPen = gpl->gpl_GInfo->gi_DrInfo->dri_Pens[INACTIVEFILLPEN];
-		        inst->InactiveShinePen = gpl->gpl_GInfo->gi_DrInfo->dri_Pens[INACTIVEFILLSHINEPEN];
-		        inst->InactiveShadowPen = gpl->gpl_GInfo->gi_DrInfo->dri_Pens[INACTIVEFILLSHADOWPEN];
-			}
-#endif
 		}
 
 	return(retval);

@@ -55,8 +55,7 @@ else
 ###############################################################################
 # AmigaOS
 
-LFLAGS	+=	-ldebug -liconobject -lcybergraphics \
-		-lmcpgfx -lz \
+LFLAGS	+=	-nostartfiles -ldebug -lmempools -lpng -lz -lm -lgcc \
 		-lnix -lamiga21 -lamiga -lstubs
 
 endif

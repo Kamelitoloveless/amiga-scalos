@@ -54,7 +54,6 @@ else
 # AmigaOS
 
 LFLAGS	+=      -lmempools \
-		-lstack \
 		-lamiga21 \
 		-lamiga \
 		-lstubs \

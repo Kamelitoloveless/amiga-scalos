@@ -229,42 +229,6 @@ extern int KPrintF(const char *fmt, ...);
 
 /* ------------------------------------------------- */
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
-VOID UpdateWorkbench(CONST_STRPTR name, BPTR parentlock, LONG action);
-
-#if defined(__MORPHOS__)
-
-#ifndef __PPCINLINE_MACROS_H
-#include <ppcinline/macros.h>
-#endif /* !__PPCINLINE_MACROS_H */
-
-#define UpdateWorkbench(__p0, __p1, __p2) \
-	LP3NR(30, UpdateWorkbench, \
-		CONST_STRPTR , __p0, a0, \
-		BPTR, __p1, a1, \
-		LONG, __p2, d0, \
-		, WB_BASE_NAME, 0, 0, 0, 0, 0, 0)
-
-#else
-
-#ifdef __SASC
-
-#ifdef __CLIB_PRAGMA_LIBCALL
-#pragma  libcall WorkbenchBase UpdateWorkbench        01e 09803
-#endif /* __CLIB_PRAGMA_LIBCALL */
-
-#else
-
-#define WBInfo(lock, name, screen) \
-	LP3NR(30, UpdateWorkbench, CONST_STRPTR, name, a0, BPTR, parentlock, a1, LONG, action, d0, \
-	, WB_BASE_NAME)
-
-#endif /* __SASC */
-
-#endif /* __MORPHOS__ */
-
-#endif /* !__amigaos4__ */
-
 /* ------------------------------------------------- */
 
 #endif // GLOWICONOBJECT_H_INCLUDED

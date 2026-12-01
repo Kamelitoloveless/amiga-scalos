@@ -56,11 +56,7 @@ else
 ###############################################################################
 # AmigaOS
 
-LFLAGS	+=	-lscalos \
-		-lpreferences \
-		-liconobject \
-		-lmempools \
-		-lstack \
+LFLAGS	+=	-lmempools \
 		-lnix \
 		-lnixmain \
 		-lamiga21 \

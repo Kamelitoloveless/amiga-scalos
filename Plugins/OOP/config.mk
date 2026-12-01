@@ -28,7 +28,7 @@ else
 ###############################################################################
 # AmigaOS
 
-LFLAGS	+=	-lscalos -lpreferences -lstack -lnix -lnixmain -lamiga2 -lamiga -lstubs
+LFLAGS	+=	-lscalos -lpreferences -lnix -lnixmain -lamiga2 -lamiga -lstubs
 
 endif
 endif

@@ -55,9 +55,7 @@ else
 
 LFLAGS	+=	-lscalos \
 		-lpreferences \
-		-liconobject \
 		-lmempools \
-		-lstack \
 		-lnix \
 		-lnixmain \
 		-lamiga21 \

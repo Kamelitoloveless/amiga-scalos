@@ -66,7 +66,7 @@ $(OBJDIR)/%.o: $(TOOLTYPE_DIR)/%.c
 $(OBJDIR)/%.o: $(ICONOBJMCC_DIR)/%.c
 	$(run-cc)
 
-Format.c : $(OBJDIR)/FormatDisk_Locale.h
+$(OBJS): $(OBJDIR)/FormatDisk_Locale.h
 
 $(OBJDIR)/FormatDisk_Locale.h : FormatDisk.cd
 	@$(ECHO) "FlexCat $@"

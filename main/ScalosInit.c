@@ -149,10 +149,6 @@ static void ScalosMain(LONG *ArgArray);
 T_CONSOLEDEVICE	ConsoleDevice;
 
 #if !defined(__amigaos4__) && !defined(__AROS__)
-#include <dos.h>
-
-// No options for newlib.library on OS4
-
 #ifdef __GNUC__
 // Options for libnix
 char *__procname = "Workbench";

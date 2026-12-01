@@ -62,11 +62,9 @@ else
 
 LFLAGS	+=	-lscalos \
 		-lpreferences \
-		-liconobject \
 		-lmempools \
 		-ldebug \
 		-lmui \
-		-lstack \
 		-lnix \
 		-lnixmain \
 		-lamiga21 \

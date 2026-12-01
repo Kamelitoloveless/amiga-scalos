@@ -29,3 +29,8 @@ END_OBJS	:=
 
 endif
 endif
+
+ifeq ($(MACHINE), m68k-amigaos)
+LFLAGS		+= -nostartfiles
+LFLAGS2		= $(LFLAGS)
+endif

@@ -28,6 +28,6 @@ else
 ###############################################################################
 # AmigaOS
 
-LFLAGS	+=	-ldebug -lamiga -lpreferences -lcybergraphics -lnix 
+LFLAGS	+=	-nostartfiles -ldebug -lamiga -lnix
 
 endif

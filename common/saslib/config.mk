@@ -32,7 +32,7 @@ else
 ###############################################################################
 # AmigaOS
 
-LFLAGS	+=	-liconobject -lpm -lguigfx -lpreferences -lcybergraphics \
+LFLAGS	+=	-lpm -lguigfx -lpreferences \
 		-lscalos -lmcpgfx -lgcc -lnix -lnixmain \
 		-lamiga21 -lamiga -lstubs
 

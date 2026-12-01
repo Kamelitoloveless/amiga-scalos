@@ -21,6 +21,13 @@
 
 #include "plugin.h"
 
+#if defined(__GNUC__) && !defined(__amigaos4__) && !defined(__MORPHOS__) && !defined(__AROS__)
+#ifdef errno
+#undef errno
+#endif
+int errno;
+#endif
+
 #ifndef d
 #define d(x)
 #endif

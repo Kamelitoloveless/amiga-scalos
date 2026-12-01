@@ -22,6 +22,13 @@
 #include <setjmp.h>
 #include <stdio.h>
 
+#ifndef ENOENT
+#define ENOENT 2
+#endif
+#ifndef EIO
+#define EIO 5
+#endif
+
 #include <clib/alib_protos.h>
 
 #include <proto/dos.h>

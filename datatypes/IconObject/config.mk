@@ -52,7 +52,7 @@ else
 
 INCLUDES	+=	-I$(MCPGFX_DIR)/
 
-LFLAGS	+=	-ldebug -lmcpgfx -lnix -lamiga -lstubs
+LFLAGS	+=	-nostartfiles -ldebug -lnix -lamiga -lstubs
 
 endif
 endif

@@ -48,7 +48,8 @@
 
 #ifndef NO_INLINE_STDARG
 #define PutIconObjectTags(iconObject, path, tags...) \
-	({ULONG _tags[] = {tags}; PutIconObject((iconObject), (path), (CONST struct TagItem *) _tags);})
+	({ULONG _tags[] = {tags}; LP3(0x30, LONG, PutIconObjectTags, Object *, iconObject, a0, CONST_STRPTR, path, a1, CONST struct TagItem *, (CONST struct TagItem *) _tags, a2, \
+	, ICONOBJECT_BASE_NAME);})
 #endif
 
 #define IsIconName(fileName) \

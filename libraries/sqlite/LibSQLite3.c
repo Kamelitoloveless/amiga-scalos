@@ -58,6 +58,9 @@ struct ExecBase *SysBase;
 T_UTILITYBASE UtilityBase;
 struct DosLibrary * DOSBase;
 T_TIMERBASE TimerBase;
+#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__AROS__)
+struct Library *__MathIeeeDoubBasBase;
+#endif
 #ifdef __amigaos4__
 struct Library *NewlibBase;
 struct Interface *INewlib;
@@ -69,8 +72,9 @@ struct TimerIFace *ITimer;
 
 #if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__AROS__)
 extern T_UTILITYBASE __UtilityBase;
-extern struct Library *__MathIeeeDoubBasBase;
 #endif /* defined(__GNUC__) && !defined(__MORPHOS__) */
+
+int errno;
 
 //----------------------------------------------------------------------------
 

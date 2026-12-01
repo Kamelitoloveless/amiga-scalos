@@ -7,12 +7,8 @@
 #-------------------------------------------------------------------------
 
 SFD			= sfd
-IDLTOOL			= idltool
-FDTRANS			= fdtrans
 C_INCDIR		= ///include
-C_PPC_MOS_INCDIR 	= ///ppc-mos-include
 ASMINCDIR		= /asm
-XMLDIR			= /interfaces
 FD_DIR			= fd:
 EMPTY			=
 
@@ -51,17 +47,9 @@ define genheaders
 $(SFD) -t -h $<
 -fd2pragma $(1)_lib.sfd SPECIAL 40 to $(C_INCDIR)/inline
 -fd2pragma $(1)_lib.sfd SPECIAL 3 to $(C_INCDIR)/pragmas
--fd2pragma $(1)_lib.sfd SPECIAL 130 to $(C_PPC_MOS_INCDIR)/inline
 -fd2pragma $(1)_lib.sfd SPECIAL 110 to $(FD_DIR)
 -fd2pragma $(1)_lib.sfd SPECIAL 111 to $(C_INCDIR)/clib
 -fd2pragma $(1)_lib.sfd SPECIAL 21 to $(ASMINCDIR)/LVO
-$(FDTRANS) $(1)_lib.sfd --xml
-copy $(1).xml $(XMLDIR)
-$(IDLTOOL) $(1).xml --interface
-copy include/interfaces/$(1).h $(C_INCDIR)/interfaces
-$(IDLTOOL) $(1).xml --inline
-copy include/inline4/$(1).h $(C_INCDIR)/inline4
-delete $(1).xml
 sed "s/END/; END/" LVO/$(1)_lib.asm >LVO/$(1)_lib2.asm
 copy LVO/$(1)_lib2.asm 		LVO/$(1)_lib.asm
 delete LVO/$(1)_lib2.asm

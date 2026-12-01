@@ -275,7 +275,6 @@
 #if defined(M68K) && defined(__GNUC__)
 #undef NewObject
 #undef OpenWindowTags
-#undef PutIconObjectTags
 #endif //defined(M68K) && defined(__GNUC__)
 
 // ==============================================================

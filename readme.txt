@@ -1,7 +1,7 @@
 Scalos - The Amiga Desktop Replacement
 ======================================
 
-Scalos is a desktop environment for AmigaOS3/4, MorphOS and AROS. It
+Scalos is a desktop environment for classic AmigaOS 3. It
 is an Open Source effort which is hosted at Sourceforge:
 https://sourceforge.net/projects/scalos/
 
@@ -30,15 +30,14 @@ bug is hard to re-create at our end also.
 INSTALLATION
 ============
 
-(For AROS see below) An installer script is included in the archive, and
+An installer script is included in the archive, and
 should install all required files to the appropriate places. If you are
 installing Scalos for the first time, a default configuration is installed, too.
 
 After installation, reboot and test away!
 
 Due to unclear licensing conditions, we can not include the original Amiga
-installer in this archive. Especially MorphOS users may not have Installer
-available on their machines. They can get it from here:
+installer in this archive. It can be obtained from:
 
 http://aminet.net/util/misc/Installer-43_3.lha
 
@@ -54,21 +53,12 @@ If anything else is missing, do not hesitate to contact us
 at Scalos@VFEmail.net !
 
 
-If you display "%pr" processor information in the screen title bar, you
-will need to remove the prepended "68" to the string. For PPC support,
-we had to change the string returned by "%pr", so for an 68040 processor,
-now "68040" is returned instead of "040".
+If you display "%pr" processor information in the screen title bar, an
+68040 processor is reported as "68040".
 
 If you use non-English Scalos catalog, then please make sure you are using
 the latest language catalog from the website. Currently, only the French
 and German catalogs are continously kept up-to-date.
-
-
-Installation on MorphOS 2.x machines
-------------------------------------
-Dragged icons will not display correctly unless both "Allow double
-buffered screens" and "Allow triple buffered screen" in the
-"Display Engine" preferences are both disabled!
 
 
 Installation on OS3.0 or OS3.1 machines
@@ -77,13 +67,6 @@ We strongly recommend that you install the improved ilbm.datatype from
 Aminet, or a more recent version:
 
 http://aminet.net/util/dtype/ilbmdt44.lha
-
-
-Installation on AROS machines
------------------------------
-Scalos exists currently only for i386 versions of AROS with v1 ABI.
-Unpack the binary release and execute the included InstallAROS script.
-
 
 
 HISTORY

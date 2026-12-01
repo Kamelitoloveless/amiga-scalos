@@ -110,7 +110,7 @@ static ULONG GetCount_UnselectedIcon(struct UData UserData, struct LeafData *lDa
 static BOOL IsIconNodeOpen(struct ScaIconNode *sIcon);
 #if defined(__GNUC__) && !defined(__MORPHOS__) && ! defined(__amigaos4__) && !defined(__AROS__)
 static size_t stccpy(char *dest, const char *src, size_t MaxLen);
-static char *strupr(char *q);
+static char *scalos_strupr(char *q);
 #endif /* defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) */
 
 
@@ -784,7 +784,7 @@ LONG Cmd_GetAttr(APTR UserData, struct RexxMsg *Message,STRPTR *Args)
 		{
 		if (Args[ARG_VAR])
 			{
-			strupr(Args[ARG_VAR]);
+			scalos_strupr(Args[ARG_VAR]);
 
 			if (lData.lres_ResultString)
 				SetRexxVar(Message, Args[ARG_VAR], (STRPTR) lData.lres_ResultString, strlen(lData.lres_ResultString));
@@ -2552,7 +2552,7 @@ static size_t stccpy(char *dest, const char *src, size_t MaxLen)
 	return Count;
 }
 
-static char *strupr(char *q)
+static char *scalos_strupr(char *q)
 {
    while (q && *q)
 	{

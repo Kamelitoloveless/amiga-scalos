@@ -57,9 +57,7 @@ else
 # AmigaOS
 
 LFLAGS	+=	-lscalos \
-		-liconobject \
 		-lmempools \
-		-lstack \
 		-lnix \
 		-lnixmain \
 		-lamiga21 \

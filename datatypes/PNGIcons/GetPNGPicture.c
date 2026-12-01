@@ -97,14 +97,11 @@ BOOL GetPngPicture(struct InstanceData *inst, BPTR file,
 
 		png_set_read_user_chunk_fn(png_ptr, inst, read_chunk_callback);
 
-		png_set_keep_unknown_chunks(png_ptr,
-			PNG_HANDLE_CHUNK_IF_SAFE, NULL, 0);
-
 		png_set_palette_to_rgb(png_ptr);
-		png_set_expand_gray_1_2_4_to_8(png_ptr);
+		png_set_gray_1_2_4_to_8(png_ptr);
 		png_set_tRNS_to_alpha(png_ptr);
 		png_set_gray_to_rgb(png_ptr);
-		png_set_add_alpha(png_ptr, ~0, PNG_FILLER_BEFORE);
+		png_set_filler(png_ptr, 0xffffffffUL, PNG_FILLER_BEFORE);
 
 		d1(KPrintF("%s/%s/%ld:  \n", __FILE__, __FUNC__, __LINE__));
 
