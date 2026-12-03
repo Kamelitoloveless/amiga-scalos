@@ -1,4 +1,5 @@
 .obj_os3/
+/release/
 .bin_os3/
 
 **/Catalogs/*/Scalos/*.catalog

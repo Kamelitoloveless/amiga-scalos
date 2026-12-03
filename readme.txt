@@ -34,6 +34,11 @@ An installer script is included in the archive, and
 should install all required files to the appropriate places. If you are
 installing Scalos for the first time, a default configuration is installed, too.
 
+To build the installer-ready OS3 release directory from the source tree, run
+"make release". The package is created in "release/ScalosBeta"; copy this
+directory to the Amiga and run "Install3.5_ScalosBeta" with the Amiga Installer
+utility.
+
 After installation, reboot and test away!
 
 Due to unclear licensing conditions, we can not include the original Amiga

@@ -20,7 +20,7 @@ SUBDIRS	=	main       \
 
 ##############################################################################
 
-.PHONY: all install clean nodebug
+.PHONY: all install clean nodebug release
 
 all: all_subdirs
 
@@ -29,5 +29,8 @@ clean: clean_subdirs
 install: install_subdirs
 
 nodebug: nodebug_subdirs
+
+release: all
+	python3 tools/package_os3_release.py
 
 
