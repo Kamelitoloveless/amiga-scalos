@@ -63,7 +63,7 @@ nodebug:
 	-@splat -s -o "d2(" "d1(" "#?.c"
 
 all_subdirs:
-	@find $(TOPLEVEL) -type f -name makefile-new -exec dirname {} \; | sort -u | while IFS= read -r dir; do \
+	@find $(TOPLEVEL) -mindepth 2 -type f -name makefile-new -exec dirname {} \; | sort -u | while IFS= read -r dir; do \
 		$(MKDIR) -p "$$dir/$(OBJDIR)" "$$dir/$(BINDIR)"; \
 	done
 	@set -e; $(foreach subdir,$(SUBDIRS),$(call build_subdir,$(subdir)))
