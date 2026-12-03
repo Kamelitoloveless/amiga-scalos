@@ -77,9 +77,6 @@ SAVEDS(ULONG) INTERRUPT WblTask(void)
 	BPTR newLock = (BPTR)NULL;
 	struct Process *myTask = (struct Process *) FindTask(NULL);
 
-#ifdef __amigaos4__
-	IDOS->Obtain();
-#endif
 
 	do	{
 		msg = (struct WblMessage *) GetMsg(&myTask->pr_MsgPort);
@@ -502,9 +499,6 @@ SAVEDS(ULONG) INTERRUPT WblTask(void)
 
 	d1(kprintf("%s/%s/%ld: WblTask finished  Result=%ld\n", __FILE__, __FUNC__, __LINE__, Result));
 
-#ifdef __amigaos4__
-	IDOS->Release();
-#endif
 
 	return Result;
 }

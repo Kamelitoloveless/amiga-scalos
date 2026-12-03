@@ -47,19 +47,6 @@ In V1.x updates, we plan to kill the bugs as soon as possible, but we also plan 
 more details.</p>
 <?php back_to_top(); ?>
 
-<!-- The PowerPC -->
-<?php make_title('powerpc', 1, 'powerpc.gif', 350, 30, 'What about the PowerPC?'); ?>
-<br><br>
-
-<table cellspacing="0" cellpadding="0" border="0" summary="PowerPC">
-  <tr>
-    <td width="105" valign="top" align="right"><img src="gfx/misc/ppcchip.gif" width="100" height="115" alt="PowerPC chip"></td>
-    <td width="100%">
-      <p>Currently, PPC is fully supported by Scalos. Current and future versions are available for MorphOS/PPC and AmigaOS4/PPC, as well as for AmigaOS3.x/68K.
-    </td>
-  </tr>
-</table><br>
-
 <?php
 	$this_page = 'about.php';
 	include('footer.inc');

@@ -31,7 +31,7 @@ extern "C" {
 #include <exec/types.h>
 #endif
 
-#if !defined(__AROS__) && defined(__PPC__)
+#if defined(__PPC__)
   #if defined(__GNUC__)
     #pragma pack(2)
   #elif defined(__VBCC__)
@@ -41,8 +41,7 @@ extern "C" {
 
 /***********************************************************************/
 
-// STACKED ensures proper alignment on AROS 64 bit systems
-#if !defined(__AROS__) && !defined(STACKED)
+#if !(defined(STACKED))
 #define STACKED
 #endif
 
@@ -50,11 +49,7 @@ extern "C" {
 
 #define MUIC_BetterString  "BetterString.mcc"
 
-#if defined(__AROS__) && !defined(NO_INLINE_STDARG)
-#define BetterStringObject MUIOBJMACRO_START(MUIC_BetterString)
-#else
 #define BetterStringObject MUI_NewObject(MUIC_BetterString
-#endif
 
 // attributes
 #define MUIA_BetterString_SelectSize            0xad001001UL
@@ -110,7 +105,7 @@ struct MUIP_BetterString_ClearSelected { STACKED ULONG MethodID; };
 struct MUIP_BetterString_FileNameStart { STACKED ULONG MethodID; STACKED STRPTR buffer; STACKED LONG pos; };
 struct MUIP_BetterString_DoAction      { STACKED ULONG MethodID; STACKED enum MUIV_BetterString_DoActions action; };
 
-#if !defined(__AROS__) && defined(__PPC__)
+#if defined(__PPC__)
   #if defined(__GNUC__)
     #pragma pack()
   #elif defined(__VBCC__)

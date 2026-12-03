@@ -69,21 +69,10 @@ struct Library *DataTypesBase;
 struct DosLibrary *DOSBase;
 struct IntuitionBase *IntuitionBase;
 struct ScalosGfxBase *ScalosGfxBase;
-#ifdef __amigaos4__
-struct GraphicsIFace *IGraphics;
-struct UtilityIFace *IUtility;
-struct CyberGfxIFace *ICyberGfx;
-struct DataTypesIFace *IDataTypes;
-struct DOSIFace *IDOS;
-struct IntuitionIFace *IIntuition;
-struct ScalosGfxIFace *IScalosGfx;
-struct Library *NewlibBase;
-struct Interface *INewlib;
-#endif
 
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__AROS__)
+#if defined(__GNUC__)
 extern T_UTILITYBASE __UtilityBase;
-#endif /* defined(__GNUC__) && !defined(__MORPHOS__) */
+#endif
 
 //---------------------------------------------------------------------------------------
 
@@ -146,43 +135,11 @@ BOOL initPlugin(struct PluginBase *PluginBase)
 	if (NULL == ScalosGfxBase)
 		return FALSE;
 
-#ifdef __amigaos4__
-	IDOS = (struct DOSIFace *)GetInterface((struct Library *)DOSBase, "main", 1, NULL);
-	if (IDOS == NULL)
-		return FALSE;
-	IUtility = (struct UtilityIFace *)GetInterface((struct Library *)UtilityBase, "main", 1, NULL);
-	if (NULL == IUtility)
-		return FALSE;
-	IDataTypes = (struct DataTypesIFace *)GetInterface((struct Library *)DataTypesBase, "main", 1, NULL);
-	if (IDataTypes == NULL)
-		return FALSE;
-	if (CyberGfxBase != NULL)       // CyberGfxBase may be NULL
-		{
-		ICyberGfx = (struct CyberGfxIFace *)GetInterface(CyberGfxBase, "main", 1, NULL);
-		if (ICyberGfx == NULL)
-			return FALSE;
-		}
-	IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-	if (NULL == IIntuition)
-		return FALSE;
-	IGraphics = (struct GraphicsIFace *)GetInterface((struct Library *)GfxBase, "main", 1, NULL);
-	if (NULL == IGraphics)
-		return FALSE;
-	IScalosGfx = (struct ScalosGfxIFace *)GetInterface((struct Library *)ScalosGfxBase, "main", 1, NULL);
-	if (NULL == IScalosGfx)
-		return FALSE;
-	NewlibBase = OpenLibrary("newlib.library", 0);
-	if (NULL == NewlibBase)
-		return FALSE;
-	INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-	if (NULL == INewlib)
-		return FALSE;
-#endif /* __amigaos4__ */
 
 
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) && !defined(__AROS__)
+#if defined(__GNUC__)
 	__UtilityBase = UtilityBase;
-#endif /* defined(__GNUC__) && !defined(__MORPHOS__) */
+#endif
 
 	return TRUE;       // Succes
 }
@@ -192,53 +149,6 @@ VOID closePlugin(struct PluginBase *PluginBase)
 {
 	d1(kprintf("%s/%s/%ld:\n", __FILE__, __FUNC__, __LINE__));
 
-#ifdef __amigaos4__
-	if (INewlib)
-		{
-		DropInterface(INewlib);
-		INewlib = NULL;
-		}
-	if (NewlibBase)
-		{
-		CloseLibrary(NewlibBase);
-		NewlibBase = NULL;
-		}
-	if (ICyberGfx)
-		{
-		DropInterface((struct Interface *)ICyberGfx);
-		ICyberGfx = NULL;
-		}
-	if (IScalosGfx)
-		{
-		DropInterface((struct Interface *)IScalosGfx);
-		IScalosGfx = NULL;
-		}
-	if (IGraphics)
-		{
-		DropInterface((struct Interface *)IGraphics);
-		IGraphics = NULL;
-		}
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *)IIntuition);
-		IIntuition = NULL;
-		}
-	if (IUtility)
-		{
-		DropInterface((struct Interface *)IUtility);
-		IUtility = NULL;
-		}
-	if (IDataTypes)
-		{
-		DropInterface((struct Interface *)IDataTypes);
-		IDataTypes = NULL;
-		}
-	if (IDOS)
-		{
-		DropInterface((struct Interface *)IDOS);
-		IDOS = NULL;
-		}
-#endif /* __amigaos4__ */
 
 	if (CyberGfxBase)
 		{
@@ -290,9 +200,6 @@ LIBFUNC_P5(LONG, LIBSCAPreviewGenerate,
 	Object *ImageObj  = NULL;
 	LONG Success = FALSE;
 	struct ScalosPreviewResult *PVResult = NULL;
-#if defined(__MORPHOS__)
-	struct BitMap BitMapCopy;
-#endif /* __MORPHOS__ */
 
 	(void) dirLock;
 	(void) PluginBase;
@@ -310,9 +217,6 @@ LIBFUNC_P5(LONG, LIBSCAPreviewGenerate,
 		ULONG quality;
 		ULONG ReservedColors;
 
-#if defined(__MORPHOS__)
-		memset(&BitMapCopy, 0, sizeof(BitMapCopy));
-#endif /* __MORPHOS__ */
 
 		PVResult = (struct ScalosPreviewResult *) GetTagData(SCALOSPREVIEW_ResultStruct, (ULONG)NULL, tagList);
 		d1(KPrintF(__FILE__ "/%s/%ld: PVResult=%08lx\n", __FUNC__, __LINE__, PVResult));
@@ -408,32 +312,11 @@ LIBFUNC_P5(LONG, LIBSCAPreviewGenerate,
 				SupportedColors, PVResult);
 			}
 
-#if defined(__MORPHOS__)
-		if (PVResult && PVResult->spvr_sac && PVResult->spvr_sac->sac_BitMap)
-			{
-			BitMapCopy = *PVResult->spvr_sac->sac_BitMap;
-			}
-#endif /* __MORPHOS__ */
 		} while (0);
 
 	if (ImageObj)
 		DisposeDTObject(ImageObj);
 
-#if defined(__MORPHOS__)
-	if (PVResult && PVResult->spvr_sac && PVResult->spvr_sac->sac_BitMap)
-		{
-		// *** work-around ***
-		// ATM (MorphOS 1.4.5), some datatypes (e.g. GIF and BMP) have a serous bug
-		// that causes the last byte of sac_BitMap to be decremented by 1 when the
-		// datatypes object is disposed.
-
-		d1(KPrintF(__FILE__ "/%s/%ld:  sac_BitMap=%08lx\n", __FUNC__, __LINE__, PVResult->spvr_sac->sac_BitMap));
-		d1(ByteDump((unsigned char *) PVResult->spvr_sac->sac_BitMap, sizeof(struct BitMap)));
-
-		if (0 != memcmp(&BitMapCopy, PVResult->spvr_sac->sac_BitMap, sizeof(struct BitMap)))
-			*PVResult->spvr_sac->sac_BitMap = BitMapCopy;
-		}
-#endif /* __MORPHOS__ */
 
 	return Success;
 }
@@ -441,7 +324,6 @@ LIBFUNC_END
 
 //----------------------------------------------------------------------------
 
-#ifndef __amigaos4__
 
 void _XCEXIT(long x)
 {
@@ -463,7 +345,6 @@ APTR _WBenchMsg;
 
 #endif /* __SASC */
 
-#endif /* __amigaos4__ */
 
 //-----------------------------------------------------------------------------
 

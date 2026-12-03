@@ -122,10 +122,6 @@ SAVEDS(void) INTERRUPT WindowTask(void)
 #if defined(IDCMP_EXTENDEDMOUSE)
 		iwt->iwt_IDCMPFlags |= IDCMP_EXTENDEDMOUSE;
 #endif //defined(IDCMP_EXTENDEDMOUSE)
-#if defined(__MORPHOS__)
-		// enable IDCMP events during dynamic window resizing
-		iwt->iwt_IDCMPFlags |= IDCMP_NEWSIZE;
-#endif
 
 		iwt->iwt_WindowProcess = (struct Process *) FindTask(NULL);
 

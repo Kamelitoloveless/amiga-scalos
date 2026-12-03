@@ -148,7 +148,7 @@ extern "C" {
 #endif
 
 /* -------------------------------- Amiga --------------------------------- */
-# if defined(OPENSSL_SYS_AMIGA) || defined(__amigaos3__) || defined(__amigaos4__) || defined(__MORPHOS__)
+# if (defined(OPENSSL_SYS_AMIGA) || defined(__amigaos3__))
 #  undef OPENSSL_SYS_UNIX
 #  if defined(AMISSL_COMPILE)
 #   include <internal/amissl_compiler.h>

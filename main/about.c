@@ -634,29 +634,6 @@ static void ScaFlush(void)
  */
 static void ScaReboot(struct Window *win_Parent)
 {
-#if (defined(__MORPHOS__) && defined(ShutdownA)) || defined(__AROS__)
-#if defined(__MORPHOS__)
-	if (DOSBase->dl_lib.lib_Version >= 51)
-#elif defined(__AROS__)
-	if (1)
-#endif
-		{
-		// On MorphOS 2.x, there is an API to shutdown the machine, so we support both shutdown and reboot
-		switch (UseRequest(win_Parent, MSGID_ABOUT_SHUTDOWN_REBOOT_CONFIRM,
-				MSGID_ABOUT_CONFIRM_GADGETS, NULL))
-			{
-		case 1:		// Reboot
-			ColdReboot();
-			break;
-		case 2:		// Shutdown
-			ShutdownA(0);
-			break;
-		default:	// Cancel
-			return;
-			break;
-			}
-		}
-#endif /* __MORPHOS__ || __AROS__*/
 	if (UseRequest(win_Parent, MSGID_SUREREBOOTNAME, MSGID_OKCANCELNAME, NULL))
 		{
 		ColdReboot();
@@ -1246,15 +1223,9 @@ static struct ttDef *CreateDiskPluginList(struct AboutInfo *abi)
 			if (plug->plug_base)
 				{
 				struct ScaOOPPluginBase *ScalosPluginBase;
-#ifdef __amigaos4__
-				struct ScalosPluginIFace *IScalosPlugin;
-#endif
 				const struct ScaClassInfo *ci;
 
 				ScalosPluginBase = (struct ScaOOPPluginBase *) plug->plug_base;
-#ifdef __amigaos4__
-				IScalosPlugin = (struct ScalosPluginIFace *) plug->plug_iface;
-#endif
 				ci = SCAGetClassInfo();
 				if (ci)
 					{
@@ -1290,15 +1261,9 @@ static struct ttDef *CreateDiskPluginList(struct AboutInfo *abi)
 			if (plug->plug_base)
 				{
 				struct ScaOOPPluginBase *ScalosPluginBase;
-#ifdef __amigaos4__
-				struct ScalosPluginIFace *IScalosPlugin;
-#endif
 				const struct ScaClassInfo *ci;
 
 				ScalosPluginBase = (struct ScaOOPPluginBase *) plug->plug_base;
-#ifdef __amigaos4__
-				IScalosPlugin = (struct ScalosPluginIFace *) plug->plug_iface;
-#endif
 				ci = SCAGetClassInfo();
 				if (ci)
 					{

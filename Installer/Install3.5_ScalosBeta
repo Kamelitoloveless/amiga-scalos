@@ -45,36 +45,12 @@
 (set #scalosresidentVer (/ #scalosresident 65536))
 (set #scalosresidentRev (- #scalosresident (* #scalosresidentVer 65536) ))
 
-(set #tranceversion 0)
-(set #tranceversion (/ (getversion "trance.library" (resident)) 65536))
-(set #newlibversion 0)
-(set #newlibversion (/ (getversion "newlib.library" (resident)) 65536))
-
-(set #wbversion 0)
-(set #MOS 0)
-(set #OS4 0)
-(if (> #tranceversion 40)
-	(
-	(set #MOS 1)
-	(set #wbversion 50)
-	(set cpuadd-1 ".060")
-	)
-	(
-	(set #MOS 0)
-	(if (>= #newlibversion 52)
-		(set #OS4 1)
-		(set #OS4 0)
-	)
-	(set #wbversion (/ (getversion "Libs:version.library") 65536))
-	)
-)
+(set #wbversion (/ (getversion "Libs:version.library") 65536))
 
 (set #scaversion (getversion "scalos" ))
 (set #scaver (/ #scaversion 65536) )
 (set #scarev (- #scaversion (* #scaver 65536) ))
 
-;(message "trance.library version " #tranceversion)
-;(message "newlib.library version " #newlibversion)
 ;(message "wb version " #wbversion)
 
 (set #cat-app-name
@@ -112,13 +88,9 @@
 
 ;============================== NEWICONOBJECT =======================================
 
-(if (= #OS4 0)
-	(
-	(set #dtversion_niconobject (getversion "Scalos:Icondatatypes/datatypes/newiconobject.datatype" ))
-	(set #dtver_niconobject (/ #dtversion_niconobject 65536) )
-	(set #dtrev_niconobject (- #dtversion_niconobject (* #dtver_niconobject 65536) ))
-	)
-)
+(set #dtversion_niconobject (getversion "Scalos:Icondatatypes/datatypes/newiconobject.datatype" ))
+(set #dtver_niconobject (/ #dtversion_niconobject 65536) )
+(set #dtrev_niconobject (- #dtversion_niconobject (* #dtver_niconobject 65536) ))
 
 ;============================== GLOWICONOBJECT =======================================
 
@@ -149,9 +121,6 @@
 (set #makedir-scalos "Creating Scalos-Destination...")
 
 (set #makedir-Prefs-scalos "Creating Prefs-Destination...")
-
-(set #CatMOsLibs (cat "Installing MorphOS library:\n"))
-(set #CatOsLibs  (cat "Installing library:\n"))
 
 ;------------------------------------------------------------
 ;---  CHECK BEST IMAGE SIZE  --------------------------------
@@ -255,11 +224,7 @@
 		(
 			(message #install-exit2)
 			(P_closemedia mdmatrix)
-			(if (= #OS4 0)
-				(reboot)
-				;else
-				(run C:reboot)
-			)
+			(reboot)
 		)
 		(
 			(P_closemedia mdmatrix)
@@ -1441,17 +1406,7 @@
 (set #bad-kick "You must be using Kickstart 3.0+ to install Scalos")
 (set #bad-cpu "You require at least a 68020 or higher processor to run Scalos")
 
-(if (= #MOS 1)
-	(
-	(set #machine "MorphOS/PPC")
-	)
-	(
-	(if (= #OS4 1)
-		(set #machine "AmigaOS4/PPC")
-		(set #machine "AmigaOS/68K")
-	)
-	)
-)
+(set #machine "AmigaOS 3 / 68K")
 
 (set #install-start
 	(cat
@@ -1560,10 +1515,6 @@
 (set #copy-libs8 "Installing Datatype: glowiconobject.datatype ...")
 (set #copy-libs9 "Installing Library:  sqlite3.library ...")
 
-(set #CatMOsGuiLib "Installing MorphOS library: guigfx.library.elf...")
-(set #CatMOsRenderLib "Installing MorphOS library: render.library.elf...") 
-(set #CatOS4GuiLib "Installing library: guigfx.library.os4...")
-(set #CatOS4RenderLib "Installing library: render.library.os4...")
 (set #CatGuiLib "Installing library: guigfx.library...")
 (set #CatRenderLib "Installing library: render.library...") 
 
@@ -1806,27 +1757,15 @@
 ;========================[ INFOS SCALOS/DATATYPES ]==========================
 
 (set #catinfo
-	(if (= #OS4 0)
-		(cat
-			"\n\nScalosBeta V"#scaver"."#scarev" will be installed to : "#scalos-dest"\n\n"
-			"Datatypes versions to install:\n\n"
-			"- pngiconobject.datatype V"#dtverpng"."#dtrevpng"\n"
-			"- amigaiconobj35.datatype V"#dtver_aiconobj35"."#dtrev_aiconobj35"\n"
-			"- amigaiconobject.datatype V"#dtver_aiconobject"."#dtrev_aiconobject"\n"
-			"- iconobject.datatype V"#dtver_iconobject"."#dtrev_iconobject"\n"
-			"- newiconobject.datatype V"#dtver_niconobject"."#dtrev_niconobject"\n"
-			"- glowiconobject.datatype V"#dtver_glowiconobject"."#dtrev_glowiconobject"\n"
-		)
-		;else
-		(cat
-			"\n\nScalosBeta V"#scaver"."#scarev" will be installed to : "#scalos-dest"\n\n"
-			"Datatypes versions to install:\n\n"
-			"- pngiconobject.datatype V"#dtverpng"."#dtrevpng"\n"
-			"- amigaiconobj35.datatype V"#dtver_aiconobj35"."#dtrev_aiconobj35"\n"
-			"- amigaiconobject.datatype V"#dtver_aiconobject"."#dtrev_aiconobject"\n"
-			"- iconobject.datatype V"#dtver_iconobject"."#dtrev_iconobject"\n"
-			"- glowiconobject.datatype V"#dtver_glowiconobject"."#dtrev_glowiconobject"\n"
-		)
+	(cat
+		"\n\nScalosBeta V"#scaver"."#scarev" will be installed to : "#scalos-dest"\n\n"
+		"Datatypes versions to install:\n\n"
+		"- pngiconobject.datatype V"#dtverpng"."#dtrevpng"\n"
+		"- amigaiconobj35.datatype V"#dtver_aiconobj35"."#dtrev_aiconobj35"\n"
+		"- amigaiconobject.datatype V"#dtver_aiconobject"."#dtrev_aiconobject"\n"
+		"- iconobject.datatype V"#dtver_iconobject"."#dtrev_iconobject"\n"
+		"- newiconobject.datatype V"#dtver_niconobject"."#dtrev_niconobject"\n"
+		"- glowiconobject.datatype V"#dtver_glowiconobject"."#dtrev_glowiconobject"\n"
 	)
 )
 
@@ -2653,46 +2592,21 @@
 (P_Copylib #copy-libs4 "Icondatatypes/Datatypes/amigaiconobject.datatype" #defclasses)
 (P_Copylib #copy-libs4.1 "Icondatatypes/Datatypes/amigaiconobj35.datatype" #defclasses)
 (P_Copylib #copy-libs5 "Icondatatypes/Datatypes/iconobject.datatype" #defclasses)
-(if (= #OS4 0)
-	(P_Copylib #copy-libs6 "Icondatatypes/Datatypes/newiconobject.datatype" #defclasses)
-)
+(P_Copylib #copy-libs6 "Icondatatypes/Datatypes/newiconobject.datatype" #defclasses)
 (P_Copylib #copy-libs7 "Icondatatypes/Datatypes/pngiconobject.datatype" #defclasses)
 (P_Copylib #copy-libs8 "Icondatatypes/Datatypes/glowiconobject.datatype" #defclasses)
 (P_Copylib #copy-libs9 "Libs/sqlite3.library" "Libs:")
 
-(if (= #OS4 0)
-	(P_Copylib #CatPopLib    "Libs/popupmenu.library"   "Libs:")
-)
+(P_Copylib #CatPopLib    "Libs/popupmenu.library"   "Libs:")
 (P_Copylib #CatPrefLib   "Libs/preferences.library" "Libs:")
 (P_Copylib #CatScaGfxLib "Libs/scalosgfx.library"   "Libs:")
 
-(if (= #MOS 1)
-	(
-	(P_Copylib #CatMOsGuiLib    "Libs/guigfx.library.elf" "Libs:")
-	(P_Copylib #CatMOsRenderLib "Libs/render.library.elf" "Libs:")
-	)
-	(if (= #OS4 1)
-		(
-		(P_Copylib #CatOS4GuiLib    "Libs/OS4/guigfx.library" "Libs:")
-		(P_Copylib #CatOS4RenderLib "Libs/OS4/render.library" "Libs:")
-		)
-		(
-		(P_Copylib #CatGuiLib    "Libs/guigfx.library" "Libs:")
-		(P_Copylib #CatRenderLib "Libs/render.library" "Libs:")
-		)
-	)
-)
+(P_Copylib #CatGuiLib    "Libs/guigfx.library" "Libs:")
+(P_Copylib #CatRenderLib "Libs/render.library" "Libs:")
 
 ;==================[ COPY MUI CLASSES ]========================================
 
-(if (= #MOS 1)
-	(
-	(set #mui-classes "SYS:classes/mui")
-	)
-	(
-	(set #mui-classes "MUI:libs/mui")
-	)
-)
+(set #mui-classes "MUI:libs/mui")
 
 ;===========[ COPY CATALOG FILES ]===========================================
 
@@ -2719,23 +2633,7 @@
 
 (set #deficons "env-archive/deficons.prefs")
 
-; select source directory for localized preferences
-(if (= #MOS 1)
-	(
-	; MorphOS
-	(set #envarc-common "env-archive/scalos.MOS")
-	)
-	(if (= #OS4 1)
-		(
-		; OS4
-		(set #envarc-common "env-archive/scalos.OS4")
-		)
-		(
-		; 68K
-		(set #envarc-common "env-archive/scalos.68k")
-		)
-	)
-)
+(set #envarc-common "env-archive/scalos.68k")
 
 ; default for unknown language is "English"
 (set #envarc-locale (tackon #envarc-common "English"))
@@ -2982,14 +2880,7 @@
 
 (complete 98)
 
-(if (= #MOS 1)
-	(
-	(set #loadwb "MOSSYS:c/LoadWB")
-	)
-	(
-	(set #loadwb "c:LoadWB")
-	)
-)
+(set #loadwb "c:LoadWB")
 (set #loadwb-backup (cat #loadwb ".orig"))
 (set #loadwbsca (cat #loadwb ".scalos"))
 

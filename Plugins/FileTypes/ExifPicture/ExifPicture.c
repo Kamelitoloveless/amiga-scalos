@@ -396,17 +396,10 @@ struct DosLibrary *DOSBase;
 T_UTILITYBASE UtilityBase;
 T_LOCALEBASE LocaleBase;
 
-#ifdef __amigaos4__
-struct DOSIFace *IDOS;
-struct UtilityIFace *IUtility;
-struct LocaleIFace *ILocale;
-struct Library *NewlibBase;
-struct Interface *INewlib;
-#endif
 
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__)
+#if defined(__GNUC__)
 extern T_UTILITYBASE __UtilityBase;
-#endif /* defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) */
+#endif
 
 //-------------------------------- LOCALE MESSAGES ---------------------------------------
 
@@ -479,50 +472,18 @@ BOOL initPlugin(struct PluginBase *base)
 		d1(kprintf("%s/%s/%ld:  Fail\n", __FILE__, __FUNC__, __LINE__));
 		return FALSE;
 		}
-#ifdef __amigaos4__
-	IDOS = (struct DOSIFace *)GetInterface((struct Library *)DOSBase, "main", 1, NULL);
-	if (NULL == IDOS)
-		{
-		d1(kprintf("%s/%s/%ld:  Fail\n", __FILE__, __FUNC__, __LINE__));
-		return FALSE;
-		}
-#endif
 
 	UtilityBase = (T_UTILITYBASE) OpenLibrary("utility.library", 39);
 	if (NULL == UtilityBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IUtility = (struct UtilityIFace *)GetInterface((struct Library *)UtilityBase, "main", 1, NULL);
-	if (NULL == IUtility)
-		return FALSE;
-#endif
 
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) && !defined(__AROS__)
+#if defined(__GNUC__)
 	__UtilityBase = UtilityBase;
-#endif /* defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) */
-
-#ifdef __amigaos4__
-	NewlibBase = OpenLibrary("newlib.library", 0);
-	if (NULL == NewlibBase)
-		return FALSE;
-	INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-	if (NULL == INewlib)
-		return FALSE;
 #endif
+
 
 	// LocaleBase may be NULL
 	LocaleBase = (T_LOCALEBASE) OpenLibrary("locale.library", 39 );
-#ifdef __amigaos4__
-	if (NULL != LocaleBase)
-		{
-		ILocale = (struct LocaleIFace *)GetInterface((struct Library *)LocaleBase, "main", 1, NULL);
-		if (NULL == ILocale)
-			{
-			CloseLibrary((struct Library *)LocaleBase);
-			LocaleBase = NULL;
-			}
-		}
-#endif
 
 	if (LocaleBase)
 		{
@@ -568,45 +529,14 @@ VOID closePlugin(struct PluginBase *base)
 			ExifPictureLocale = ExifPictureBase->pdb_Locale = NULL;
 			}
 
-#ifdef __amigaos4__
-		if (ILocale)
-			{
-			DropInterface((struct Interface *)ILocale);
-			ILocale = NULL;
-			}
-#endif
 		CloseLibrary((struct Library *)LocaleBase);
 		LocaleBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (INewlib)
-		{
-		DropInterface(INewlib);
-		INewlib = NULL;
-		}
-	if (NewlibBase)
-		{
-		CloseLibrary(NewlibBase);
-		NewlibBase = NULL;
-		}
-	if (IUtility)
-		{
-		DropInterface((struct Interface *)IUtility);
-		IUtility = NULL;
-		}
-#endif
 	if (UtilityBase)
 		{
 		CloseLibrary((struct Library *) UtilityBase);
 		UtilityBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IDOS)
-		{
-		DropInterface((struct Interface *)IDOS);
-		IDOS = NULL;
-		}
-#endif
 	if (DOSBase)
 		{
 		CloseLibrary((struct Library *) DOSBase);
@@ -2554,11 +2484,7 @@ static CONST_STRPTR GetLocString(ULONG MsgId, struct ExifPictureBase *ExifPictur
 	struct ExifPicturePlugin_LocaleInfo li;
 
 	li.li_Catalog = ExifPictureBase->pdb_Catalog;	
-#ifndef __amigaos4__
 	li.li_LocaleBase = LocaleBase;
-#else
-	li.li_ILocale = ILocale;
-#endif
 
 	return GetExifPicturePluginString(&li, MsgId);
 }
@@ -2571,7 +2497,7 @@ void _XCEXIT(long x)
 
 //----------------------------------------------------------------------------
 
-#if !defined(__SASC) && !defined(__amigaos4__)
+#if !(defined(__SASC))
 // Replacement for SAS/C library functions
 
 void exit(int x)
@@ -2583,7 +2509,7 @@ void exit(int x)
 
 APTR _WBenchMsg;
 
-#endif /* !__SASC && !__amigaos4__ */
+#endif
 
 //-----------------------------------------------------------------------------
 

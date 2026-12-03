@@ -20,35 +20,6 @@ CFLAGS += -D SCALOSLOCALE=$(SCALOS_LOCALE)
 ##############################################################################
 # Check gcc
 
-ifeq ($(MACHINE), ppc-morphos)
-
-###############################################################################
-# MorphOS
-
-
-LFLAGS		+=	#
-
-CFLAGS += -D USE_HYPERLINK_MCC=1
-
-else
-ifeq ($(MACHINE), ppc-amigaos)
-
-###############################################################################
-# AmigaOS4
-
-LFLAGS		+=	#
-
-
-else
-ifeq ($(MACHINE), i386-aros)
-
-###############################################################################
-# i386-aros
-
-DEFINES     += -DMUI_OBSOLETE
-LFLAGS		+= -lmui
-
-else
 
 ###############################################################################
 # AmigaOS
@@ -62,7 +33,3 @@ LFLAGS	+=	-lnix \
 		-lamiga21 \
 		-lamiga \
 		-lstubs
-
-endif
-endif
-endif

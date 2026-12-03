@@ -42,11 +42,7 @@
 #elif PLUGIN_TYPE == PREVIEW
 
 #ifndef PV_GENERATE
-#ifdef __AROS__
-#define PV_GENERATE PluginBase_0_LIBSCAPreviewGenerate
-#else
 #define PV_GENERATE LIBSCAPreviewGenerate
-#endif
 #endif
 
 #elif PLUGIN_TYPE == PREFS
@@ -60,7 +56,7 @@
 #endif
 
 //----------------------------------------------------------------------------
-// Code common to plugin-aos4.c and plugin-classic.c
+// Shared plugin support code.
 
 static char ALIGNED libName[] = LIB_NAME;
 static char ALIGNED libVerString[] = LIB_VERSTRING;

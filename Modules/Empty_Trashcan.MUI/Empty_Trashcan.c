@@ -147,20 +147,11 @@ static ULONG ReadDeleteModulePrefs(void);
 extern struct ExecBase *SysBase;
 struct IntuitionBase *IntuitionBase = NULL;
 T_LOCALEBASE LocaleBase = NULL;
-#ifndef __amigaos4__
 T_UTILITYBASE UtilityBase = NULL;
-#endif
 struct Library *MUIMasterBase = NULL;
 struct Library *IconBase = NULL;
 struct Library *IFFParseBase = NULL;
 
-#ifdef __amigaos4__
-struct IntuitionIFace * IIntuition = NULL;
-struct LocaleIFace *ILocale = NULL;
-struct MUIMasterIFace *IMUIMaster = NULL;
-struct IconIFace *IIcon = NULL;
-struct IFFParseIFace *IIFFParse = NULL;
-#endif
 
 static struct Catalog *Cat;
 
@@ -1124,53 +1115,26 @@ static BOOL OpenLibraries(void)
 	MUIMasterBase = OpenLibrary(MUIMASTER_NAME, MUIMASTER_VMIN-1);
 	if (NULL == MUIMasterBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IMUIMaster = (struct MUIMasterIFace *)GetInterface((struct Library *)MUIMasterBase, "Main", 1, NULL);
-	if (NULL == IMUIMaster)
-		return FALSE;
-#endif
 
 	IntuitionBase = (struct IntuitionBase *) OpenLibrary("intuition.library", 39);
 	if (NULL == IntuitionBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "Main", 1, NULL);
-	if (NULL == IIntuition)
-		return FALSE;
-#endif
 
 	LocaleBase = (T_LOCALEBASE) OpenLibrary("locale.library", 38);
 	if (NULL == LocaleBase)
 		return FALSE;
-#ifdef __amigaos4__
-	ILocale = (struct LocaleIFace *)GetInterface((struct Library *)LocaleBase, "Main", 1, NULL);
-	if (NULL == ILocale)
-		return FALSE;
-#endif
 
-#ifndef __amigaos4__
 	UtilityBase = (T_UTILITYBASE) OpenLibrary("utility.library", 39);
 	if (NULL == UtilityBase)
 		return FALSE;
-#endif
 
 	IconBase = OpenLibrary("icon.library", 37);
 	if (NULL == IconBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIcon = (struct IconIFace *)GetInterface((struct Library *)IconBase, "Main", 1, NULL);
-	if (NULL == IIcon)
-		return FALSE;
-#endif
 
 	IFFParseBase = OpenLibrary("iffparse.library", 37);
 	if (NULL == IFFParseBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIFFParse = (struct IFFParseIFace *)GetInterface((struct Library *)IFFParseBase, "Main", 1, NULL);
-	if (NULL == IIFFParse)
-		return FALSE;
-#endif
 
 	return TRUE;
 }
@@ -1179,68 +1143,31 @@ static BOOL OpenLibraries(void)
 
 static void CloseLibraries(void)
 {
-#ifdef __amigaos4__
-	if (IIFFParse)
-		{
-		DropInterface((struct Interface *)IIFFParse);
-		IIFFParse = NULL;
-		}
-#endif
 	if (IFFParseBase)
 		{
 		CloseLibrary(IFFParseBase);
 		IFFParseBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIcon)
-		{
-		DropInterface((struct Interface *)IIcon);
-		IIcon = NULL;
-		}
-#endif
 	if (IconBase)
 		{
 		CloseLibrary(IconBase);
 		IconBase = NULL;
 		}
-#ifndef __amigaos4__
 	if (UtilityBase)
 		{
 		CloseLibrary((struct Library *) UtilityBase);
 		UtilityBase = NULL;
 		}
-#endif
-#ifdef __amigaos4__
-	if (ILocale)
-		{
-		DropInterface((struct Interface *)ILocale);
-		ILocale = NULL;
-		}
-#endif
 	if (LocaleBase)
 		{
 		CloseLibrary((struct Library *)LocaleBase);
 		LocaleBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *)IIntuition);
-		IIntuition = NULL;
-		}
-#endif
 	if (IntuitionBase)
 		{
 		CloseLibrary((struct Library *)IntuitionBase);
 		IntuitionBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IMUIMaster)
-		{
-		DropInterface((struct Interface *)IMUIMaster);
-		IMUIMaster = NULL;
-		}
-#endif
 	if (MUIMasterBase)
 		{
 		CloseLibrary(MUIMasterBase);
@@ -1273,11 +1200,7 @@ static STRPTR GetLocString(ULONG MsgId)
 	struct Empty_Trashcan_LocaleInfo li;
 
 	li.li_Catalog = Cat;
-#ifndef __amigaos4__
 	li.li_LocaleBase = LocaleBase;
-#else
-	li.li_ILocale = ILocale;
-#endif
 
 	return (STRPTR)GetEmpty_TrashcanString(&li, MsgId);
 }

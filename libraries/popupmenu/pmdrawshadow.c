@@ -67,7 +67,6 @@ static const UBYTE ShadowTable[] =
 
 void PM_DrawShadow(struct PM_Window *w, int x, int y, int xb, int yb, UBYTE Type)
 {
-#ifndef __AROS__
 //    	BOOL	realshadow = PM_Prefs->RealShadows;
 	BOOL	realshadow = FALSE;
 
@@ -168,7 +167,6 @@ void PM_DrawShadow(struct PM_Window *w, int x, int y, int xb, int yb, UBYTE Type
 	d1(KPrintF("%s/%s/%ld: END\n", __FILE__, __FUNC__, __LINE__));
 
 	if (!realshadow)
-#endif /* AROS */
 		{
 		// A "real" shadow could not be drawn, or it was not desired.
 		static UWORD	    pat[] = { 0xaaaa, 0x5555 };

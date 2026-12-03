@@ -21,9 +21,6 @@
 /* If the file is opened for writing, it is initialized as a FORM of the   */
 /* specified 'type'. If an error occurs, it is returned in 'error'.        */
 
-#ifdef __amigaos4__
-struct IFFParseIFace *IIFFParse;
-#endif
 
 struct IFFHandle *OpenIFFFile(CONST_STRPTR name, LONG type, ULONG mode, LONG *error, struct Library *IFFParseBase)
 {
@@ -178,9 +175,6 @@ void PM_LoadPrefsFile(CONST_STRPTR filename, ULONG flags, struct oldPopupMenuPre
 	if ((IFFParseBase = OpenLibrary("iffparse.library", 0)))
 		{
 		d1(KPrintF("%s/%s/%ld: OpenLibrary(iffparse.library) success \n", __FILE__, __FUNC__, __LINE__));
-#ifdef __amigaos4__
-		IIFFParse = (struct IFFParseIFace *)GetInterface(IFFParseBase, "main", 1, NULL);
-#endif
 		d1(KPrintF("%s/%s/%ld: filename=<%s> \n", __FILE__, __FUNC__, __LINE__, filename));
 		if ((iffh = OpenIFFFile(filename, ID_PREF, IFFF_READ, &error, IFFParseBase)))
 			{
@@ -206,9 +200,6 @@ void PM_LoadPrefsFile(CONST_STRPTR filename, ULONG flags, struct oldPopupMenuPre
 			CloseIFFFile(iffh, IFFParseBase);
 			}
 
-#ifdef __amigaos4__
-		DropInterface((struct Interface *)IIFFParse);
-#endif
 		CloseLibrary(IFFParseBase);
 		}
 	else

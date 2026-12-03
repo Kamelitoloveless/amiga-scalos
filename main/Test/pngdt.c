@@ -2,9 +2,6 @@
 // $Date: 2007-03-17 18:38:58 +0200 (Sa, 17 Mär 2007) $
 // $Revision: 2352 $
 
-#ifdef __amigaos4__
-#define __USE_INLINE__
-#endif // __amigaos4__
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -36,19 +33,8 @@
 
 struct Library *DataTypesBase;
 
-#ifdef __amigaos4__
-//struct Library *NewlibBase;
-//struct Interface *INewlib;
-struct GraphicsIFace *IGraphics;
-struct IntuitionIFace *IIntuition;
-struct DataTypesIFace *IDataTypes;
-
-struct Library *IntuitionBase;
-struct Library *GfxBase;
-#else // __amigaos4__
 struct IntuitionBase *IntuitionBase;
 struct GfxBase *GfxBase;
-#endif // __amigaos4__
 
 
 int main(int argc, char *argv[])
@@ -73,17 +59,6 @@ int main(int argc, char *argv[])
 		if (NULL == GfxBase)
 			break;
 
-#ifdef __amigaos4__
-		IIntuition = (struct IntuitionIFace *) GetInterface((struct Library *) IntuitionBase, "main", 1, NULL);
-		if (NULL == IIntuition)
-			break;
-		IGraphics = (struct GraphicsIFace *) GetInterface((struct Library *) GfxBase, "main", 1, NULL);
-		if (NULL == IGraphics)
-			break;
-		IDataTypes = (struct DataTypesIFace *) GetInterface((struct Library *) DataTypesBase, "main", 1, NULL);
-		if (NULL == IDataTypes)
-			break;
-#endif // __amigaos4__
 
 		ImageObj = (Object *) NewDTObject(argv[1],
 				DTA_SourceType, DTST_FILE,
@@ -176,23 +151,6 @@ int main(int argc, char *argv[])
 	if (ImgData)
 		free(ImgData);
 
-#ifdef __amigaos4__
-	if (IDataTypes)
-		{
-		DropInterface((struct Interface *)IDataTypes);
-		IDataTypes = NULL;
-		}
-	if (IGraphics)
-		{
-		DropInterface((struct Interface *)IGraphics);
-		IGraphics = NULL;
-		}
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *)IIntuition);
-		IIntuition = NULL;
-		}
-#endif // __amigaos4__
 
 	if (GfxBase)
 		CloseLibrary((struct Library *) GfxBase);

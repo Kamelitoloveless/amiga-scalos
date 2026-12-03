@@ -10,8 +10,7 @@
 **
 ******************************************************************************
 **
-** This header file defines OS-specific features for Amiga-type OS
-** AmigaOS3.x AmigaOS4 MorphOS
+** This header file defines OS-specific features for classic AmigaOS.
 */
 #ifndef _SQLITE_OS_OTHER_H_
 #define _SQLITE_OS_OTHER_H_

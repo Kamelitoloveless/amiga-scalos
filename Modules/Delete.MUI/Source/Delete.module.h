@@ -94,9 +94,7 @@ struct Delete_LocaleInfo
 #define MAKE_ID(a,b,c,d)     ((ULONG) (a)<<24 | (ULONG) (b)<<16 | (ULONG) (c)<<8 | (ULONG) (d))
 #endif
 
-#ifndef __AROS__
 #define	BNULL		((BPTR) NULL)
-#endif
 
 // Some macros to make the MUI code a bit easier to read.
 #define KeyCheckMarkHelpID(selected, control, cyclechain, ident, help)\
@@ -177,7 +175,7 @@ extern        Object  *CM_FileConf  ;
 CONST_STRPTR GetLocString(ULONG MsgId);
 STRPTR safe_strcat(STRPTR dest, CONST_STRPTR src, size_t DestLen);
 
-#if !defined(__SASC) && !defined(__MORPHOS__) && !defined(__amigaos4__)
+#if !(defined(__SASC))
 size_t stccpy(char *dest, const char *src, size_t MaxLen);
 #endif /* __SASC */
 
@@ -208,9 +206,6 @@ extern void KillFiles (struct WBStartup *);
 extern void kprintf(UBYTE *fmt, ...);
 extern void KPrintF(UBYTE *fmt, ...);
 
-#ifdef __AROS__
-#define KPrintF kprintf
-#endif
 
 #define d1(x)	;
 #define d2(x)	x;

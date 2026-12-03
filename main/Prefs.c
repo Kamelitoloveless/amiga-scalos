@@ -33,11 +33,7 @@
 #include <proto/utility.h>
 #include <proto/icon.h>
 #include <proto/iconobject.h>
-#ifdef __AROS__
-#include <proto/popupmenu.h>
-#else
 #include <proto/pm.h>
-#endif
 #include <proto/iffparse.h>
 #include <proto/preferences.h>
 #include <proto/datatypes.h>
@@ -206,11 +202,7 @@ static const struct ScalosPrefs DefaultPrefs =
 
 	{ 5, 4, 5, 3 },				// pref_CleanupSpace
 
-#ifdef __AROS__
-	"ENVARC:sys",				// pref_DefIconPath
-#else
 	"ENV:sys",				// pref_DefIconPath
-#endif
 
 	FALSE,					// pref_TextWindowStriped
 	TRUE,					// pref_ShowDDCountText
@@ -251,11 +243,7 @@ static const struct ScalosPrefs DefaultPrefs =
 	5,					// pref_WinTitleRefreshSec
 	FALSE,					// pref_WinRefreshOnMemChg
 
-#if defined(__MORPHOS__)
-	TRUE,					// pref_CheckOverlappingIcons
-#else /* __MORPHOS__ */
 	FALSE,					// pref_CheckOverlappingIcons
-#endif /* __MORPHOS__ */
 
 	IDTV_TextMode_Normal,			// pref_TextMode
 	FALSE,					// pref_MenuCurrentDir

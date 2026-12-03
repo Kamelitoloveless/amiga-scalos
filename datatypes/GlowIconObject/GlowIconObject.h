@@ -38,9 +38,7 @@ extern char ALIGNED libIdString[];
 
 //-----------------------------------------------------------------------------
 
-#ifndef __AROS__
 #define	BNULL		((BPTR) NULL)
-#endif
 
 //-----------------------------------------------------------------------------
 
@@ -205,13 +203,8 @@ extern void _STD_240_TerminateMemFunctions(void);
 /* ------------------------------------------------- */
 
 // from debug.lib
-#ifdef __AROS__
-#include <clib/arossupport_protos.h>
-#define KPrintF kprintf
-#else
 extern int kprintf(const char *fmt, ...);
 extern int KPrintF(const char *fmt, ...);
-#endif
 
 
 #define	d1(x)		;

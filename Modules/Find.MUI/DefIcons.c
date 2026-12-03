@@ -13,10 +13,6 @@
 #include <dos/filehandler.h>
 #include <dos/doshunks.h>
 #include <dos/stdio.h>
-#ifdef __amigaos4__
-#define USE_OLD_ANCHORPATH
-#include <dos/anchorpath.h>
-#endif
 #include <libraries/iffparse.h>
 #include <libraries/locale.h>
 #include <libraries/mui.h>
@@ -54,9 +50,7 @@
 #define IOBUFFERLEN		480
 #define NO_TYPE_NODE            ((struct TypeNode *) -1)
 
-#ifndef __AROS__
 #define	BNULL			((BPTR) 0)
-#endif
 
 //----------------------------------------------------------------------------
 

@@ -14,9 +14,7 @@
 #include "pminput.h"
 
 #if 0
-#ifndef __AROS__
 #include "newgui.h"
-#endif
 #endif
 
 
@@ -390,11 +388,9 @@ BOOL PM_OpenPopupWindow(struct PM_Window *a)
 	ULONG	shadows = TRUE;
 
 #if 0
-#ifndef __AROS__
 	if ( IntuitionBase->LibNode.lib_Version >= 50 ) {
 		GetGUIAttrs(NULL, a->p->DrawInfo, GUIA_MenuDropShadows, &shadows, TAG_DONE); // V50 !!
 	}
-#endif
 #endif
 
 	PMPM_LayoutMenu(a);
@@ -1110,11 +1106,7 @@ static APTR pm_OpenPopupMenuA(struct Window *prevwnd, struct TagItem *tags, stru
 
 				PM_Image_Allocate(p);
 
-#ifdef __AROS__
-				p->treq=EZCreateTimer(UNIT_VBLANK);
-#else
 				p->treq=EZCreateTimer(0);
-#endif
                                 if (p->treq) {
                                     p->treq->tr_time.tv_secs=0;
                                         p->treq->tr_time.tv_micro=200000;
@@ -1326,12 +1318,7 @@ LIBFUNC_END
 
 char version[256];
 
-#ifdef __AROS__
-#include "popupmenu_libdefs.h"
-#define _LibID VERSION_STRING
-#else
 extern char _LibID[];
-#endif
 
 LIBFUNC_P1(STRPTR, LIBPM_GetVersion,
 	A6, struct PopupMenuBase *, l)

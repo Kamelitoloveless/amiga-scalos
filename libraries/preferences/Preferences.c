@@ -48,10 +48,6 @@
 
 #define	min(a,b)			((a) < (b) ? (a) : (b))
 
-#ifdef __amigaos4__
-#define ExtLib(base) ((struct ExtendedLibrary *)((ULONG)base + ((struct Library *)base)->lib_PosSize))
-#define IPreferences ((struct PreferencesIFace *)ExtLib(PreferencesBase)->MainIFace)
-#endif
 
 //----------------------------------------------------------------------------
 
@@ -139,15 +135,6 @@ struct IntuitionBase *IntuitionBase;
 T_UTILITYBASE UtilityBase;
 struct DosLibrary * DOSBase;
 struct Library *IFFParseBase;
-#ifdef __amigaos4__
-struct Library *NewlibBase;
-struct Interface *INewlib;
-struct ExecIFace *IExec;
-struct IntuitionIFace *IIntuition;
-struct UtilityIFace *IUtility;
-struct DOSIFace *IDOS;
-struct IFFParseIFace *IIFFParse;
-#endif
 
 //----------------------------------------------------------------------------
 
@@ -187,73 +174,21 @@ BOOL PreferencesOpen(struct PreferencesBase *PreferencesBase)
 
 	do	{
 		IntuitionBase = (APTR) OpenLibrary( "intuition.library", 39 );
-#ifdef __amigaos4__
-		if (IntuitionBase)
-			{
-			IIntuition = (APTR) GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-			if (!IIntuition)
-				{
-				CloseLibrary((struct Library *)IntuitionBase);
-				IntuitionBase = NULL;
-				}
-			}
-#endif
 		if (NULL == IntuitionBase)
 			break;
 
 		UtilityBase = (APTR) OpenLibrary( "utility.library", 39 );
-#ifdef __amigaos4__
-		if (UtilityBase)
-			{
-			IUtility = (APTR) GetInterface((struct Library *)UtilityBase, "main", 1, NULL);
-			if (!IUtility)
-				{
-				CloseLibrary((struct Library *)UtilityBase);
-				UtilityBase = NULL;
-				}
-			}
-#endif
 		if (NULL == UtilityBase)
 			break;
 
 		IFFParseBase = (APTR) OpenLibrary( "iffparse.library", 39 );
-#ifdef __amigaos4__
-		if (IFFParseBase)
-			{
-			IIFFParse = (APTR) GetInterface((struct Library *)IFFParseBase, "main", 1, NULL);
-			if (!IIFFParse)
-				{
-				CloseLibrary((struct Library *)IFFParseBase);
-				IFFParseBase = NULL;
-				}
-			}
-#endif
 		if (NULL == IFFParseBase)
 			break;
 
 		DOSBase = (APTR) OpenLibrary( "dos.library", 39 );
-#ifdef __amigaos4__
-		if (DOSBase)
-			{
-			IDOS = (APTR) GetInterface((struct Library *)DOSBase, "main", 1, NULL);
-			if (!IDOS)
-				{
-				CloseLibrary((struct Library *)DOSBase);
-				DOSBase = NULL;
-				}
-			}
-#endif
 		if (NULL == DOSBase)
 			break;
 
-#ifdef __amigaos4__
-		NewlibBase = OpenLibrary("newlib.library", 0);
-		if (NULL == NewlibBase)
-			break;
-		INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-		if (NULL == INewlib)
-			break;
-#endif
 
 		PreferencesBase->prb_MemPool = CreatePool(MEMF_PUBLIC | MEMF_CLEAR, 8192, 256);
 		if (NULL == PreferencesBase->prb_MemPool)
@@ -278,59 +213,21 @@ void PreferencesCleanup(struct PreferencesBase *PreferencesBase)
 		DeletePool(PreferencesBase->prb_MemPool);
 		PreferencesBase->prb_MemPool = NULL;
 		}
-#ifdef __amigaos4__
-	if (INewlib)
-		{
-		DropInterface(INewlib);
-		INewlib = NULL;
-		}
-	if (NewlibBase)
-		{
-		CloseLibrary(NewlibBase);
-		NewlibBase = NULL;
-		}
-	if (IIFFParse)
-		{
-		DropInterface((struct Interface *)IIFFParse);
-		IIFFParse = NULL;
-		}
-#endif
 	if (IFFParseBase)
 		{
 		CloseLibrary(IFFParseBase);
 		IFFParseBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IUtility)
-		{
-		DropInterface((struct Interface *)IUtility);
-		IUtility = NULL;
-		}
-#endif
 	if (UtilityBase)
 		{
 		CloseLibrary((struct Library *) UtilityBase);
 		UtilityBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *)IIntuition);
-		IIntuition = NULL;
-		}
-#endif
 	if (IntuitionBase)
 		{
 		CloseLibrary((struct Library *) IntuitionBase);
 		IntuitionBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IDOS)
-		{
-		DropInterface((struct Interface *)IDOS);
-		IDOS = NULL;
-		}
-#endif
 	if (DOSBase)
 		{
 		CloseLibrary((struct Library *) DOSBase);
@@ -1261,7 +1158,6 @@ void exit(int x)
 		;
 }
 
-#if !defined(__MORPHOS__) && !defined(__amigaos4__) && !defined(__AROS__)
 
 static size_t stccpy(char *dest, const char *src, size_t MaxLen)
 {
@@ -1279,7 +1175,6 @@ static size_t stccpy(char *dest, const char *src, size_t MaxLen)
 	return Count;
 }
 
-#endif /*__MORPHOS__*/
 
 #endif /* !defined(__SASC) */
 

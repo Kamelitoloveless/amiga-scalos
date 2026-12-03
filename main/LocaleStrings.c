@@ -46,11 +46,7 @@ CONST_STRPTR GetLocString(LONG StringID)
 {
 	struct Scalos_LocaleInfo li;
 
-#ifndef __amigaos4__
 	li.li_LocaleBase = LocaleBase;
-#else
-	li.li_ILocale = ILocale;
-#endif
 
 	li.li_Catalog = ScalosCatalog;
 

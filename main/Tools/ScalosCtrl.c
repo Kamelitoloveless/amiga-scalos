@@ -36,9 +36,6 @@
 struct ScalosBase *ScalosBase;
 extern struct DosLibrary *DOSBase;
 
-#ifdef __amigaos4__
-struct ScalosIFace *IScalos;
-#endif
 
 CONST_STRPTR Ver = "\0$VER:ScalosCtrl 40.16 (2.1.2004) "
 	COMPILER_STRING
@@ -76,22 +73,10 @@ int main(int argc, char *argv[])
 		fprintf(stderr, "Failed to open scalos.library V40+\n");
 		return RETURN_ERROR;
 		}
-#ifdef __amigaos4__
-	IScalos = (struct ScalosIFace *)GetInterface((struct Library *)ScalosBase, "main", 1, NULL);
-	if (NULL == IScalos)
-		{
-		fprintf(stderr, "Failed to get OS4 interface of scalos.library V40+\n");
-		CloseLibrary((struct Library *)ScalosBase);
-		return RETURN_ERROR;
-		}
-#endif
 
 	if (((struct Library *)DOSBase)->lib_Version < 39)
 		{
 		printf("ScalosCtrl needs DOS.library v39+\n");
-#ifdef __amigaos4__
-		DropInterface((struct Interface *)IScalos);
-#endif
 		CloseLibrary((struct Library *)ScalosBase);
 		return RETURN_ERROR;
 		}
@@ -419,9 +404,6 @@ int main(int argc, char *argv[])
 
 	FreeArgs(Args);
 
-#ifdef __amigaos4__
-	DropInterface((struct Interface *)IScalos);
-#endif
 	CloseLibrary((struct Library *) ScalosBase);
 
 	return RETURN_OK;

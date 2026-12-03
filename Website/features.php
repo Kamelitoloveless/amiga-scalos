@@ -105,8 +105,6 @@ powerful enough. We want to make Scalos, the most configurable, stable desktop r
 <div align="center"><img src="gfx/screenshots/execute-command.jpg" width="460" height="149" alt=""></div>
 <p class="centered">The new Scalos Execute Command module.</p><br>
 <hr size="1" width="90%">
-<div align="center"><img src="gfx/screenshots/information-module.png" width="553" height="422" alt=""></div>
-<p class="centered">The new Scalos Icon information module running on MorphOS 2.2.</p><br>
 <hr size="1" width="90%">
 <div align="center"><img src="gfx/screenshots/openwindowrequester.jpeg" width="357" height="95" alt=""></div>
 <p class="centered">A module that allows you to open a drawer by typing in its path. Neat.</p><br>

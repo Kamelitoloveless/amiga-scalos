@@ -35,23 +35,15 @@
 
 //----------------------------------------------------------------------------
 
-#ifndef __amigaos4__
 // aus mempools.lib
 extern int _STI_240_InitMemFunctions(void);
 extern void _STD_240_TerminateMemFunctions(void);
-#endif
 
 //----------------------------------------------------------------------------
 
 struct DosLibrary *DOSBase;
 T_LOCALEBASE LocaleBase;
 
-#ifdef __amigaos4__
-struct DOSIFace *IDOS;
-struct LocaleIFace *ILocale;
-struct Library *NewlibBase;
-struct Interface *INewlib;
-#endif
 
 //---------------------------------------------------------------
 
@@ -75,9 +67,7 @@ BOOL initPlugin (struct PluginBase *PluginBase)
 	DrawerContentsBase->dcb_Locale = NULL;
 	DrawerContentsBase->dcb_Catalog = NULL;
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
 	_STI_240_InitMemFunctions();
-#endif
 
 	DOSBase = (APTR) OpenLibrary( "dos.library", 39 );
 	if (NULL == DOSBase)
@@ -85,37 +75,10 @@ BOOL initPlugin (struct PluginBase *PluginBase)
 		d1(kprintf("%s/%s/%ld:  Fail\n", __FILE__, __FUNC__, __FILE__, __FUNC__, __LINE__));
 		return FALSE;
 		}
-#ifdef __amigaos4__
-	IDOS = (struct DOSIFace *)GetInterface((struct Library *)DOSBase, "main", 1, NULL);
-	if (NULL == IDOS)
-		{
-		d1(kprintf("%s/%s/%ld:  Fail\n", __FILE__, __FUNC__, __FILE__, __FUNC__, __LINE__));
-		return FALSE;
-		}
-#endif
 
-#ifdef __amigaos4__
-	NewlibBase = OpenLibrary("newlib.library", 0);
-	if (NULL == NewlibBase)
-		return FALSE;
-	INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-	if (NULL == INewlib)
-		return FALSE;
-#endif
 
 	// LocaleBase may be NULL
 	LocaleBase = (T_LOCALEBASE) OpenLibrary("locale.library", 39 );
-#ifdef __amigaos4__
-	if (NULL != LocaleBase)
-		{
-		ILocale = (struct LocaleIFace *)GetInterface((struct Library *)LocaleBase, "main", 1, NULL);
-		if (NULL == ILocale)
-			{
-			CloseLibrary((struct Library *)LocaleBase);
-			LocaleBase = NULL;
-			}
-		}
-#endif
 
 	if (LocaleBase)
 		{
@@ -157,42 +120,16 @@ VOID closePlugin(struct PluginBase *PluginBase)
 			DrawerContentsBase->dcb_Locale = NULL;
 			}
 
-#ifdef __amigaos4__
-		if (ILocale)
-			{
-			DropInterface((struct Interface *)ILocale);
-			ILocale = NULL;
-			}
-#endif
 		CloseLibrary((struct Library *)LocaleBase);
 		LocaleBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (INewlib)
-		{
-		DropInterface(INewlib);
-		INewlib = NULL;
-		}
-	if (NewlibBase)
-		{
-		CloseLibrary(NewlibBase);
-		NewlibBase = NULL;
-		}
-	if (IDOS)
-		{
-		DropInterface((struct Interface *)IDOS);
-		IDOS = NULL;
-		}
-#endif
 	if (DOSBase)
 		{
 		CloseLibrary((struct Library *) DOSBase);
 		DOSBase = NULL;
 		}
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
 	_STD_240_TerminateMemFunctions();
-#endif
 }
 
 
@@ -385,11 +322,7 @@ static CONST_STRPTR GetLocString(ULONG MsgId, struct DrawerContentsBase *DrawerC
 	struct DrawerContentsPlugin_LocaleInfo li;
 
 	li.li_Catalog = DrawerContentsBase->dcb_Catalog;	
-#ifndef __amigaos4__
 	li.li_LocaleBase = LocaleBase;
-#else
-	li.li_ILocale = ILocale;
-#endif
 
 	return GetDrawerContentsPluginString(&li, MsgId);
 }
@@ -403,7 +336,7 @@ void _XCEXIT(long x)
 
 //----------------------------------------------------------------------------
 
-#if !defined(__SASC) && !defined(__amigaos4__)
+#if !(defined(__SASC))
 // Replacement for SAS/C library functions
 
 void exit(int x)
@@ -415,6 +348,6 @@ void exit(int x)
 
 APTR _WBenchMsg;
 
-#endif /* !__SASC && !__amigaos4__ */
+#endif
 
 //----------------------------------------------------------------------------

@@ -29,10 +29,8 @@ extern int KPrintF(const char *fmt, ...);
 //-----------------------------------------------------------------------------
 // defined in  mempools.lib
 
-#ifndef __amigaos4__
 extern int _STI_240_InitMemFunctions(void);
 extern void _STD_240_TerminateMemFunctions(void);
-#endif
 
 //----------------------------------------------------------------------------
 

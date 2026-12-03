@@ -15,11 +15,7 @@
 #include <proto/exec.h>
 #include <proto/intuition.h>
 #include <proto/utility.h>
-#ifdef __AROS__
-#include <proto/popupmenu.h>
-#else
 #include <proto/pm.h>
-#endif
 
 #include "debug.h"
 #include <proto/scalos.h>
@@ -2018,13 +2014,6 @@ static void DisposeFileTypeDef(struct FileTypeDef *ftd)
 
 		if (ftd->ftd_PreviewPluginBase)
 			{
-#ifdef __amigaos4__
-			if (ftd->ftd_IPreviewPlugin)
-				{
-				DropInterface((struct Interface *)ftd->ftd_IPreviewPlugin);
-				ftd->ftd_IPreviewPlugin = NULL;
-				}
-#endif
 			CloseLibrary(ftd->ftd_PreviewPluginBase);
 			ftd->ftd_PreviewPluginBase = NULL;
 			}
@@ -2540,13 +2529,6 @@ static void InvalidateFileType(struct FileTypeDef *ftd)
 
 			ftd->ftd_PreviewPluginBase = NULL;
 			d1(KPrintF("%s/%s/%ld:  CloseLibrary PluginBase=%08lx \n", __FILE__, __FUNC__, __LINE__, PluginBase));
-#ifdef __amigaos4__
-			if (ftd->ftd_IPreviewPlugin)
-				{
-				DropInterface((struct Interface *)ftd->ftd_IPreviewPlugin);
-				ftd->ftd_IPreviewPlugin = NULL;
-				}
-#endif
 			CloseLibrary(PluginBase);
 			}
 		}

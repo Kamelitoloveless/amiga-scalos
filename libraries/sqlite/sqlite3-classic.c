@@ -40,9 +40,6 @@ SAVEDS(LONG) ASM Libstart(void)
 
 static APTR functable[] =
 	{
-#ifdef __MORPHOS__
-	(APTR) FUNCARRAY_32BIT_NATIVE,
-#endif
 	Openlib,
 	Closelib,
 	Expungelib,
@@ -173,11 +170,7 @@ struct Resident ALIGNED romtag =
 	RTC_MATCHWORD,
 	&romtag,
 	&romtag + 1,
-#ifdef __MORPHOS__
-	RTF_PPC | RTF_AUTOINIT,
-#else
 	RTF_AUTOINIT,
-#endif
 	LIB_VERSION,
 	NT_LIBRARY,
 	0,
@@ -186,9 +179,6 @@ struct Resident ALIGNED romtag =
 	inittab
 	};
 
-#ifdef __MORPHOS__
-ULONG __abox__=1;
-#endif
 
 //----------------------------------------------------------------------------
 

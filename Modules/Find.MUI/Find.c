@@ -2,9 +2,6 @@
 // $Date$
 // $Revision$
 
-#ifdef __AROS__
-#define MUIMASTER_YES_INLINE_STDARG
-#endif
 
 #include <stdlib.h>
 #include <string.h>
@@ -277,13 +274,6 @@ struct ScalosBase *ScalosBase = NULL;
 T_LOCALEBASE LocaleBase = NULL;
 T_TIMERBASE TimerBase;
 
-#ifdef __amigaos4__
-struct IntuitionIFace *IIntuition = NULL;
-struct MUIMasterIFace *IMUIMaster = NULL;
-struct ScalosIFace *IScalos = NULL;
-struct LocaleIFace *ILocale = NULL;
-struct TimerIFace *ITimer;
-#endif
 
 static struct Catalog *FindCatalog;
 
@@ -333,17 +323,10 @@ static struct MUI_CustomClass *myPersistentNListClass;
 static struct MUI_CustomClass *myPopObjectClass;
 
 
-#if defined(__AROS__)
-#define FindResultsNListObject		BOOPSIOBJMACRO_START(myFindResultsNListClass->mcc_Class)
-#define FileTypesNListTreeObject	BOOPSIOBJMACRO_START(myFileTypesNListTreeClass->mcc_Class)
-#define PersistentNListObject		BOOPSIOBJMACRO_START(myPersistentNListClass->mcc_Class)
-#define PopObject			BOOPSIOBJMACRO_START(myPopObjectClass->mcc_Class)
-#else
 #define FindResultsNListObject		NewObject(myFindResultsNListClass->mcc_Class, NULL
 #define FileTypesNListTreeObject	NewObject(myFileTypesNListTreeClass->mcc_Class, NULL
 #define PersistentNListObject		NewObject(myPersistentNListClass->mcc_Class, NULL
 #define PopObject			NewObject(myPopObjectClass->mcc_Class, NULL
-#endif
 
 //----------------------------------------------------------------------------
 
@@ -1078,48 +1061,16 @@ static BOOL OpenLibraries(void)
 	IntuitionBase = (struct IntuitionBase *) OpenLibrary("intuition.library", 39);
 	if (NULL == IntuitionBase)
 		fail(NULL, "Failed to open intuition.library.");
-#ifdef __amigaos4__
-	else
-		{
-		IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-		if (NULL == IIntuition)
-			fail(NULL, "Failed to open intuition interface.");
-		}
-#endif
 
 	MUIMasterBase = OpenLibrary(MUIMASTER_NAME, MUIMASTER_VMIN-1);
 	if (NULL == MUIMasterBase)
 		fail(NULL, "Failed to open muimaster.library.");
-#ifdef __amigaos4__
-	else
-		{
-		IMUIMaster = (struct MUIMasterIFace *)GetInterface((struct Library *)MUIMasterBase, "main", 1, NULL);
-		if (NULL == IMUIMaster)
-			fail(NULL, "Failed to open muimaster interface.");
-		}
-#endif
 
 	ScalosBase = (struct ScalosBase *) OpenLibrary("scalos.library", 40);
 	if (NULL == ScalosBase)
 		fail(NULL, "Failed to open scalos.library.");
-#ifdef __amigaos4__
-	else
-		{
-		IScalos = (struct ScalosIFace *)GetInterface((struct Library *)ScalosBase, "main", 1, NULL);
-		if (NULL == IScalos)
-			fail(NULL, "Failed to open scalos interface.");
-		}
-#endif
 
 	LocaleBase = (T_LOCALEBASE) OpenLibrary("locale.library", 39);
-#ifdef __amigaos4__
-	if (NULL != LocaleBase)
-		{
-		ILocale = (struct LocaleIFace *)GetInterface((struct Library *)LocaleBase, "main", 1, NULL);
-		if (NULL == ILocale)
-			fail(NULL, "Failed to open locale interface.");
-		}
-#endif
 
 	TimerPort = CreateMsgPort();
 	TimerIO = (T_TIMEREQUEST *)CreateIORequest(TimerPort, sizeof(T_TIMEREQUEST));
@@ -1130,11 +1081,6 @@ static BOOL OpenLibraries(void)
 	TimerBase = (T_TIMERBASE) TimerIO->tr_node.io_Device;
 	if (NULL == TimerBase)
 		fail(NULL, "Failed to open timer.device.");
-#ifdef __amigaos4__
-	ITimer = (struct TimerIFace *)GetInterface((struct Library *)TimerBase, "main", 1, NULL);
-	if (NULL == ITimer)
-		fail(NULL, "Failed to open timer interface.");
-#endif
 
 	return TRUE;
 }
@@ -1145,9 +1091,6 @@ static void CloseLibraries(void)
 {
 	if (TimerIO)
 		{
-#ifdef __amigaos4__
-		DropInterface((struct Interface *)ITimer);
-#endif
 		CloseDevice(&TimerIO->tr_node);
 		DeleteIORequest(&TimerIO->tr_node);
 
@@ -1166,47 +1109,19 @@ static void CloseLibraries(void)
 			CloseCatalog(FindCatalog);
 			FindCatalog = NULL;
 			}
-#ifdef __amigaos4__
-		if (ILocale)
-			{
-			DropInterface((struct Interface *)ILocale);
-			ILocale = NULL;
-			}
-#endif
 		CloseLibrary((struct Library *) LocaleBase);
 		LocaleBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IScalos)
-		{
-		DropInterface((struct Interface *)IScalos);
-		IScalos = NULL;
-		}
-#endif
 	if (ScalosBase)
 		{
 		CloseLibrary((struct Library *) ScalosBase);
 		ScalosBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IMUIMaster)
-		{
-		DropInterface((struct Interface *)IMUIMaster);
-		IMUIMaster = NULL;
-		}
-#endif
 	if (MUIMasterBase)
 		{
 		CloseLibrary(MUIMasterBase);
 		MUIMasterBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *)IIntuition);
-		IIntuition = NULL;
-		}
-#endif
 	if (IntuitionBase)
 		{
 		CloseLibrary((struct Library *) IntuitionBase);
@@ -1221,11 +1136,7 @@ static STRPTR GetLocString(ULONG MsgId)
 	struct Find_LocaleInfo li;
 
 	li.li_Catalog = FindCatalog;  
-#ifndef __amigaos4__
 	li.li_LocaleBase = LocaleBase;
-#else
-	li.li_ILocale = ILocale;
-#endif
 
 	return (STRPTR)GetFindString(&li, MsgId);
 }

@@ -96,7 +96,7 @@ BOOL ShortcutAddLines(struct BackDropList *bdlVolume)
 		if (!bdl.bdl_Loaded)
 			{
 			// No Ambient Shortcut Prefs present
-			// e.g. on AmigaOS4.x or AmigaOS3.x machines
+			// e.g. on classic Amiga systems
 			Success = TRUE;
 			break;
 			}

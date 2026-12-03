@@ -20,9 +20,6 @@
 
 //===== Library initialization table ==========================
 
-#if defined(__MORPHOS__)
-#pragma pack(2)
-#endif
 
 struct ScalosLibInit
 {
@@ -36,9 +33,6 @@ struct ScalosLibInit
 	ULONG ENDMARK;
 };
 
-#if defined(__MORPHOS__)
-#pragma pack()
-#endif
 
 #if 0
 static UWORD ScalosLibInitTable[] =
@@ -141,9 +135,6 @@ LIBFUNC_END
 
 APTR ScalosLibFunctions[] =
 {
-#ifdef __MORPHOS__
-	(APTR) FUNCARRAY_32BIT_NATIVE,
-#endif
 	sca_LibOpen,
 	sca_LibClose,
 	sca_LibExpunge,

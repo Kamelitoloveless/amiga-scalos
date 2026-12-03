@@ -42,7 +42,6 @@ struct PrivateCxObj
 #define COF_ACTIVE	0x02
 #endif
 
-#if !defined(__AROS__)
 
 #ifdef __PPC__
 #pragma pack(2)
@@ -64,7 +63,6 @@ struct BrokerCopy
 #pragma pack()
 #endif
 
-#endif // !__AROS__
 
 //----------------------------------------------------------------------------
 

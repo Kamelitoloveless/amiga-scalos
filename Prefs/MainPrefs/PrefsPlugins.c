@@ -51,9 +51,6 @@ struct PrefsPlugin
 	struct Node ppl_Node;
 
 	struct Library *ppl_PluginBase;
-#ifdef __amigaos4__
-	struct Interface *ppl_IPlugin;
-#endif
 
 	struct MUI_CustomClass *ppl_PluginClass;
 	STRPTR ppl_TitleString;
@@ -373,9 +370,6 @@ static struct MUI_CustomClass *OpenPrefsModule(struct SCAModule *app, CONST_STRP
 {
 	struct PrefsPlugin *ppl;
 	struct Library *ScalosPrefsPluginBase;
-#ifdef __amigaos4__
-	struct ScalosPrefsPluginIFace *IScalosPrefsPlugin;
-#endif
 	struct MUI_CustomClass *pclass = NULL;
 
 	d1(kprintf(__FUNC__ "/%ld:  FileName=<%s>\n", __LINE__, FileName));
@@ -393,10 +387,6 @@ static struct MUI_CustomClass *OpenPrefsModule(struct SCAModule *app, CONST_STRP
 		d1(kprintf(__FUNC__ "/%ld:  ScalosPrefsPluginBase=%08lx\n", __LINE__, ScalosPrefsPluginBase));
 		if (NULL == ScalosPrefsPluginBase)
 			break;
-#ifdef __amigaos4__
-		IScalosPrefsPlugin = (struct ScalosPrefsPluginIFace *)(ppl->ppl_IPlugin =
-			GetInterface(ScalosPrefsPluginBase, "main", 1, NULL));
-#endif
 
 		ppl->ppl_PluginClass = pclass = (struct MUI_CustomClass *) SCAGetPrefsInfo(SCAPREFSINFO_GetClass);
 		d1(kprintf(__FUNC__ "/%ld:  PluginClass=%08lx\n", __LINE__, ppl->ppl_PluginClass));
@@ -444,13 +434,6 @@ static void DisposePrefsPlugin(struct PrefsPlugin *ppl)
 			free(ppl->ppl_TitleString);
 			ppl->ppl_TitleString = NULL;
 			}
-#ifdef __amigaos4__
-		if (ppl->ppl_IPlugin && NULL == ppl->ppl_GroupObject)
-			{
-			DropInterface(ppl->ppl_IPlugin);
-			ppl->ppl_IPlugin = NULL;
-			}
-#endif
 		if (ppl->ppl_PluginBase)
 			{
 			d1(kprintf(__FUNC__ "/%ld:  Plugin=<%s>  OpenCount=%ld\n", \
@@ -476,20 +459,12 @@ static Object *CreatePrefsTitleImage(void *UserData)
 
 	do	{
 		struct Library *ScalosPrefsPluginBase;
-#ifdef __amigaos4__
-		struct ScalosPrefsPluginIFace *IScalosPrefsPlugin;
-#endif
 
 		d1(KPrintF(__FUNC__ "/%ld:  ppl=%08lx\n", __LINE__, ppl));
 		if (NULL == ppl)
 			break;
 
 		ScalosPrefsPluginBase = ppl->ppl_PluginBase;
-#ifdef __amigaos4__
-		IScalosPrefsPlugin = (struct ScalosPrefsPluginIFace *)GetInterface(
-			ScalosPrefsPluginBase, "main", 1, NULL
-		);
-#endif
 		d1(kprintf(__FUNC__ "/%ld:  ScalosPrefsPluginBase=%08lx\n", __LINE__, ScalosPrefsPluginBase));
 		if (NULL == ScalosPrefsPluginBase)
 			break;

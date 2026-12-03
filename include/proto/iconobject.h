@@ -4,23 +4,11 @@
 #include <exec/libraries.h>
 
 extern struct Library *IconobjectBase;
-#ifdef __amigaos4__
-#include <interfaces/iconobject.h>
-extern struct IconobjectIFace *IIconobject;
-#endif
 
 #include <clib/iconobject_protos.h>
 
-#ifdef __amigaos4__
-	#ifdef __USE_INLINE__
-		#include <inline4/iconobject.h>
-	#endif
-#elif defined(__GNUC__)
-	#ifdef __AROS__
-		#include <defines/iconobject.h>
-	#else
+#if defined(__GNUC__)
 		#include <inline/iconobject.h>
-	#endif
 #elif defined(VBCC)
 	#include <inline/iconobject_protos.h>
 #else

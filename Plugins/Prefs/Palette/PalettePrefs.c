@@ -2,9 +2,6 @@
 // $Date$
 // $Revision$
 
-#ifdef __AROS__
-#define MUIMASTER_YES_INLINE_STDARG
-#endif
 
 #include <stdlib.h>
 #include <string.h>
@@ -46,9 +43,7 @@
 #include <proto/locale.h>
 #include <proto/iffparse.h>
 
-#ifndef __AROS__
 #define	NO_INLINE_STDARG
-#endif
 #include <proto/muimaster.h>
 
 #include <mui/NListview_mcc.h>
@@ -74,19 +69,11 @@
 
 //----------------------------------------------------------------------------
 
-#ifdef __AROS__
-#define NewColorAdjustObject BOOPSIOBJMACRO_START(NewColorAdjustClass->mcc_Class)
-#define NewPalettePenListObject BOOPSIOBJMACRO_START(NewPalettePenListClass->mcc_Class)
-#define NewScalosPenListObject BOOPSIOBJMACRO_START(NewScalosPenListClass->mcc_Class)
-#define myNListObject BOOPSIOBJMACRO_START(myNListClass->mcc_Class)
-#define DataTypesImageObject BOOPSIOBJMACRO_START(DataTypesImageClass->mcc_Class)
-#else
 #define NewColorAdjustObject NewObject(NewColorAdjustClass->mcc_Class, 0
 #define NewPalettePenListObject NewObject(NewPalettePenListClass->mcc_Class, 0
 #define NewScalosPenListObject NewObject(NewScalosPenListClass->mcc_Class, 0
 #define myNListObject NewObject(myNListClass->mcc_Class, 0
 #define DataTypesImageObject NewObject(DataTypesImageClass->mcc_Class, 0
-#endif
 
 //----------------------------------------------------------------------------
 
@@ -207,10 +194,8 @@ static const LONG StopChunkList[] =
 //----------------------------------------------------------------------------
 
 // aus mempools.lib
-#if !defined(__amigaos4__) && !defined(__AROS__)
 extern int _STI_240_InitMemFunctions(void);
 extern void _STD_240_TerminateMemFunctions(void);
-#endif
 
 //----------------------------------------------------------------------------
 
@@ -283,28 +268,11 @@ T_UTILITYBASE UtilityBase;
 struct IntuitionBase *IntuitionBase;
 struct Library *DataTypesBase;
 
-#if defined(__GNUC__) && !defined(__amigaos4__)
+#if defined(__GNUC__)
 extern T_UTILITYBASE __UtilityBase;
 #endif /* __GNUC__ */
 
-#ifdef __amigaos4__
-struct Library *DOSBase;
-struct DOSIFace *IDOS;
-struct MUIMasterIFace *IMUIMaster;
-struct LocaleIFace *ILocale;
-struct GraphicsIFace *IGraphics;
-struct IconIFace *IIcon;
-struct IFFParseIFace *IIFFParse;
-struct UtilityIFace *IUtility;
-struct IntuitionIFace *IIntuition;
-struct DataTypesIFace *IDataTypes;
-struct Library *NewlibBase;
-struct Interface *INewlib;
-#endif
 
-#ifdef __AROS__
-struct DosLibrary *DOSBase;
-#endif
 
 struct MUI_CustomClass *NewColorAdjustClass;
 struct MUI_CustomClass *NewPalettePenListClass;
@@ -477,9 +445,7 @@ VOID closePlugin(struct PluginBase *PluginBase)
 
 	CloseLibraries();
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
 	_STD_240_TerminateMemFunctions();
-#endif
 }
 
 
@@ -1009,97 +975,45 @@ static BOOL OpenLibraries(void)
 	DOSBase = (APTR) OpenLibrary( "dos.library", 39 );
 	if (!DOSBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IDOS = (struct DOSIFace *)GetInterface((struct Library *)DOSBase, "main", 1, NULL);
-	if (NULL == IDOS)
-		return FALSE;
-#endif
 
 	d1(kprintf(__FUNC__ "/%ld:\n", __LINE__));
 
 	IntuitionBase = (struct IntuitionBase *) OpenLibrary("intuition.library", 39);
 	if (NULL == IntuitionBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-	if (NULL == IIntuition)
-		return FALSE;
-#endif
 
 	MUIMasterBase = OpenLibrary("zune.library", 0);
 	if (NULL == MUIMasterBase)
 		MUIMasterBase = OpenLibrary(MUIMASTER_NAME, MUIMASTER_VMIN-1);
 	if (NULL == MUIMasterBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IMUIMaster = (struct MUIMasterIFace *)GetInterface((struct Library *)MUIMasterBase, "main", 1, NULL);
-	if (NULL == IMUIMaster)
-		return FALSE;
-#endif
 
 	IFFParseBase = OpenLibrary("iffparse.library", 36);
 	if (NULL == IFFParseBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIFFParse = (struct IFFParseIFace *)GetInterface((struct Library *)IFFParseBase, "main", 1, NULL);
-	if (NULL == IIFFParse)
-		return FALSE;
-#endif
 
 	IconBase = OpenLibrary("icon.library", 0);
 	if (NULL == IconBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIcon = (struct IconIFace *)GetInterface((struct Library *)IconBase, "main", 1, NULL);
-	if (NULL == IIcon)
-		return FALSE;
-#endif
 
 	GfxBase = (struct GfxBase *) OpenLibrary("graphics.library", 39);
 	if (NULL == GfxBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IGraphics = (struct GraphicsIFace *)GetInterface((struct Library *)GfxBase, "main", 1, NULL);
-	if (NULL == IGraphics)
-		return FALSE;
-#endif
 
 	UtilityBase = (T_UTILITYBASE) OpenLibrary(UTILITYNAME, 39);
 	if (NULL == UtilityBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IUtility = (struct UtilityIFace *)GetInterface((struct Library *)UtilityBase, "main", 1, NULL);
-	if (NULL == IUtility)
-		return FALSE;
-#endif
 
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) && !defined(__AROS__)
+#if defined(__GNUC__)
 	__UtilityBase = UtilityBase;
-#endif /* __GNUC__ && !__MORPHOS__ && ! __amigaos4__ */
+#endif
 
 	DataTypesBase = OpenLibrary("datatypes.library", 39);
 	if (NULL == DataTypesBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IDataTypes = (struct DataTypesIFace *)GetInterface((struct Library *)DataTypesBase, "main", 1, NULL);
-	if (NULL == IDataTypes)
-		return FALSE;
-#endif
 
-#ifdef __amigaos4__
-	NewlibBase = OpenLibrary("newlib.library", 0);
-	if (NULL == NewlibBase)
-		return FALSE;
-	INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-	if (NULL == INewlib)
-		return FALSE;
-#endif
 
 	LocaleBase = (T_LOCALEBASE) OpenLibrary("locale.library", 39);
-#ifdef __amigaos4__
-	if (LocaleBase)
-		ILocale = (struct LocaleIFace *)GetInterface((struct Library *)LocaleBase, "main", 1, NULL);
-#endif
 
 	return TRUE;
 }
@@ -1107,119 +1021,46 @@ static BOOL OpenLibraries(void)
 
 static void CloseLibraries(void)
 {
-#ifdef __amigaos4__
-	if (INewlib)
-		{
-		DropInterface(INewlib);
-		INewlib = NULL;
-		}
-	if (NewlibBase)
-		{
-		CloseLibrary(NewlibBase);
-		NewlibBase = NULL;
-		}
-	if (IDataTypes)
-		{
-		DropInterface((struct Interface *)IDataTypes);
-		IDataTypes = NULL;
-		}
-#endif
 	if (DataTypesBase)
 		{
 		CloseLibrary(DataTypesBase);
 		DataTypesBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (ILocale)
-		{
-		DropInterface((struct Interface *)ILocale);
-		ILocale = NULL;
-		}
-#endif
 	if (LocaleBase)
 		{
 		CloseLibrary((struct Library *) LocaleBase);
 		LocaleBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IUtility)
-		{
-		DropInterface((struct Interface *)IUtility);
-		IUtility = NULL;
-		}
-#endif
 	if (UtilityBase)
 		{
 		CloseLibrary((struct Library *) UtilityBase);
 		UtilityBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IGraphics)
-		{
-		DropInterface((struct Interface *)IGraphics);
-		IGraphics = NULL;
-		}
-#endif
 	if (GfxBase)
 		{
 		CloseLibrary((struct Library *) GfxBase);
 		GfxBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIcon)
-		{
-		DropInterface((struct Interface *)IIcon);
-		IIcon = NULL;
-		}
-#endif
 	if (IconBase)
 		{
 		CloseLibrary(IconBase);
 		IconBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIFFParse)
-		{
-		DropInterface((struct Interface *)IIFFParse);
-		IIFFParse = NULL;
-		}
-#endif
 	if (IFFParseBase)
 		{
 		CloseLibrary(IFFParseBase);
 		IFFParseBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IMUIMaster)
-		{
-		DropInterface((struct Interface *)IMUIMaster);
-		IMUIMaster = NULL;
-		}
-#endif
 	if (MUIMasterBase)
 		{
 		CloseLibrary(MUIMasterBase);
 		MUIMasterBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *)IIntuition);
-		IIntuition = NULL;
-		}
-#endif
 	if (IntuitionBase)
 		{
 		CloseLibrary((struct Library *) IntuitionBase);
 		IntuitionBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IDOS)
-		{
-		DropInterface((struct Interface *)IDOS);
-		IDOS = NULL;
-		}
-#endif
 	if (DOSBase)
 		{
 		CloseLibrary((struct Library *) DOSBase);
@@ -1235,11 +1076,7 @@ static STRPTR GetLocString(ULONG MsgId)
 	struct ScalosPalette_LocaleInfo li;
 
 	li.li_Catalog = PalettePrefsCatalog;	
-#ifndef __amigaos4__
 	li.li_LocaleBase = LocaleBase;
-#else
-	li.li_ILocale = ILocale;
-#endif
 
 	return (STRPTR)GetScalosPaletteString(&li, MsgId);
 }
@@ -3093,10 +2930,8 @@ BOOL initPlugin(struct PluginBase *PluginBase)
 		if (!OpenLibraries())
 			return FALSE;
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
 		if (_STI_240_InitMemFunctions())
 			return FALSE;
-#endif
 
 		PalettePrefsClass = MUI_CreateCustomClass(&PluginBase->pl_LibNode, MUIC_Group,
 				NULL, sizeof(struct PalettePrefsInst), DISPATCHER_REF(PalettePrefs));
@@ -3192,7 +3027,7 @@ static LONG RGBComp(const struct PensListEntry *sple1, const struct PensListEntr
 
 //----------------------------------------------------------------------------
 
-#if !defined(__SASC) && ! defined(__amigaos4__)
+#if !(defined(__SASC))
 
 void exit(int x)
 {
@@ -3203,6 +3038,6 @@ void exit(int x)
 
 APTR _WBenchMsg;
 
-#endif /* !__SASC && !__amigaos4__ */
+#endif
 
 //----------------------------------------------------------------------------

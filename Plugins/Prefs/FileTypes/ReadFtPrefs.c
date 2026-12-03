@@ -97,9 +97,9 @@ static LONG FtCliCmd(struct FileTypesPrefsInst *inst, struct MUI_NListtree_TreeN
 static LONG FtPluginCmd(struct FileTypesPrefsInst *inst, struct MUI_NListtree_TreeNode *tn, LONG *ArgArray);
 static LONG FtIconWindowCmd(struct FileTypesPrefsInst *inst, struct MUI_NListtree_TreeNode *tn, LONG *ArgArray);
 
-#if !defined(__SASC) && !defined(__MORPHOS__) && !defined(__AROS__)
+#if !(defined(__SASC))
 static char *stpblk(const char *q);
-#endif /* !defined(__SASC) && !defined(__MORPHOS__)  */
+#endif
 
 //----------------------------------------------------------------------------
 
@@ -1329,7 +1329,7 @@ void GenerateFileTypesNewEntry(struct FileTypesPrefsInst *inst, CONST_STRPTR Nam
 }
 
 
-#if !defined(__SASC) && !defined(__MORPHOS__) && !defined(__AROS__)
+#if !(defined(__SASC))
 // Replacement for SAS/C library functions
 
 static char *stpblk(const char *q)
@@ -1340,4 +1340,4 @@ static char *stpblk(const char *q)
 	return (char *) q;
 }
 
-#endif /* !defined(__SASC) && !defined(__MORPHOS__)  */
+#endif

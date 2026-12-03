@@ -80,18 +80,7 @@ struct DosLibrary	*DOSBase;
 struct Library		*IFFParseBase;
 T_UTILITYBASE		UtilityBase;
 
-#ifdef __amigaos4__
-struct IntuitionBase	*IntuitionBase;
-struct Library 		*NewlibBase;
-#endif /* __amigaos4__ */
 
-#ifdef __amigaos4__
-struct DOSIFace		*IDOS = NULL;
-struct UtilityIFace	*IUtility = NULL;
-struct IntuitionIFace	*IIntuition = NULL;
-struct IFFParseIFace	*IIFFParse = NULL;
-struct Interface 	*INewlib = NULL;
-#endif /* __amigaos4__ */
 
 static void *MemPool;
 
@@ -161,45 +150,15 @@ static BOOL OpenLibraries(void)
 	DOSBase = (struct DosLibrary *) OpenLibrary(DOSNAME, 39);
 	if (NULL == DOSBase )
 		return FALSE;
-#ifdef __amigaos4__
-	IDOS = (struct DOSIFace *) GetInterface((struct Library *)DOSBase, "main", 1, NULL);
-	if (NULL == IDOS)
-		return FALSE;
-#endif /* __amigaos4__ */
 
 	UtilityBase = (T_UTILITYBASE) OpenLibrary("utility.library", 39);
 	if (NULL == UtilityBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IUtility = (struct UtilityIFace *)GetInterface((struct Library *)UtilityBase, "main", 1, NULL);
-	if (NULL == IUtility)
-		return FALSE;
-#endif /* __amigaos4__ */
 
-#ifdef __amigaos4__
-	IntuitionBase = (struct IntuitionBase *)OpenLibrary("intuition.library", 0);
-	if (NULL == IntuitionBase)
-		return FALSE;
-	IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-	if (NULL == IIntuition)
-		return FALSE;
-#endif /* __amigaos4__ */
 
 	IFFParseBase = OpenLibrary("iffparse.library", 39);
 	if (NULL == IFFParseBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIFFParse = (struct IFFParseIFace *) GetInterface(IFFParseBase, "main", 1, NULL);
-	if (NULL == IIFFParse)
-		return FALSE;
-
-	NewlibBase = OpenLibrary("newlib.library", 0);
-	if (NULL == NewlibBase)
-		return FALSE;
-	INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-	if (NULL == INewlib)
-		return FALSE;
-#endif /* __amigaos4__ */
 
 	return(TRUE);
 }
@@ -208,62 +167,24 @@ static BOOL OpenLibraries(void)
 // Closes all the opened libraries
 static void CloseLibraries(void)
 {
-#ifdef __amigaos4__
-	if (INewlib)
-		{
-		DropInterface(INewlib);
-		INewlib = NULL;
-		}
-	if (NewlibBase)
-		{
-		CloseLibrary(NewlibBase);
-		NewlibBase = NULL;
-		}
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *)IIntuition);
-		IIntuition = NULL;
-		}
-	if (IntuitionBase)
-		{
-		CloseLibrary((struct Library *)IntuitionBase);
-		IntuitionBase = NULL;
-		}
-#endif /* __amigaos4__ */
 
-#ifdef __amigaos4__
-	if (IIFFParse)
-		{
-		DropInterface((struct Interface *) IIFFParse);
-		IIFFParse = NULL;
-		}
-#endif /* __amigaos4__ */
 	if (IFFParseBase)
 		{
 		CloseLibrary(IFFParseBase);
 		IFFParseBase = NULL;
 		}
 
-#ifdef __amigaos4__
-	if (IUtility)
-		{
-		DropInterface((struct Interface *)IUtility);
-		IUtility = NULL;
-		}
-#endif /* __amigaos4__ */
 	if (UtilityBase)
 		{
 		CloseLibrary((struct Library *) UtilityBase);
 		UtilityBase = NULL;
 		}
 
-#ifndef __amigaos4__
 	if (DOSBase)
 		{
 		CloseLibrary((struct Library *)DOSBase);
 		DOSBase = NULL;
 		}
-#endif /* __amigaos4__ */
 }
 
 //-----------------------------------------------------------------
@@ -618,15 +539,6 @@ static void AddHiddenDeviceFromDosList(struct DosList *dl, struct InfoData *id,
 
 static void BtoCString(BPTR bstring, STRPTR Buffer, size_t Length)
 {
-#ifdef __AROS__
-	// AROS needs special handling because it uses NULL-terminated
-	// strings on some platforms.
-	size_t Len = AROS_BSTR_strlen(bstring);
-	if (Len >= Length)
-		Len = Length - 1;
-	strncpy(Buffer, AROS_BSTR_ADDR(bstring), Len);
-	Buffer[Len] = '\0';
-#else
 	CONST_STRPTR Src = BADDR(bstring);
 	size_t bLength;
 
@@ -637,7 +549,6 @@ static void BtoCString(BPTR bstring, STRPTR Buffer, size_t Length)
 		*Buffer++ = *Src++;
 
 	*Buffer = '\0';
-#endif
 }
 
 //-----------------------------------------------------------------

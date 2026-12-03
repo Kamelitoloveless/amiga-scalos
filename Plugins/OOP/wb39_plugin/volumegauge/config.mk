@@ -18,39 +18,6 @@ include $(COMMON_DIR)/config.mk
 ##############################################################################
 # Check gcc
 
-ifeq ($(MACHINE), ppc-morphos)
-
-###############################################################################
-# MorphOS
-
-LFLAGS	+=      -lmempools
-#		--verbose
-
-LFLAGS2 =	$(LFLAGS) \
-		-nostartfiles
-
-else
-ifeq ($(MACHINE), ppc-amigaos)
-
-###############################################################################
-# AmigaOS4
-
-LFLAGS2 =      	$(LFLAGS) \
-		-nostartfiles \
-#
-
-
-else
-ifeq ($(MACHINE), i386-aros)
-
-###############################################################################
-# i386-aros
-
-LFLAGS2 =      	$(LFLAGS) \
-		-nostartfiles \
-#
-
-else
 
 ###############################################################################
 # AmigaOS
@@ -61,7 +28,3 @@ LFLAGS	+=	-lmempools \
 		-lamiga21 \
 		-lamiga \
 		-lstubs \
-
-endif
-endif
-endif

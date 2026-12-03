@@ -18,12 +18,11 @@
 #define LIB_NAME	"drawercontents.plugin"
 #define LIB_VERSTRING   "$VER: drawercontents.plugin " \
 			STR(LIB_VERSION) "." STR(LIB_REVISION)  " (30.09.2005)" \
-			COMPILER_STRING " ©2003" CURRENTYEAR \
+			COMPILER_STRING " ï¿½2003" CURRENTYEAR \
 			" The Scalos Team"
 
 
 #define FT_INFOSTRING		LIBToolTipInfoString
-#define FT_INFOSTRING_AROS	PluginBase_0_LIBToolTipInfoString
 
 //----------------------------------------------------------------------------
 // code and includes to define the structs and functions used above

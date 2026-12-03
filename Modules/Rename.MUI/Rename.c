@@ -52,9 +52,7 @@
 #define	Application_Return_Ok	1001
 #define	Application_Return_Skip	1002
 
-#ifndef __AROS__
 #define	BNULL		((BPTR) NULL)
-#endif
 
 //----------------------------------------------------------------------------
 
@@ -100,17 +98,9 @@ extern struct ExecBase *SysBase;
 struct IntuitionBase *IntuitionBase = NULL;
 T_LOCALEBASE LocaleBase = NULL;
 struct ScalosBase *ScalosBase = NULL;
-#ifndef __amigaos4__
 T_UTILITYBASE UtilityBase = NULL;
-#endif
 struct Library *MUIMasterBase = NULL;
 
-#ifdef __amigaos4__
-struct IntuitionIFace *IIntuition = NULL;
-struct LocaleIFace *ILocale = NULL;
-struct MUIMasterIFace *IMUIMaster = NULL;
-struct ScalosIFace *IScalos = NULL;
-#endif
 
 static struct Catalog       *gb_Catalog;
 
@@ -479,17 +469,6 @@ static BOOL OpenLibraries(void)
 		puts("Can't open muimaster.library.");
 		return FALSE;
 		}
-#ifdef __amigaos4__
-	else
-		{
-		IMUIMaster = (struct MUIMasterIFace *)GetInterface((struct Library *)MUIMasterBase, "main", 1, NULL);
-			if (NULL == IMUIMaster)
-			{
-			puts("Can't open muimaster interface");
-			return FALSE;
-			}
-		}
-#endif //__amigaos4__
 
 	IntuitionBase = (struct IntuitionBase *) OpenLibrary("intuition.library", 39);
 	if (NULL == IntuitionBase)
@@ -497,17 +476,6 @@ static BOOL OpenLibraries(void)
 		puts("Can't open intuition.library.");
 		return FALSE;
 		}
-#ifdef __amigaos4__
-	else
-		{
-		IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-			if (NULL == IIntuition)
-			{
-			puts("Can't open intuition interface.");
-			return FALSE;
-			}
-		}
-#endif //__amigaos4__
 
 	LocaleBase = (T_LOCALEBASE) OpenLibrary("locale.library", 38);
 	if (NULL == LocaleBase)
@@ -515,26 +483,13 @@ static BOOL OpenLibraries(void)
 		puts("Can't open locale.library.");
 		return FALSE;
 		}
-#ifdef __amigaos4__
-	else
-		{
-		ILocale = (struct LocaleIFace *)GetInterface((struct Library *)LocaleBase, "main", 1, NULL);
-			if (NULL == ILocale)
-			{
-			puts("Can't open locale interface.");
-			return FALSE;
-			}
-		}
-#endif //__amigaos4__
 
-#ifndef __amigaos4__
 	UtilityBase = (T_UTILITYBASE) OpenLibrary("utility.library", 39);
 	if (NULL == UtilityBase)
 		{
 		puts("Can't open utility.library.");
 		return FALSE;
 		}
-#endif //__amigaos4__
 
 	ScalosBase = (struct ScalosBase *) OpenLibrary(SCALOSNAME, 40);
 	if (NULL == ScalosBase)
@@ -542,17 +497,6 @@ static BOOL OpenLibraries(void)
 		puts("Can't open scalos.library.");
 		return FALSE;
 		}
-#ifdef __amigaos4__
-	else
-		{
-		IScalos = (struct ScalosIFace *)GetInterface((struct Library *)ScalosBase, "main", 1, NULL);
-		if (NULL == IScalos)
-			{
-			puts("Can't open scalos interface.");
-			return FALSE;
-			}
-		}
-#endif //__amigaos4__
 
 	return TRUE;
 }
@@ -561,56 +505,26 @@ static BOOL OpenLibraries(void)
 
 static void CloseLibraries(void)
 {
-#ifdef __amigaos4__
-	if (IScalos)
-		{
-		DropInterface((struct Interface *)IScalos);
-		IScalos = NULL;
-		}
-#endif
 	if (ScalosBase)
 		{
 		CloseLibrary((struct Library *) ScalosBase);
 		ScalosBase = NULL;
 		}
-#ifndef __amigaos4__
 	if (UtilityBase)
 		{
 		CloseLibrary((struct Library *) UtilityBase);
 		UtilityBase = NULL;
 		}
-#endif //__amigaos4__
-#ifdef __amigaos4__
-	if (ILocale)
-		{
-		DropInterface((struct Interface *)ILocale);
-		IIntuition = NULL;
-		}
-#endif //__amigaos4__
 	if (LocaleBase)
 		{
 		CloseLibrary((struct Library *)LocaleBase);
 		LocaleBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *)IIntuition);
-		IIntuition = NULL;
-		}
-#endif //__amigaos4__
 	if (IntuitionBase)
 		{
 		CloseLibrary((struct Library *)IntuitionBase);
 		IntuitionBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IMUIMaster)
-		{
-		DropInterface((struct Interface *)IMUIMaster);
-		IMUIMaster = NULL;
-		}
-#endif //__amigaos4__
 	if (MUIMasterBase)
 		{
 		CloseLibrary(MUIMasterBase);
@@ -922,11 +836,7 @@ static STRPTR GetLocString(ULONG MsgId)
 	struct Rename_LocaleInfo li;
 
 	li.li_Catalog = gb_Catalog;
-#ifndef __amigaos4__
 	li.li_LocaleBase = LocaleBase;
-#else
-	li.li_ILocale = ILocale;
-#endif
 
 	return (STRPTR)GetRenameString(&li, MsgId);
 }

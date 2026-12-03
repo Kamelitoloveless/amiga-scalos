@@ -1430,15 +1430,8 @@ LIBFUNC_P5(struct ScalosClass *, sca_MakeScalosClass,
 		if (NULL == NewScalosClass)
 			break;
 
-#if defined(__MORPHOS__)
-		NewScalosClass->sccl_EmulEntry.Trap = TRAP_LIB;
-		NewScalosClass->sccl_EmulEntry.Func = DispFunc;
-		NewClass->cl_Dispatcher.h_Entry = (APTR) &NewScalosClass->sccl_EmulEntry;
-
-#else
 		NewClass->cl_Dispatcher.h_Entry = (HOOKFUNC) DispFunc;
 
-#endif /* __MORPHOS__ */
 
 		d1(kprintf("%s/%s/%ld: NewScalosClass=%08lx\n", __FILE__, __FUNC__, __LINE__, NewScalosClass));
 

@@ -8,6 +8,11 @@ ifneq ($(MACHINE),m68k-amigaos)
 $(error This checkout supports classic AmigaOS 3 only (MACHINE=m68k-amigaos))
 endif
 
+ifndef CROSS
+	CROSS = 1
+endif
+export CROSS
+
 ifeq ($(MAKECMDGOALS),install)
 	SVNVERSION	=	0000
 endif

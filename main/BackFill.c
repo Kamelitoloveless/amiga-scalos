@@ -75,45 +75,6 @@ SAVEDS(ULONG) BackFillHookFunc(struct Hook *bfHook, struct RastPort *rp, struct 
 
 	d1(KPrintF("%s/%s/%ld: wt_Window=%08lx\n", __FILE__, __FUNC__, __LINE__, iwt->iwt_WindowTask.wt_Window));
 
-#if defined(__MORPHOS__)
-	if (iInfos.xii_Layers3D && iwt->iwt_WindowTask.wt_Window)
-		{
-		LONG xOffset = iwt->iwt_WindowTask.wt_Window->LeftEdge % 16;
-
-		if (msgCopy.bfm_Rect.MinX < iwt->iwt_InnerLeft + xOffset)
-			{
-			d1(KPrintF("%s/%s/%ld: Rect=%ld %ld %ld %ld\n", __FILE__, __FUNC__, __LINE__, \
-				msg->bfm_Rect.MinX, msg->bfm_Rect.MinY, msg->bfm_Rect.MaxX, msg->bfm_Rect.MaxY));
-			d1(KPrintF("%s/%s/%ld: Layer=%08lx  OffsetX=%ld  OffsetY=%ld  LeftEdge=%d\n", __FILE__, __FUNC__, __LINE__, \
-				msg->bfm_Layer, msg->bfm_OffsetX, msg->bfm_OffsetY, iwt->iwt_WindowTask.wt_Window->LeftEdge % 16));
-
-			msgCopy.bfm_Rect.MinX = iwt->iwt_InnerLeft + xOffset;
-			}
-		if (msgCopy.bfm_Rect.MinY < iwt->iwt_InnerTop)
-			{
-			d1(KPrintF("%s/%s/%ld: Rect=%ld %ld %ld %ld\n", __FILE__, __FUNC__, __LINE__, \
-				msg->bfm_Rect.MinX, msg->bfm_Rect.MinY, msg->bfm_Rect.MaxX, msg->bfm_Rect.MaxY));
-			msgCopy.bfm_Rect.MinY = iwt->iwt_InnerTop;
-			}
-		if (msgCopy.bfm_Rect.MaxX > (iwt->iwt_InnerLeft + iwt->iwt_InnerWidth + xOffset - 1))
-			{
-			d1(KPrintF("%s/%s/%ld: Rect=%ld %ld %ld %ld\n", __FILE__, __FUNC__, __LINE__, \
-				msg->bfm_Rect.MinX, msg->bfm_Rect.MinY, msg->bfm_Rect.MaxX, msg->bfm_Rect.MaxY));
-			d1(KPrintF("%s/%s/%ld: Layer=%08lx  OffsetX=%ld  OffsetY=%ld\n", __FILE__, __FUNC__, __LINE__, \
-				msg->bfm_Layer, msg->bfm_OffsetX, msg->bfm_OffsetY));
-
-			msgCopy.bfm_Rect.MaxX = iwt->iwt_InnerLeft + iwt->iwt_InnerWidth + xOffset - 1;
-			d1(KPrintF("%s/%s/%ld: Rect=%ld %ld %ld %ld\n", __FILE__, __FUNC__, __LINE__, \
-				msgCopy.bfm_Rect.MinX, msgCopy.bfm_Rect.MinY, msgCopy.bfm_Rect.MaxX, msgCopy.bfm_Rect.MaxY));
-			}
-		if (msgCopy.bfm_Rect.MaxY > (iwt->iwt_InnerTop + iwt->iwt_InnerHeight - 1))
-			{
-			d1(KPrintF("%s/%s/%ld: Rect=%ld %ld %ld %ld\n", __FILE__, __FUNC__, __LINE__, \
-				msg->bfm_Rect.MinX, msg->bfm_Rect.MinY, msg->bfm_Rect.MaxX, msg->bfm_Rect.MaxY));
-			msgCopy.bfm_Rect.MaxY = iwt->iwt_InnerTop + iwt->iwt_InnerHeight - 1;
-			}
-		}
-#endif /* __MORPHOS__ */
 	
 	d1(KPrintF("%s/%s/%ld: \n", __FILE__, __FUNC__, __LINE__));
 
@@ -155,13 +116,8 @@ void WindowBackFill(struct RastPort *rp,
 		d1(kprintf("%s/%s/%ld: XOffset=%ld  YOffset=%ld\n", \
 			__FILE__, __FUNC__, __LINE__, XOffset, YOffset));
 
-#if defined(__AROS__)
-		msgOffsetX = (msg->bfm_Rect.MinX - msg->bfm_Layer->bounds.MinX) % bmWidth;
-		msgOffsetY = (msg->bfm_Rect.MinY - msg->bfm_Layer->bounds.MinY) % bmHeight;
-#else
 		msgOffsetX = msg->bfm_OffsetX % bmWidth;
 		msgOffsetY = msg->bfm_OffsetY % bmHeight;
-#endif
 
 		if (YOffset < 0)
 			SrcY = bmHeight - (-YOffset % bmHeight);

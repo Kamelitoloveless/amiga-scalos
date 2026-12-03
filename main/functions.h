@@ -43,9 +43,7 @@
 
 // defined in amiga.lib
 
-#ifndef __AROS__
 extern ULONG HookEntry();
-#endif
 
 //----------------------------------------------------------------------------
 
@@ -726,7 +724,7 @@ void ScalosEndNotify(struct NotifyRequest *nr);
 void SubtractDateStamp(struct DateStamp *from, const struct DateStamp *to);
 Object *CloneIconObject(Object *OrigIconObj);
 
-#if !defined(__SASC) && !defined(__MORPHOS__)
+#if !(defined(__SASC))
 // SAS/C compatibility functions
 extern char *stpblk(const char *);
 extern size_t stccpy(char *, const char *, size_t);
@@ -1094,19 +1092,6 @@ extern void WindowTask(void);
 
 // Handling of varargs
 ///
-#if defined(__MORPHOS__) || defined(__amigaos4__)
-
-#include <stdarg.h>
-
-#define ScaFormatString(Buffer, Format, ...) \
-	({ ULONG _args[] = { __VA_ARGS__ }; \
-		ScaFormatStringArgs((Buffer), INT_MAX, (Format), _args); })
-
-#define ScaFormatStringMaxLength(Buffer, BuffLen, Format, ...) \
-	({ ULONG _args[] = { __VA_ARGS__ }; \
-		ScaFormatStringArgs((Buffer), BuffLen, (Format), _args); })
-
-#endif /* __MORPHOS__ */
 ///
 
 #if defined(__SASC)

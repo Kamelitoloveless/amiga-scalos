@@ -36,10 +36,8 @@
 //----------------------------------------------------------------------------
 
 // aus mempools.lib
-#ifndef __amigaos4__
 extern int _STI_240_InitMemFunctions(void);
 extern void _STD_240_TerminateMemFunctions(void);
-#endif /* __amigaos4__ */
 
 static void GetScalosPath(Object *o, char *Path, size_t MaxLen);
 static struct OpenNode *AddWindowPath(const struct ScaWindowStruct *ws, CONST_STRPTR Path);
@@ -74,9 +72,9 @@ static BOOL InitProcessTimer(struct ProcessTimerInfo *Timer);
 static void CleanupProcessTimer(struct ProcessTimerInfo *Timer);
 static SAVEDS(int) UpdaterProcess(void);
 
-#if !defined(__SASC) && !defined(__MORPHOS__) && !defined(__AROS__)
+#if !(defined(__SASC))
 static char *stpblk(CONST_STRPTR q);
-#endif /* !defined(__SASC) &&!defined(__MORPHOS__) */
+#endif
 
 //----------------------------------------------------------------------------
 
@@ -87,22 +85,10 @@ struct Library *IconBase;
 struct Library *IconobjectBase;
 struct IntuitionBase *IntuitionBase;
 T_INPUTBASE InputBase;
-#ifdef __amigaos4__
-struct Library *NewlibBase;
 
-struct DOSIFace *IDOS;
-struct ScalosIFace *IScalos;
-struct UtilityIFace *IUtility;
-struct IconIFace *IIcon;
-struct IconobjectIFace *IIconobject;
-struct IntuitionIFace *IIntuition;
-struct InputIFace *IInput;
-struct Interface *INewlib;
-#endif /* __amigaos4__ */
-
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) && !defined(__AROS__)
+#if defined(__GNUC__)
 extern T_UTILITYBASE __UtilityBase;
-#endif /* defined(__GNUC__) && !defined(__MORPHOS__) && ! defined(__amigaos4__) */
+#endif
 
 STRPTR DefIconsPath = "ENV:sys/def_";
 
@@ -146,55 +132,26 @@ BOOL initPlugin(struct PluginBase *pluginbase)
 		DOSBase = (struct DosLibrary *) OpenLibrary(DOSNAME, 39);
 		if (NULL == DOSBase)
 			break;
-#ifdef __amigaos4__
-		IDOS = (struct DOSIFace *)GetInterface((struct Library *)DOSBase, "main", 1, NULL);
-		if (NULL == IDOS)
-			break;
-#endif /* __amigaos4__ */
 
 		UtilityBase = (T_UTILITYBASE) OpenLibrary("utility.library", 39);
 		if (NULL == UtilityBase)
 			break;
-#ifdef __amigaos4__
-		IUtility = (struct UtilityIFace *)GetInterface((struct Library *)UtilityBase, "main", 1, NULL);
-		if (NULL == IUtility)
-			break;
-#endif /* __amigaos4__ */
 
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) && !defined(__AROS__)
+#if defined(__GNUC__)
 		__UtilityBase = UtilityBase;
-#endif /* defined(__GNUC__) && !defined(__MORPHOS__) */
+#endif
 
 		ScalosBase = (struct ScalosBase *) OpenLibrary(SCALOSNAME, 41);
 		if (NULL == ScalosBase)
 			break;
-#ifdef __amigaos4__
-		IScalos = (struct ScalosIFace *)GetInterface((struct Library *)ScalosBase, "main", 1, NULL);
-		if (NULL == IScalos)
-			break;
-#endif /* __amigaos4__ */
 
 		IntuitionBase = (struct IntuitionBase *) OpenLibrary("intuition.library", 39);
 		if (NULL == IntuitionBase)
 			break;
-#ifdef __amigaos4__
-		IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-		if (NULL == IIntuition)
-			break;
-
-		NewlibBase = OpenLibrary("newlib.library", 0);
-		if (NULL == NewlibBase)
-			break;
-		INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-		if (NULL == INewlib)
-			break;
-#endif /* __amigaos4__ */
 
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
 		if (_STI_240_InitMemFunctions())
 			break;
-#endif /* __amigaos4__ */
 
 		fInit = TRUE;
 
@@ -230,64 +187,24 @@ VOID closePlugin(struct PluginBase *pluginbase)
 
 	fInit = FALSE;
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
 	_STD_240_TerminateMemFunctions();
-#endif /* __amigaos4__ */
 
 
-#ifdef __amigaos4__
-	if (IScalos)
-		{
-		DropInterface((struct Interface *)IScalos);
-		IScalos = NULL;
-		}
-#endif /* __amigaos4__ */
 	if (ScalosBase)
 		{
 		CloseLibrary((struct Library *) ScalosBase);
 		ScalosBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (INewlib)
-		{
-		DropInterface(INewlib);
-		INewlib = NULL;
-		}
-	if (NewlibBase)
-		{
-		CloseLibrary(NewlibBase);
-		NewlibBase = NULL;
-		}
-	if (IUtility)
-		{
-		DropInterface((struct Interface *)IUtility);
-		IUtility = NULL;
-		}
-#endif /* __amigaos4__ */
 	if (UtilityBase)
 		{
 		CloseLibrary((struct Library *) UtilityBase);
 		UtilityBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IDOS)
-		{
-		DropInterface((struct Interface *)IDOS);
-		IDOS = NULL;
-		}
-#endif /* __amigaos4__ */
 	if (DOSBase)
 		{
 		CloseLibrary((struct Library *) DOSBase);
 		DOSBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *)IIntuition);
-		IIntuition = NULL;
-		}
-#endif /* __amigaos4__ */
 	if (IntuitionBase)
 		{
 		CloseLibrary((struct Library *) IntuitionBase);
@@ -848,20 +765,10 @@ static SAVEDS(int) ReOpenProcess(void)
 		IconBase = OpenLibrary("icon.library", 39);
 		if (NULL == IconBase)
 			break;
-#ifdef __amigaos4__
-		IIcon = (struct IconIFace *)GetInterface((struct Library *)IconBase, "main", 1, NULL);
-		if (NULL == IIcon)
-			break;
-#endif /* __amigaos4__ */
 
 		IconobjectBase = OpenLibrary("iconobject.library", 39);
 		if (NULL == IconobjectBase)
 			break;
-#ifdef __amigaos4__
-		IIconobject = (struct IconobjectIFace *)GetInterface((struct Library *)IconobjectBase, "main", 1, NULL);
-		if (NULL == IIconobject)
-			break;
-#endif /* __amigaos4__ */
 
 		d(kprintf(__FUNC__ "/%ld \n", __LINE__);)
 
@@ -876,11 +783,6 @@ static SAVEDS(int) ReOpenProcess(void)
 		if (0 != OpenDevice("input.device", 0, (struct IORequest *) inputRequest, 0))
 			break;
 		InputBase = (T_INPUTBASE) inputRequest->io_Device;
-#ifdef __amigaos4__
-		IInput  = (struct InputIFace *) GetInterface((struct Library *)InputBase, "main", 1, NULL);
-		if (NULL == IInput)
-			break;
-#endif /* __amigaos4__ */
 
 		d(kprintf("%s/%ld \n", __FUNC__, __LINE__);)
 
@@ -901,13 +803,6 @@ static SAVEDS(int) ReOpenProcess(void)
 		CleanupNodes();
 		} while (0);
 
-#ifdef __amigaos4__
-	if (IInput)
-		{
-		DropInterface((struct Interface *)IInput);
-		IInput = NULL;
-		}
-#endif /* __amigaos4__ */
 	if (InputBase)
 		{
 		CloseDevice((struct IORequest *) inputRequest);
@@ -917,25 +812,11 @@ static SAVEDS(int) ReOpenProcess(void)
 		DeleteExtIO((struct IORequest *) inputRequest);
 	if (inputPort)
 		DeleteMsgPort(inputPort);
-#ifdef __amigaos4__
-	if (IIconobject)
-		{
-		DropInterface((struct Interface *)IIconobject);
-		IIconobject = NULL;
-		}
-#endif /* __amigaos4__ */
 	if (IconobjectBase)
 		{
 		CloseLibrary(IconobjectBase);
 		IconobjectBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIcon)
-		{
-		DropInterface((struct Interface *)IIcon);
-		IIcon = NULL;
-		}
-#endif /* __amigaos4__ */
 	if (IconBase)
 		{
 		CloseLibrary(IconBase);
@@ -1612,7 +1493,6 @@ void _XCEXIT(long x)
 
 #else /* __SASC */
 
-#if !defined(__MORPHOS__) && !defined(__AROS__)
 // Replacement for SAS/C library functions
 
 static char *stpblk(CONST_STRPTR q)
@@ -1622,9 +1502,7 @@ static char *stpblk(CONST_STRPTR q)
 
 	return (char *) q;
 }
-#endif /* __MORPHOS__ */
 
-#if !defined(__amigaos4__)
 
 void exit(int x)
 {
@@ -1635,7 +1513,6 @@ void exit(int x)
 
 APTR _WBenchMsg;
 
-#endif /* __amigaos4__ */
 
 #endif /* __SASC */
 

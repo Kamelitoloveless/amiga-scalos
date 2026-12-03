@@ -75,16 +75,6 @@ struct Library          *DiskfontBase;
 struct Library          *AslBase;       /* Open/Save As requesters */
 struct Library          *IconBase;      /* For saving icons */
 
-#ifdef __amigaos4__
-struct IntuitionIFace	*IIntuition;
-struct GraphicsIFace	*IGraphics;
-struct GadToolsIFace	*IGadTools;
-struct LocaleIFace	*ILocale;
-struct UtilityIFace	*IUtility;
-struct DiskfontIFace	*IDiskfont;
-struct AslIFace		*IAsl;
-struct IconIFace	*IIcon;
-#endif
 
 /* Opens all required libraries. If one of the essential libraries
  * cannot be opened, it will return 0, else non-zero. Non-essential
@@ -95,24 +85,12 @@ int OpenLibs(void)
 	/* Open essential libraries */
 	IntuitionBase = (struct IntuitionBase *)OpenLibrary("intuition.library", 39);
 	if(!IntuitionBase) return(0);
-#ifdef __amigaos4__
-	IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-	if(!IIntuition) return(0);
-#endif
 
 	GadToolsBase = OpenLibrary("gadtools.library", 39);
 	if(!GadToolsBase) return(0);
-#ifdef __amigaos4__
-	IGadTools = (struct GadToolsIFace *)GetInterface(GadToolsBase, "main", 1, NULL);
-	if(!IGadTools) return(0);
-#endif
 
 	GfxBase = (struct GfxBase *)OpenLibrary("graphics.library", 36);
 	if(!GfxBase) return(0);
-#ifdef __amigaos4__
-	IGraphics = (struct GraphicsIFace *)GetInterface((struct Library *)GfxBase, "main", 1, NULL);
-	if(!IGraphics) return(0);
-#endif
 
 	/* Open non-essential libraries (do not return failure for any of these) */
 	LocaleBase = (T_LOCALEBASE) OpenLibrary("locale.library", 0);
@@ -120,12 +98,6 @@ int OpenLibs(void)
 	DiskfontBase =OpenLibrary("diskfont.library", 0);
 	AslBase = OpenLibrary("asl.library", 36);
 
-#ifdef __amigaos4__
-	if (LocaleBase) ILocale = (struct LocaleIFace *)GetInterface((struct Library *)LocaleBase, "main", 1, NULL);
-	if (UtilityBase) IUtility = (struct UtilityIFace *)GetInterface((struct Library *)UtilityBase, "main", 1, NULL);
-	if (DiskfontBase) IDiskfont = (struct DiskfontIFace *)GetInterface(DiskfontBase, "main", 1, NULL);
-	if (AslBase) IAsl = (struct AslIFace *)GetInterface(AslBase, "main", 1, NULL);
-#endif
 
 	if(LocaleBase) tcp_Catalog = OpenCatalog(NULL, (STRPTR)"title_clock_prefs.catalog", OC_BuiltInLanguage, "english", TAG_DONE);
 
@@ -136,38 +108,18 @@ int OpenLibs(void)
 /* Closes all opened libraries and sets base pointers to NULL */
 void CloseLibs(void)
 {
-#ifdef __amigaos4__
-	if(IAsl) DropInterface((struct Interface *)IAsl);
-	IAsl = NULL;
-#endif
 	if(AslBase) CloseLibrary(AslBase);
 	AslBase = NULL;
 
-#ifdef __amigaos4__
-	if(IGraphics) DropInterface((struct Interface *)IGraphics);
-	IGraphics = NULL;
-#endif
 	if(GfxBase) CloseLibrary((struct Library *)GfxBase);
 	GfxBase = NULL;
 
-#ifdef __amigaos4__
-	if(IGadTools) DropInterface((struct Interface *)IGadTools);
-	IGadTools = NULL;
-#endif
 	if(GadToolsBase) CloseLibrary(GadToolsBase);
 	GadToolsBase = NULL;
 
-#ifdef __amigaos4__
-	if(IIntuition) DropInterface((struct Interface *)IIntuition);
-	IIntuition = NULL;
-#endif
 	if(IntuitionBase) CloseLibrary((struct Library *)IntuitionBase);
 	IntuitionBase = NULL;
 
-#ifdef __amigaos4__
-	if(IUtility) DropInterface((struct Interface *)IUtility);
-	IUtility = NULL;
-#endif
 	if(UtilityBase) CloseLibrary((struct Library *)UtilityBase);
 	UtilityBase = NULL;
 
@@ -176,10 +128,6 @@ void CloseLibs(void)
 		if(tcp_Catalog) CloseCatalog(tcp_Catalog);
 		tcp_Catalog = NULL;
 
-#ifdef __amigaos4__
-		if(ILocale) DropInterface((struct Interface *)IAsl);
-		ILocale = NULL;
-#endif
 		CloseLibrary((struct Library *)LocaleBase);
 	}
 	LocaleBase = NULL;

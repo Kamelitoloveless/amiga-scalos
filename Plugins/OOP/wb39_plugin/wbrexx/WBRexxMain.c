@@ -60,28 +60,10 @@ struct Library *IFFParseBase;
 struct Library *CxBase;
 struct Library *AmigaGuideBase;
 T_LOCALEBASE *LocaleBase;
-#ifdef __amigaos4__
-struct Library *NewlibBase;
 
-struct DOSIFace *IDOS;
-struct IconobjectIFace *IIconobject;
-struct WorkbenchIFace *IWorkbench;
-struct UtilityIFace *IUtility;
-struct ScalosIFace *IScalos;
-struct IntuitionIFace *IIntuition;
-struct LayersIFace *ILayers;
-struct GraphicsIFace *IGraphics;
-struct IconIFace *IIcon;
-struct IFFParseIFace *IIFFParse;
-struct CommoditiesIFace *ICommodities;
-struct Interface *INewlib;
-struct AmigaGuideIFace *IAmigaGuide;
-struct LocaleIFace *ILocale;
-#endif
-
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) && !defined(__AROS__)
+#if defined(__GNUC__)
 extern T_UTILITYBASE __UtilityBase;
-#endif /* defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) */
+#endif
 
 static BOOL fInit;
 
@@ -186,50 +168,25 @@ static BOOL OpenLibraries(void)
 	DOSBase = (struct DosLibrary *) OpenLibrary(DOSNAME, 39);
 	if (NULL == DOSBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IDOS = (struct DOSIFace *)GetInterface((struct Library *)DOSBase, "main", 1, NULL);
-	if (NULL == IDOS)
-		return FALSE;
-#endif //__amigaos4__
 
 	IconobjectBase = OpenLibrary("iconobject.library", 39);
 	if (NULL == IconobjectBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIconobject = (struct IconobjectIFace *)GetInterface((struct Library *)IconobjectBase, "main", 1, NULL);
-	if (NULL == IIconobject)
-		return FALSE;
-#endif //__amigaos4__
 
 	WorkbenchBase = OpenLibrary(WORKBENCH_NAME, 39);
 	if (NULL == WorkbenchBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IWorkbench = (struct WorkbenchIFace *)GetInterface((struct Library *)WorkbenchBase, "main", 1, NULL);
-	if (NULL == IWorkbench)
-		return FALSE;
-#endif //__amigaos4__
 
 	UtilityBase = (T_UTILITYBASE) OpenLibrary("utility.library", 39);
 	if (NULL == UtilityBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IUtility = (struct UtilityIFace *)GetInterface((struct Library *)UtilityBase, "main", 1, NULL);
-	if (NULL == IUtility)
-		return FALSE;
-#endif
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) && !defined(__AROS__)
+#if defined(__GNUC__)
 	__UtilityBase = UtilityBase;
-#endif /* defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) */
+#endif
 
 	ScalosBase = (struct ScalosBase *) OpenLibrary(SCALOSNAME, 41);
 	if (NULL == ScalosBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IScalos = (struct ScalosIFace *)GetInterface((struct Library *)ScalosBase, "main", 1, NULL);
-	if (NULL == IScalos)
-		return FALSE;
-#endif //__amigaos4__
 
 	// keep library open count at 0 otherwise Scalos will refuse to quit
 	CloseLibrary((struct Library *) ScalosBase);
@@ -237,82 +194,34 @@ static BOOL OpenLibraries(void)
 	IntuitionBase = (struct IntuitionBase *) OpenLibrary("intuition.library", 39);
 	if (NULL == IntuitionBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-	if (NULL == IIntuition)
-		return FALSE;
-#endif //__amigaos4__
 
 	LayersBase = OpenLibrary("layers.library", 39);
 	if (NULL == LayersBase)
 		return FALSE;
-#ifdef __amigaos4__
-	ILayers = (struct LayersIFace *)GetInterface((struct Library *)LayersBase, "main", 1, NULL);
-	if (NULL == ILayers)
-		return FALSE;
-#endif //__amigaos4__
 
 	GfxBase = OpenLibrary("graphics.library", 39);
 	if (NULL == GfxBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IGraphics = (struct GraphicsIFace *)GetInterface((struct Library *)GfxBase, "main", 1, NULL);
-	if (NULL == IGraphics)
-		return FALSE;
-#endif //__amigaos4__
 
 	IconBase = OpenLibrary("icon.library", 39);
 	if (NULL == IconBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIcon = (struct IconIFace *)GetInterface((struct Library *)IconBase, "main", 1, NULL);
-	if (NULL == IIcon)
-		return FALSE;
-#endif //__amigaos4__
 
 	IFFParseBase = OpenLibrary("iffparse.library", 39);
 	if (NULL == IFFParseBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIFFParse = (struct IFFParseIFace *)GetInterface((struct Library *)IFFParseBase, "main", 1, NULL);
-	if (NULL == IIFFParse)
-		return FALSE;
-#endif //__amigaos4__
 
 	LocaleBase = (T_LOCALEBASE *) OpenLibrary("locale.library", 39);
 	if (NULL == LocaleBase)
 		return FALSE;
-#ifdef __amigaos4__
-	ILocale  = (struct LocaleIFace *)GetInterface((struct Library *)LocaleBase, "main", 1, NULL);
-	if (NULL == ILocale)
-		return FALSE;
-
-#endif //__amigaos4__
 	AmigaGuideBase = OpenLibrary("amigaguide.library", 39);
 	if (NULL == AmigaGuideBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IAmigaGuide = (struct AmigaGuideIFace *)GetInterface((struct Library *)AmigaGuideBase, "main", 1, NULL);
-	if (NULL == IAmigaGuide)
-		return FALSE;
-#endif //__amigaos4__
 
 	CxBase = OpenLibrary("commodities.library", 39);
 	if (NULL == CxBase)
 		return FALSE;
 
-#ifdef __amigaos4__
-	ICommodities = (struct CommoditiesIFace *)GetInterface((struct Library *)CxBase, "main", 1, NULL);
-	if (NULL == ICommodities)
-		return FALSE;
-
-	NewlibBase = OpenLibrary("newlib.library", 0);
-	if (NULL == NewlibBase)
-		return FALSE;
-	INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-	if (NULL == INewlib)
-		return FALSE;
-#endif //__amigaos4__
 
 	return TRUE;
 }
@@ -320,146 +229,59 @@ static BOOL OpenLibraries(void)
 
 static void CloseLibraries(void)
 {
-#ifdef __amigaos4__
-	if (INewlib)
-		{
-		DropInterface(INewlib);
-		INewlib = NULL;
-		}
-	if (NewlibBase)
-		{
-		CloseLibrary(NewlibBase);
-		NewlibBase = NULL;
-		}
-	if (ICommodities)
-		{
-		DropInterface((struct Interface *)ICommodities);
-		ICommodities = NULL;
-		}
-#endif //__amigaos4__
 	if (CxBase)
 		{
 		CloseLibrary(CxBase);
 		CxBase = NULL;
 		}
 
-#ifdef __amigaos4__
-	if (ILocale)
-		{
-		DropInterface((struct Interface *) ILocale);
-		ILocale	= NULL;
-		}
-#endif //__amigaos4__
 	if (LocaleBase)
 		{
 		CloseLibrary((struct Library *) LocaleBase);
 		LocaleBase = NULL;
 		}
 
-#ifdef __amigaos4__
-	if (IAmigaGuide)
-		{
-		DropInterface((struct Interface *) IAmigaGuide);
-		IAmigaGuide = NULL;
-		}
-#endif //__amigaos4__
 	if (AmigaGuideBase)
 		{
 		CloseLibrary(AmigaGuideBase);
 		AmigaGuideBase = NULL;
 		}
 
-#ifdef __amigaos4__
-	if (IIFFParse)
-		{
-		DropInterface((struct Interface *)IIFFParse);
-		IIFFParse = NULL;
-		}
-#endif //__amigaos4__
 	if (IFFParseBase)
 		{
 		CloseLibrary(IFFParseBase);
 		IFFParseBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIcon)
-		{
-		DropInterface((struct Interface *)IIcon);
-		IIcon = NULL;
-		}
-#endif //__amigaos4__
 	if (IconBase)
 		{
 		CloseLibrary(IconBase);
 		IconBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IGraphics)
-		{
-		DropInterface((struct Interface *)IGraphics);
-		IGraphics = NULL;
-		}
-#endif //__amigaos4__
 	if (GfxBase)
 		{
 		CloseLibrary(GfxBase);
 		GfxBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IDOS)
-		{
-		DropInterface((struct Interface *)IDOS);
-		IDOS = NULL;
-		}
-#endif //__amigaos4__
 	if (DOSBase)
 		{
 		CloseLibrary((struct Library *) DOSBase);
 		DOSBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIconobject)
-		{
-		DropInterface((struct Interface *)IIconobject);
-		IIconobject = NULL;
-		}
-#endif //__amigaos4__
 	if (IconobjectBase)
 		{
 		CloseLibrary(IconobjectBase);
 		IconobjectBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IWorkbench)
-		{
-		DropInterface((struct Interface *)IWorkbench);
-		IWorkbench = NULL;
-		}
-#endif //__amigaos4__
 	if (WorkbenchBase)
 		{
 		CloseLibrary(WorkbenchBase);
 		WorkbenchBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IUtility)
-		{
-		DropInterface((struct Interface *)IUtility);
-		IUtility = NULL;
-		}
-#endif //__amigaos4__
 	if (UtilityBase)
 		{
 		CloseLibrary((struct Library *) UtilityBase);
 		UtilityBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IScalos)
-		{
-		DropInterface((struct Interface *)IScalos);
-		IScalos = NULL;
-		}
-#endif //__amigaos4__
 #if 0
 	if (ScalosBase)
 		{
@@ -467,25 +289,11 @@ static void CloseLibraries(void)
 		ScalosBase = NULL;
 		}
 #endif //0
-#ifdef __amigaos4__
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *)IIntuition);
-		IIntuition = NULL;
-		}
-#endif //__amigaos4__
 	if (IntuitionBase)
 		{
 		CloseLibrary((struct Library *) IntuitionBase);
 		IntuitionBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (ILayers)
-		{
-		DropInterface((struct Interface *)ILayers);
-		ILayers = NULL;
-		}
-#endif //__amigaos4__
 	if (LayersBase)
 		{
 		CloseLibrary(LayersBase);
@@ -502,7 +310,6 @@ void _XCEXIT(long x)
 
 #else /* __SASC */
 
-#ifndef __amigaos4__
 
 void exit(int x)
 {
@@ -513,7 +320,6 @@ void exit(int x)
 
 APTR _WBenchMsg;
 
-#endif /* __amigaos4__ */
 
 #endif /* __SASC */
 

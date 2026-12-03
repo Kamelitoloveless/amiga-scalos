@@ -123,13 +123,8 @@ OSSL_HPKE_CTX *OSSL_HPKE_CTX_new_amiga(int mode, OSSL_HPKE_SUITE *suite, int rol
 # endif
 
 # if defined(OPENSSL_SYS_AMIGA) && !defined(AMISSL_COMPILE)
-#  if defined(__amigaos4__) && !defined(__USE_INLINE__)
-#   define OSSL_HPKE_CTX_new(mode,suite,role,libctx,propq) \
-  IAmiSSL->OSSL_HPKE_CTX_new_amiga(mode,&(suite),role,libctx,propq)
-#  else
 #   define OSSL_HPKE_CTX_new(mode,suite,role,libctx,propq) \
   OSSL_HPKE_CTX_new_amiga(mode,&(suite),role,libctx,propq)
-#  endif
 # else
 OSSL_HPKE_CTX *OSSL_HPKE_CTX_new(int mode, OSSL_HPKE_SUITE suite, int role,
     OSSL_LIB_CTX *libctx, const char *propq);
@@ -153,13 +148,8 @@ int OSSL_HPKE_keygen_amiga(OSSL_HPKE_SUITE *suite,
 # endif
 
 # if defined(OPENSSL_SYS_AMIGA) && !defined(AMISSL_COMPILE)
-#  if defined(__amigaos4__) && !defined(__USE_INLINE__)
-#   define OSSL_HPKE_keygen(suite,pub,publen,priv,ikm,ikmlen,libctx,propq) \
-  IAmiSSL->OSSL_HPKE_keygen_amiga(&(suite),pub,publen,priv,ikm,ikmlen,libctx,propq)
-#  else
 #   define OSSL_HPKE_keygen(suite,pub,publen,priv,ikm,ikmlen,libctx,propq) \
   OSSL_HPKE_keygen_amiga(&(suite),pub,publen,priv,ikm,ikmlen,libctx,propq)
-#  endif
 # else
 int OSSL_HPKE_keygen(OSSL_HPKE_SUITE suite,
     unsigned char *pub, size_t *publen, EVP_PKEY **priv,
@@ -200,11 +190,7 @@ int OSSL_HPKE_suite_check_amiga(OSSL_HPKE_SUITE *suite);
 # endif
 
 # if defined(OPENSSL_SYS_AMIGA) && !defined(AMISSL_COMPILE)
-#  if defined(__amigaos4__) && !defined(__USE_INLINE__)
-#   define OSSL_HPKE_suite_check(suite) IAmiSSL->OSSL_HPKE_suite_check_amiga(&(suite))
-#  else
 #   define OSSL_HPKE_suite_check(suite) OSSL_HPKE_suite_check_amiga(&(suite))
-#  endif
 # else
 int OSSL_HPKE_suite_check(OSSL_HPKE_SUITE suite);
 # endif
@@ -220,15 +206,9 @@ size_t OSSL_HPKE_get_public_encap_size_amiga(OSSL_HPKE_SUITE *suite);
 size_t OSSL_HPKE_get_recommended_ikmelen_amiga(OSSL_HPKE_SUITE *suite);
 # endif
 # if defined(OPENSSL_SYS_AMIGA) && !defined(AMISSL_COMPILE)
-#  if defined(__amigaos4__) && !defined(__USE_INLINE__)
-#   define OSSL_HPKE_get_ciphertext_size(suite,clearlen) IAmiSSL->OSSL_HPKE_get_ciphertext_size_amiga(&(suite),clearlen)
-#   define OSSL_HPKE_get_public_encap_size(suite) IAmiSSL->OSSL_HPKE_get_public_encap_size_amiga(&(suite))
-#   define OSSL_HPKE_get_recommended_ikmelen(suite) IAmiSSL->OSSL_HPKE_get_recommended_ikmelen_amiga(&(suite))
-#  else
 #   define OSSL_HPKE_get_ciphertext_size(suite,clearlen) OSSL_HPKE_get_ciphertext_size_amiga(&(suite),clearlen)
 #   define OSSL_HPKE_get_public_encap_size(suite) OSSL_HPKE_get_public_encap_size_amiga(&(suite))
 #   define OSSL_HPKE_get_recommended_ikmelen(suite) OSSL_HPKE_get_recommended_ikmelen_amiga(&(suite))
-#  endif
 # else
 size_t OSSL_HPKE_get_ciphertext_size(OSSL_HPKE_SUITE suite, size_t clearlen);
 size_t OSSL_HPKE_get_public_encap_size(OSSL_HPKE_SUITE suite);

@@ -37,17 +37,6 @@ struct Library		*IconobjectBase = NULL;
 struct ScalosBase	*ScalosBase = NULL;
 T_INPUTDEVICE		InputBase = NULL;
 T_UTILITYBASE		UtilityBase = NULL;
-#ifdef __amigaos4__
-struct Library 		*NewlibBase = NULL;
-
-struct DOSIFace		*IDOS = NULL;
-struct IntuitionIFace	*IIntuition = NULL;
-struct IconobjectIFace	*IIconobject = NULL;
-struct ScalosIFace	*IScalos = NULL;
-struct InputIFace	*IInput = NULL;
-struct UtilityIFace	*IUtility = NULL;
-struct Interface 	*INewlib = NULL;
-#endif
 
 static struct AutoReplyPort    replyPort;
 
@@ -90,30 +79,18 @@ BOOL initPlugin(struct PluginBase *base)
 		d1(KPrintF(__FUNC__ "/%ld: Failure!\n", __LINE__));
 		return FALSE;
 		}
-#ifdef __amigaos4__
-	if( !(IDOS = (struct DOSIFace *)GetInterface((struct Library *)DOSBase, "main", 1, NULL)))
-		return FALSE;
-#endif
 
 	if( !(IntuitionBase = (struct IntuitionBase *)OpenLibrary( "intuition.library", 37 )) )
 		{
 		d1(KPrintF(__FUNC__ "/%ld: Failure!\n", __LINE__));
 		return FALSE;
 		}
-#ifdef __amigaos4__
-	if( !(IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL)))
-		return FALSE;
-#endif
 
 	if( !(IconobjectBase = OpenLibrary( "iconobject.library", 39 )) )
 		{
 		d1(KPrintF(__FUNC__ "/%ld: Failure!\n", __LINE__));
 		return FALSE;
 		}
-#ifdef __amigaos4__
-	if( !(IIconobject = (struct IconobjectIFace *)GetInterface((struct Library *)IconobjectBase, "main", 1, NULL)))
-		return FALSE;
-#endif
 
 	UtilityBase = (T_UTILITYBASE) OpenLibrary("utility.library", 39);
 	if (NULL == UtilityBase)
@@ -121,19 +98,11 @@ BOOL initPlugin(struct PluginBase *base)
 		d1(KPrintF(__FUNC__ "/%ld: Failure!\n", __LINE__));
 		return FALSE;
 		}
-#ifdef __amigaos4__
-	if( !(IUtility = (struct UtilityIFace *)GetInterface((struct Library *)UtilityBase, "main", 1, NULL)))
-		return FALSE;
-#endif
 	if( !(ScalosBase = (struct ScalosBase *) OpenLibrary( "scalos.library", 39 )) )
 		{
 		d1(KPrintF(__FUNC__ "/%ld: Failure!\n", __LINE__));
 		return FALSE;
 		}
-#ifdef __amigaos4__
-	if( !(IScalos = (struct ScalosIFace *)GetInterface((struct Library *)ScalosBase, "main", 1, NULL)))
-		return FALSE;
-#endif
 
 	Disable();
 	InputBase = (T_INPUTDEVICE) FindName(&SysBase->DeviceList, "input.device");
@@ -144,17 +113,6 @@ BOOL initPlugin(struct PluginBase *base)
 		d1(KPrintF(__FUNC__ "/%ld: Failure!\n", __LINE__));
 		return FALSE;
 		}
-#ifdef __amigaos4__
-	if( !(IInput = (struct InputIFace *)GetInterface((struct Library *)InputBase, "main", 1, NULL)))
-		return FALSE;
-
-	NewlibBase = OpenLibrary("newlib.library", 0);
-	if (NULL == NewlibBase)
-		return FALSE;
-	INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-	if (NULL == INewlib)
-		return FALSE;
-#endif
 
 	InitAutoReplyPort( &replyPort, ScalosBase );
 
@@ -172,23 +130,6 @@ void closePlugin(struct PluginBase *base)
 
 	FreeAutoReplyPort( &replyPort );
 
-#ifdef __amigaos4__
-	if (INewlib)
-		DropInterface(INewlib);
-	if( IScalos )
-		DropInterface( (struct Interface *)IScalos );
-	if( IUtility )
-		DropInterface( (struct Interface *)IUtility );
-	if( IIconobject )
-		DropInterface( (struct Interface *)IIconobject );
-	if( IIntuition )
-		DropInterface( (struct Interface *)IIntuition );
-	if( IDOS )
-		DropInterface( (struct Interface *)IDOS );
-
-	if (NewlibBase)
-		CloseLibrary(NewlibBase);
-#endif
 	if( ScalosBase )
 		CloseLibrary( (struct Library *)ScalosBase );
 	if (UtilityBase)

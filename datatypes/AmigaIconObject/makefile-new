@@ -15,15 +15,7 @@ include		config.mk
 # Project Object files
 #
 
-ifeq ($(MACHINE), ppc-amigaos)
-OBJS	=       $(OBJDIR)/AmigaIconObject.o $(OBJDIR)/AmigaIconObject-aos4.o
-else
-ifeq ($(MACHINE), i386-aros)
-OBJS	=       $(OBJDIR)/AmigaIconObject.o $(OBJDIR)/AmigaIconObject-aros.o
-else
 OBJS	=       $(OBJDIR)/AmigaIconObject.o $(OBJDIR)/AmigaIconObject-classic.o
-endif
-endif
 
 ##############################################################################
 #

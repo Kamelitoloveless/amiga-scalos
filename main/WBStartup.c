@@ -52,22 +52,10 @@
 // local functions
 static SAVEDS(LONG) CompareStartPriFunc(struct Hook * hook, struct ScaIconNode * in2, struct ScaIconNode * in1);
 static void StartTool(BPTR DirLock, struct ScaIconNode *in);
-static BOOL ReadWbStartupPrefs(void);
-static void AddWbStartupEntries(struct internalScaWindowTask *iwt);
 
 //----------------------------------------------------------------------------
 
 // local data items
-
-// ID for AmigaOS4.x WBStartup preferences
-#define	OS4_WBSTARTUP_ID		0x000c6fbd	// ID at offset 0 of preferences file
-
-// Bits in global flags of AmigaOS4.x WBStartup preferences
-#define	OS4_WBSTART_TRANSPARENTWINDOW	(1 << 3)
-#define	OS4_WBSTART_PROGRESSWINDOW	(1 << 0)
-
-// AmigaOS4.x WBStartup preferences entry flags
-#define	OS4_WBSTARTUP_DISABLED		(1 << 8)	// Flag: this entry is disabled
 
 static struct Hook CompareStartPriHook = 
 	{
@@ -75,8 +63,6 @@ static struct Hook CompareStartPriHook =
 	HOOKFUNC_DEF(CompareStartPriFunc),	// h_Entry + h_SubEntry
 	NULL,						// h_Data
 	};
-
-static struct BackDropList bdlWBStartup;
 
 //----------------------------------------------------------------------------
 
@@ -101,8 +87,6 @@ SAVEDS(void) INTERRUPT WBStartup(void)
 		ws.ws_IconSizeConstraints = CurrentPrefs.pref_IconSizeConstraints;
 		ws.ws_IconScaleFactor = CurrentPrefs.pref_IconScaleFactor;
 
-		(void) ReadWbStartupPrefs();	// Read AmigaOS4.x WBStartup preferences
-
 		ws.ws_Lock = Lock((STRPTR) CurrentPrefs.pref_WBStartupDir, ACCESS_READ);
 		if ((BPTR)NULL == ws.ws_Lock)
 			break;
@@ -112,8 +96,6 @@ SAVEDS(void) INTERRUPT WBStartup(void)
 		SetFileSysTask(DeviceProc((STRPTR) CurrentPrefs.pref_WBStartupDir));
 
 		ReadIconList(iwt);
-
-		AddWbStartupEntries(iwt);
 
 		// move all nodes from LateIconList to IconList
 		for (in = iwt->iwt_WindowTask.wt_LateIconList; in; in = inNext)
@@ -174,8 +156,6 @@ SAVEDS(void) INTERRUPT WBStartup(void)
 
 	WBStartupFinished();
 }
-
-
 // compare function for icon list sorting
 static SAVEDS(LONG) CompareStartPriFunc(struct Hook * hook, struct ScaIconNode * in2, struct ScaIconNode * in1)
 {
@@ -185,8 +165,6 @@ static SAVEDS(LONG) CompareStartPriFunc(struct Hook * hook, struct ScaIconNode *
 
 	return in1->in_Userdata - in2->in_Userdata;
 }
-
-
 static void StartTool(BPTR DirLock, struct ScaIconNode *in)
 {
 	struct WBArg ArgArray;
@@ -246,151 +224,4 @@ void WBStartupFinished(void)
 		SCA_UnLockWindowList();
 		}
 
-	BackdropFreeList(&bdlWBStartup);
 }
-
-
-// Read AmigaOS4.x WBStartup preferences
-
-static BOOL ReadWbStartupPrefs(void)
-{
-	CONST_STRPTR FileName = "ENV:Sys/wbstartup.prefs";
-	BPTR fh;
-	BOOL Success = FALSE;
-
-	do	{
-		ULONG LData;
-		LONG Length;
-
-		BackDropInitList(&bdlWBStartup);
-
-		fh = Open(FileName, MODE_OLDFILE);
-		d1(KPrintF("%s/%s/%ld:  fh=%08lx\n", __FILE__, __FUNC__, __LINE__, fh));
-		if ((BPTR)NULL == fh)
-			break;
-
-		// read ID
-		Length = Read(fh, &LData, sizeof(LData));
-		d1(kprintf("%s/%s/%ld:  Length=%ld\n", __FILE__, __FUNC__, __LINE__, Length));
-		if (sizeof(LData) != Length)
-			break;
-
-		d1(kprintf("%s/%s/%ld:  ID=%08lx, expect=%08lx\n", __FILE__, __FUNC__, __LINE__, LData, OS4_WBSTARTUP_ID));
-
-		if (OS4_WBSTARTUP_ID != LData)
-			break;
-
-		// read global flags
-		Length = Read(fh, &LData, sizeof(LData));
-		d1(kprintf("%s/%s/%ld:  Length=%ld\n", __FILE__, __FUNC__, __LINE__, Length));
-		if (sizeof(LData) != Length)
-			break;
-
-		Success = TRUE;
-
-		// process entries
-		while (1)
-			{
-			ULONG Flags;
-			ULONG NameLength;
-			STRPTR Name;
-
-			// Read flags
-			Length = Read(fh, &Flags, sizeof(Flags));
-			d1(kprintf("%s/%s/%ld:  Length=%ld\n", __FILE__, __FUNC__, __LINE__, Length));
-			if (sizeof(Flags) != Length)
-				break;
-
-			// Read Length of name
-			Length = Read(fh, &NameLength, sizeof(NameLength));
-			d1(kprintf("%s/%s/%ld:  Length=%ld\n", __FILE__, __FUNC__, __LINE__, Length));
-			if (sizeof(NameLength) != Length)
-				break;
-
-			Name = ScalosAlloc(1 + NameLength);
-			if (Name)
-				{
-				// Read name
-				Length = Read(fh, Name, NameLength);
-				d1(kprintf("%s/%s/%ld:  Length=%ld\n", __FILE__, __FUNC__, __LINE__, Length));
-				if (NameLength != Length)
-					{
-					ScalosFree(Name);
-					break;
-					}
-
-				Name[NameLength] = '\0';
-
-				d1(kprintf("%s/%s/%ld:  Name=<%s>  Flags=%08lx\n", __FILE__, __FUNC__, __LINE__, Name, Flags));
-
-				if (!(Flags & OS4_WBSTARTUP_DISABLED))
-					BackdropAddLine(&bdlWBStartup, Name, NO_ICON_POSITION, NO_ICON_POSITION);
-
-				ScalosFree(Name);
-				}
-			}
-		} while (0);
-
-	if (fh)
-		Close(fh);
-
-	return Success;
-}
-
-
-// Create icons for all entries configured in AmigaOS4.x WBStartup preferences
-static void AddWbStartupEntries(struct internalScaWindowTask *iwt)
-{
-	do	{
-		struct ChainedLine *cnl;
-
-		for (cnl = (struct ChainedLine *) bdlWBStartup.bdl_LinesList.lh_Head;
-			cnl != (struct ChainedLine *) &bdlWBStartup.bdl_LinesList.lh_Tail;
-			cnl = (struct ChainedLine *) cnl->cnl_Node.ln_Succ )
-			{
-			STRPTR IconPath;
-			
-			IconPath = AllocCopyString(cnl->cnl_Line);
-			if (IconPath)
-				{
-				BPTR dirLock;
-				STRPTR lp;
-
-				lp = PathPart(IconPath);
-				*lp = '\0';	 // strip file part for icon directory
-
-				d1(kprintf("%s/%s/%ld:  IconPath=<%s>\n", __FILE__, __FUNC__, __LINE__, IconPath));
-
-				dirLock = Lock(IconPath, ACCESS_READ);
-				debugLock_d1(dirLock);
-				if (dirLock)
-					{
-					struct ScaIconNode *in;
-					struct ScaReadIconArg ria;
-					CONST_STRPTR IconName;
-
-					ria.ria_Lock = dirLock;
-					ria.ria_x = ria.ria_y = NO_ICON_POSITION_SHORT;
-					ria.ria_IconType = ICONTYPE_NONE;
-
-					IconName = FilePart(cnl->cnl_Line);
-
-					debugLock_d1(ria.ria_Lock);
-					d1(kprintf("%s/%s/%ld:  IconName=<%s>\n", __FILE__, __FUNC__, __LINE__, IconName));
-
-					in = IconWindowReadIcon(iwt, IconName, &ria);
-					if (in)
-						{
-						in->in_Lock = dirLock;
-						(void) SetToolType(in->in_Icon, "DONOTWAIT", "", FALSE);
-						}
-					else
-						UnLock(dirLock);
-					}
-
-				FreeCopyString(IconPath);
-				}
-			}
-		} while (0);
-}
-

@@ -13,9 +13,6 @@
 #include <proto/exec.h>
 #include <proto/icon.h>
 #include <proto/dos.h>
-#ifdef __amigaos4__
-#define Flush FFlush
-#endif /* __amigaos4__ */
 #include <proto/utility.h>
 
 #include <clib/alib_protos.h>

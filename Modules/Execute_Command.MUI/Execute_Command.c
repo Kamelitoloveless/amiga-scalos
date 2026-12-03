@@ -121,18 +121,10 @@ static void SaveToEnv(void);					//+jmc+
 extern struct ExecBase *SysBase;
 struct IntuitionBase *IntuitionBase = NULL;
 T_LOCALEBASE LocaleBase = NULL;
-#ifndef __amigaos4__
 T_UTILITYBASE UtilityBase = NULL;
-#endif
 struct Library *MUIMasterBase = NULL;
 struct ScalosBase *ScalosBase = NULL;     //+jmc+
 
-#ifdef __amigaos4__
-struct IntuitionIFace *IIntuition = NULL;
-struct LocaleIFace *ILocale = NULL;
-struct MUIMasterIFace *IMUIMaster = NULL;
-struct ScalosIFace *IScalos = NULL;
-#endif
 
 static struct Catalog *gb_Catalog;
 
@@ -520,46 +512,22 @@ static BOOL OpenLibraries(void)
 	ScalosBase = (struct ScalosBase *) OpenLibrary("scalos.library", 40);
 	if (NULL == ScalosBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IScalos = (struct ScalosIFace *)GetInterface((struct Library *)ScalosBase, "main", 1, NULL);
-	if (NULL == IScalos)
-		return FALSE;
-#endif
 
 	MUIMasterBase = OpenLibrary(MUIMASTER_NAME, MUIMASTER_VMIN-1);
 	if (NULL == MUIMasterBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IMUIMaster = (struct MUIMasterIFace *)GetInterface((struct Library *)MUIMasterBase, "main", 1, NULL);
-	kprintf("MUIMasterBase = %lx, IMUIMaster = %lx\n", MUIMasterBase, IMUIMaster);
-	if (NULL == IMUIMaster)
-		return FALSE;
-
-#endif
 
 	IntuitionBase = (struct IntuitionBase *) OpenLibrary("intuition.library", 39);
 	if (NULL == IntuitionBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-	if (NULL == IIntuition)
-		return FALSE;
-#endif
 
 	LocaleBase = (T_LOCALEBASE) OpenLibrary("locale.library", 38);
 	if (NULL == LocaleBase)
 		return FALSE;
-#ifdef __amigaos4__
-	ILocale = (struct LocaleIFace *)GetInterface((struct Library *)LocaleBase, "main", 1, NULL);
-	if (NULL == ILocale)
-		return FALSE;
-#endif
 
-#ifndef __amigaos4__
 	UtilityBase = (T_UTILITYBASE) OpenLibrary("utility.library", 39);
 	if (NULL == UtilityBase)
 		return FALSE;
-#endif
 
 	return TRUE;
 }
@@ -568,56 +536,26 @@ static BOOL OpenLibraries(void)
 
 static void CloseLibraries(void)
 {
-#ifndef __amigaos4__
 	if (UtilityBase)
 		{
 		CloseLibrary((struct Library *) UtilityBase);
 		UtilityBase = NULL;
 		}
-#endif
-#ifdef __amigaos4__
-	if (ILocale)
-		{
-		DropInterface((struct Interface *)ILocale);
-		ILocale = NULL;
-		}
-#endif
 	if (LocaleBase)
 		{
 		CloseLibrary((struct Library *) LocaleBase);
 		LocaleBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *)IIntuition);
-		IIntuition = NULL;
-		}
-#endif
 	if (IntuitionBase)
 		{
 		CloseLibrary((struct Library *)IntuitionBase);
 		IntuitionBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IMUIMaster)
-		{
-		DropInterface((struct Interface *)IMUIMaster);
-		IMUIMaster = NULL;
-		}
-#endif
 	if (MUIMasterBase)
 		{
 		CloseLibrary(MUIMasterBase);
 		MUIMasterBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IScalos)
-		{
-		DropInterface((struct Interface *)IScalos);
-		IScalos = NULL;
-		}
-#endif
 	if (ScalosBase)
 		{
 		CloseLibrary(&ScalosBase->scb_LibNode);
@@ -723,19 +661,8 @@ static LONG ExecuteCommand(struct WBArg *arg)
 	if ( GetUrl = FindURL(CommandString) )
 		{
 		struct Library *OpenURLBase;
-#ifdef __amigaos4__
-		struct OpenURLIFace *IOpenURL;
-#endif
 
 		OpenURLBase = OpenLibrary(OPENURLNAME, 3);
-#ifdef __amigaos4__
-		IOpenURL = (struct OpenURLIFace *)GetInterface(OpenURLBase, "main", 1, NULL);
-		if (NULL == IOpenURL)
-			{
-			CloseLibrary(OpenURLBase);
-			OpenURLBase = NULL;
-			}
-#endif
 		if (NULL != OpenURLBase)
 			{
 			URL_Open(CommandString,
@@ -743,9 +670,6 @@ static LONG ExecuteCommand(struct WBArg *arg)
 				 URL_Show,	TRUE,
 				 TAG_DONE);
 
-#ifdef __amigaos4__
-			DropInterface((struct Interface *)IOpenURL);
-#endif
 			CloseLibrary(OpenURLBase);
 			}
 		else
@@ -860,11 +784,7 @@ static STRPTR GetLocString(ULONG MsgId)
 	struct Execute_Command_LocaleInfo li;
 
 	li.li_Catalog = gb_Catalog;
-#ifndef __amigaos4__
 	li.li_LocaleBase = LocaleBase;
-#else
-	li.li_ILocale = ILocale;
-#endif
 
 	return (STRPTR)GetExecute_CommandString(&li, MsgId);
 }

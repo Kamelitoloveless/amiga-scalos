@@ -10,9 +10,6 @@
 
 #include "pmpriv.h"
 
-#ifdef __AROS__
-void PM_FreeIDList(struct PM_IDLst *list);
-#endif
 
 /// PM_SetItemAttrsA
 LIBFUNC_P3(LONG, LIBPM_SetItemAttrsA,

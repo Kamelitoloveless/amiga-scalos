@@ -323,11 +323,7 @@ static const struct ScalosPrefsContainer defaultPrefs =
 {
 	{
 	// Paths
-#ifdef __AROS__
-		"ENVARC:sys",		// pg_pDefaultIcons[MAX_FILENAME];
-#else
 		"ENV:sys",		// pg_pDefaultIcons[MAX_FILENAME];
-#endif
 		"Sys:System/DiskCopy",	// pg_pDiskCopy[MAX_FILENAME];
 		"Scalos:",		// pg_pHome[MAX_FILENAME];
 		"Scalos:Themes",	// pg_pThemes[MAX_FILENAME];
@@ -472,11 +468,7 @@ static const struct ScalosPrefsContainer defaultPrefs =
 		FALSE,			// wg_bHideProtectHiddenFiles; // JMC
 		FALSE,			// wg_ShowAllByDefault
 		IDTV_ViewModes_Icon,	// wg_ViewByDefault
-#if defined(__MORPHOS__)
-		TRUE,            	// wg_CheckOverlappingIcons
-#else /* __MORPHOS__ */
 		FALSE,			// wg_CheckOverlappingIcons
-#endif /* __MORPHOS__ */
 		100,			// wg_TransparencyActiveWindow;
 		100,			// wg_wTransparencyInactiveWindow
 
@@ -2129,9 +2121,6 @@ static void ReadPluginList(APTR p_MyPrefsHandle, LONG lID)
 		if (pd)
 			{
 			struct ScaOOPPluginBase *ScalosPluginBase;
-#ifdef __amigaos4__
-			struct ScalosPluginIFace *IScalosPlugin;
-#endif
 
 			pd->plug_priority = SCA_BE2WORD(pey->pey_Priority);
 			pd->plug_instsize = SCA_BE2WORD(pey->pey_InstSize);
@@ -2162,11 +2151,6 @@ static void ReadPluginList(APTR p_MyPrefsHandle, LONG lID)
 					{
 					const struct ScaClassInfo *ci;
 
-#ifdef __amigaos4__
-					IScalosPlugin = (struct ScalosPluginIFace *)GetInterface(
-						(struct Library *)ScalosPluginBase, "main", 1, NULL
-					);
-#endif
 
 					do	{
 						d1(kprintf(__FILE__ "/%s/%ld:  signature=%08lx\n", __FUNC__, __LINE__, ScalosPluginBase->soob_Signature));
@@ -2211,10 +2195,6 @@ static void ReadPluginList(APTR p_MyPrefsHandle, LONG lID)
 						pd->plug_SuccessfullyLoaded = TRUE;
 						} while (0);
 
-#ifdef __amigaos4__
-					if (IScalosPlugin)
-						DropInterface((struct Interface *)IScalosPlugin);
-#endif
 					CloseLibrary((struct Library *) ScalosPluginBase);
 					}
 				else if (NULL == ScalosBase)
@@ -2360,9 +2340,6 @@ BOOL AddPlugin(struct SCAModule *app, CONST_STRPTR FileName)
 	struct PluginDef *pd;
 	BPTR libLock = (BPTR)NULL;
 	struct ScaOOPPluginBase *ScalosPluginBase = NULL;
-#ifdef __amigaos4__
-	struct ScalosPluginIFace *IScalosPlugin = NULL;
-#endif
 
 	do	{
 		const struct ScaClassInfo *ci;
@@ -2382,11 +2359,6 @@ BOOL AddPlugin(struct SCAModule *app, CONST_STRPTR FileName)
 		d1(KPrintF(__FILE__ "/%s/%ld: ScalosPluginBase=%08lx\n", __FUNC__, __LINE__, ScalosPluginBase));
 		if (NULL == ScalosPluginBase)
 			break;
-#ifdef __amigaos4__
-		IScalosPlugin = (struct ScalosPluginIFace *)GetInterface(
-			(struct Library *)ScalosPluginBase, "main", 1, NULL
-		);
-#endif
 		if (MAKE_ID('P','L','U','G') != ScalosPluginBase->soob_Signature)
 			break;
 
@@ -2441,10 +2413,6 @@ BOOL AddPlugin(struct SCAModule *app, CONST_STRPTR FileName)
 		pd = NULL;
 		} while (0);
 
-#ifdef __amigaos4__
-	if (IScalosPlugin)
-		DropInterface((struct Interface *)IScalosPlugin);
-#endif
 	if (ScalosPluginBase)
 		CloseLibrary((struct Library *) ScalosPluginBase);
 	if (libLock)

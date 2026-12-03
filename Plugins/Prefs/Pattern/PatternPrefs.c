@@ -2,9 +2,6 @@
 // $Date$
 // $Revision$
 
-#ifdef __AROS__
-#define MUIMASTER_YES_INLINE_STDARG
-#endif
 
 #include <stdlib.h>
 #include <string.h>
@@ -52,9 +49,7 @@
 #include <proto/scalosgfx.h>
 #include <proto/timer.h>
 
-#ifndef __AROS__
 #define	NO_INLINE_STDARG
-#endif
 #include <proto/muimaster.h>
 
 #include <mui/NListview_mcc.h>
@@ -81,15 +76,9 @@
 
 //----------------------------------------------------------------------------
 
-#ifdef __AROS__
-#define myNListObject BOOPSIOBJMACRO_START(myNListClass->mcc_Class)
-#define PrecSliderObject BOOPSIOBJMACRO_START(PrecSliderClass->mcc_Class)
-#define PatternSliderObject BOOPSIOBJMACRO_START(PatternSliderClass->mcc_Class)
-#else
 #define myNListObject NewObject(myNListClass->mcc_Class, 0
 #define PrecSliderObject NewObject(PrecSliderClass->mcc_Class, 0
 #define PatternSliderObject NewObject(PatternSliderClass->mcc_Class, 0
-#endif
 
 //----------------------------------------------------------------------------
 
@@ -186,10 +175,8 @@ struct PatternListEntry
 //----------------------------------------------------------------------------
 
 // aus mempools.lib
-#if !defined(__amigaos4__) && !defined(__AROS__)
 extern int _STI_240_InitMemFunctions(void);
 extern void _STD_240_TerminateMemFunctions(void);
-#endif
 
 //----------------------------------------------------------------------------
 
@@ -261,9 +248,9 @@ static void DisableBackgroundColorGadgets(struct PatternPrefsInst *inst, UWORD R
 
 DISPATCHER_PROTO(myNList);
 
-#if !defined(__SASC) && !defined(__MORPHOS__) && !defined(__amigaos4__) && !defined(__AROS__)
+#if !(defined(__SASC))
 static size_t stccpy(char *dest, const char *src, size_t MaxLen);
-#endif /* !defined(__SASC) && !defined(__MORPHOS__) && !defined(__amigaos4__) */
+#endif
 
 //----------------------------------------------------------------------------
 
@@ -282,32 +269,11 @@ struct ScalosGfxBase *ScalosGfxBase;
 struct Library *CyberGfxBase;
 T_TIMERBASE TimerBase;
 
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) && !defined(__AROS__)
+#if defined(__GNUC__)
 extern T_UTILITYBASE __UtilityBase;
-#endif /* __GNUC__ && !__MORPHOS && !__amigaos4__ */
-
-#ifdef __amigaos4__
-struct Library *DOSBase;
-struct DOSIFace *IDOS;
-struct MUIMasterIFace *IMUIMaster;
-struct LocaleIFace *ILocale;
-struct GraphicsIFace *IGraphics;
-struct IconIFace *IIcon;
-struct IFFParseIFace *IIFFParse;
-struct UtilityIFace *IUtility;
-struct IntuitionIFace *IIntuition;
-struct DataTypesIFace *IDataTypes;
-struct GuiGFXIFace *IGuiGFX;
-struct ScalosGfxIFace *IScalosGfx;
-struct CyberGfxIFace *ICyberGfx;
-struct Library *NewlibBase;
-struct Interface *INewlib;
-struct TimerIFace *ITimer;
 #endif
 
-#ifdef __AROS__
-struct DosLibrary *DOSBase;
-#endif
+
 
 static ULONG Signature = 0x4711;
 
@@ -471,9 +437,7 @@ VOID closePlugin(struct PluginBase *PluginBase)
 
 	CloseLibraries();
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
 	_STD_240_TerminateMemFunctions();
-#endif
 }
 
 
@@ -1413,85 +1377,40 @@ static BOOL OpenLibraries(void)
 	DOSBase = (APTR) OpenLibrary( "dos.library", 39 );
 	if (NULL == DOSBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IDOS = (struct DOSIFace *) GetInterface((struct Library *) DOSBase, "main", 1, NULL);
-	if (NULL == IDOS)
-		return FALSE;
-#endif
 
 	IntuitionBase = (struct IntuitionBase *) OpenLibrary("intuition.library", 39);
 	if (NULL == IntuitionBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIntuition = (struct IntuitionIFace *) GetInterface((struct Library *) IntuitionBase, "main", 1, NULL);
-	if (NULL == IIntuition)
-		return FALSE;
-#endif
 
 	MUIMasterBase = OpenLibrary("zune.library", 0);
 	if (NULL == MUIMasterBase)
 		MUIMasterBase = OpenLibrary(MUIMASTER_NAME, MUIMASTER_VMIN-1);
 	if (NULL == MUIMasterBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IMUIMaster = (struct MUIMasterIFace *) GetInterface((struct Library *) MUIMasterBase, "main", 1, NULL);
-	if (NULL == IMUIMaster)
-		return FALSE;
-#endif
 
 	IFFParseBase = OpenLibrary("iffparse.library", 36);
 	if (NULL == IFFParseBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIFFParse = (struct IFFParseIFace *) GetInterface((struct Library *) IFFParseBase, "main", 1, NULL);
-	if (NULL == IIFFParse)
-		return FALSE;
-#endif
 
 	IconBase = OpenLibrary("icon.library", 0);
 	if (NULL == IconBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIcon = (struct IconIFace *) GetInterface((struct Library *) IconBase, "main", 1, NULL);
-	if (NULL == IIcon)
-		return FALSE;
-#endif
 
 	GfxBase = (struct GfxBase *) OpenLibrary("graphics.library", 39);
 	if (NULL == GfxBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IGraphics = (struct GraphicsIFace *) GetInterface((struct Library *) GfxBase, "main", 1, NULL);
-	if (NULL == IGraphics)
-		return FALSE;
-#endif
 
 	DataTypesBase = OpenLibrary("datatypes.library", 39);
 	if (NULL == DataTypesBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IDataTypes = (struct DataTypesIFace *) GetInterface((struct Library *) DataTypesBase, "main", 1, NULL);
-	if (NULL == IDataTypes)
-		return FALSE;
-#endif
 
 	UtilityBase = (T_UTILITYBASE) OpenLibrary(UTILITYNAME, 39);
 	if (NULL == UtilityBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IUtility = (struct UtilityIFace *) GetInterface((struct Library *) UtilityBase, "main", 1, NULL);
-	if (NULL == IUtility)
-		return FALSE;
-#endif
 
 	ScalosGfxBase = (struct ScalosGfxBase *) OpenLibrary(SCALOSGFXNAME, 41);
 	if (NULL == ScalosGfxBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IScalosGfx = (struct ScalosGfxIFace *) GetInterface((struct Library *) ScalosGfxBase, "main", 1, NULL);
-	if (NULL == IScalosGfx)
-		return FALSE;
-#endif
 
 	TimerIORequest = (T_TIMEREQUEST *) CreateIORequest(CreateMsgPort(), sizeof(T_TIMEREQUEST));
 	if (NULL == TimerIORequest)
@@ -1506,44 +1425,19 @@ static BOOL OpenLibraries(void)
 	TimerBase = (T_TIMERBASE) TimerIORequest->tr_node.io_Device;
 	if (NULL == TimerBase)
 		return FALSE;
-#ifdef __amigaos4__
-	ITimer = (struct TimerIFace *)GetInterface((struct Library *)TimerBase, "main", 1, NULL);
-	if (NULL == ITimer)
-		return FALSE;
-#endif /* __amigaos4__ */
 
 
 	CyberGfxBase = (APTR) OpenLibrary( "cybergraphics.library", 40);
-#ifdef __amigaos4__
-	if (CyberGfxBase)
-		ICyberGfx = (struct CyberGfxIFace *) GetInterface((struct Library *) CyberGfxBase, "main", 1, NULL);
-#endif
 	// CyberGfxBase may be NULL
 
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) && !defined(__AROS__)
+#if defined(__GNUC__)
 	__UtilityBase = UtilityBase;
-#endif /* defined(__GNUC__) && !defined(__MORPHOS__)  && !defined(__amigaos4__)*/
-
-#ifdef __amigaos4__
-	NewlibBase = OpenLibrary("newlib.library", 0);
-	if (NULL == NewlibBase)
-		return FALSE;
-	INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-	if (NULL == INewlib)
-		return FALSE;
 #endif
+
 
 	GuiGFXBase = OpenLibrary("guigfx.library", 1);
-#ifdef __amigaos4__
-	if (GuiGFXBase)
-		IGuiGFX = (struct GuiGFXIFace *) GetInterface((struct Library *) GuiGFXBase, "main", 1, NULL);
-#endif
 
 	LocaleBase = (T_LOCALEBASE) OpenLibrary("locale.library", 39);
-#ifdef __amigaos4__
-	if (LocaleBase)
-		ILocale = (struct LocaleIFace *) GetInterface((struct Library *) LocaleBase, "main", 1, NULL);
-#endif
 
 	return TRUE;
 }
@@ -1553,162 +1447,65 @@ static void CloseLibraries(void)
 {
 	if (TimerIORequest)
 		{
-#ifdef __amigaos4__
-		DropInterface((struct Interface *)ITimer);
-#endif
 		CloseDevice(&TimerIORequest->tr_node);
 		DeleteIORequest(&TimerIORequest->tr_node);
 		TimerIORequest = NULL;
 		}
-#ifdef __amigaos4__
-	if (INewlib)
-		{
-		DropInterface(INewlib);
-		INewlib = NULL;
-		}
-	if (NewlibBase)
-		{
-		CloseLibrary(NewlibBase);
-		NewlibBase = NULL;
-		}
-	if (ICyberGfx)
-		{
-		DropInterface((struct Interface *)ICyberGfx);
-		ICyberGfx = NULL;
-		}
-#endif
 	if (CyberGfxBase)
 		{
 		CloseLibrary(CyberGfxBase);
 		CyberGfxBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IScalosGfx)
-		{
-		DropInterface((struct Interface *)IScalosGfx);
-		IScalosGfx = NULL;
-		}
-#endif
 	if (ScalosGfxBase)
 		{
 		CloseLibrary((struct Library *) ScalosGfxBase);
 		ScalosGfxBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IGuiGFX)
-		{
-		DropInterface((struct Interface *)IGuiGFX);
-		IGuiGFX = NULL;
-		}
-#endif
 	if (GuiGFXBase)
 		{
 		CloseLibrary(GuiGFXBase);
 		GuiGFXBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (ILocale)
-		{
-		DropInterface((struct Interface *)ILocale);
-		ILocale = NULL;
-		}
-#endif
 	if (LocaleBase)
 		{
 		CloseLibrary((struct Library *) LocaleBase);
 		LocaleBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IDataTypes)
-		{
-		DropInterface((struct Interface *)IDataTypes);
-		IDataTypes = NULL;
-		}
-#endif
 	if (DataTypesBase)
 		{
 		CloseLibrary(DataTypesBase);
 		DataTypesBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IUtility)
-		{
-		DropInterface((struct Interface *)IUtility);
-		IUtility = NULL;
-		}
-#endif
 	if (UtilityBase)
 		{
 		CloseLibrary((struct Library *) UtilityBase);
 		UtilityBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IGraphics)
-		{
-		DropInterface((struct Interface *)IGraphics);
-		IGraphics = NULL;
-		}
-#endif
 	if (GfxBase)
 		{
 		CloseLibrary((struct Library *) GfxBase);
 		GfxBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIcon)
-		{
-		DropInterface((struct Interface *)IIcon);
-		IIcon = NULL;
-		}
-#endif
 	if (IconBase)
 		{
 		CloseLibrary(IconBase);
 		IconBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIFFParse)
-		{
-		DropInterface((struct Interface *)IIFFParse);
-		IIFFParse = NULL;
-		}
-#endif
 	if (IFFParseBase)
 		{
 		CloseLibrary(IFFParseBase);
 		IFFParseBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IMUIMaster)
-		{
-		DropInterface((struct Interface *)IMUIMaster);
-		IMUIMaster = NULL;
-		}
-#endif
 	if (MUIMasterBase)
 		{
 		CloseLibrary(MUIMasterBase);
 		MUIMasterBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *)IIntuition);
-		IIntuition = NULL;
-		}
-#endif
 	if (IntuitionBase)
 		{
 		CloseLibrary((struct Library *) IntuitionBase);
 		IntuitionBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IDOS)
-		{
-		DropInterface((struct Interface *)IDOS);
-		IDOS = NULL;
-		}
-#endif
 	if (DOSBase)
 		{
 		CloseLibrary((struct Library *) DOSBase);
@@ -1723,11 +1520,7 @@ static STRPTR GetLocString(ULONG MsgId)
 	struct ScalosPattern_LocaleInfo li;
 
 	li.li_Catalog = PatternPrefsCatalog;	
-#ifndef __amigaos4__
 	li.li_LocaleBase = LocaleBase;
-#else
-	li.li_ILocale = ILocale;
-#endif
 
 	return (STRPTR)GetScalosPatternString(&li, MsgId);
 }
@@ -4247,10 +4040,8 @@ BOOL initPlugin(struct PluginBase *PluginBase)
 		if (!OpenLibraries())
 			return FALSE;
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
 		if (_STI_240_InitMemFunctions())
 			return FALSE;
-#endif
 
 		PatternPrefsClass = MUI_CreateCustomClass(&PluginBase->pl_LibNode, MUIC_Group,
 				NULL, sizeof(struct PatternPrefsInst), DISPATCHER_REF(PatternPrefs));
@@ -4373,10 +4164,9 @@ static void DisableBackgroundColorGadgets(struct PatternPrefsInst *inst, UWORD R
 
 //----------------------------------------------------------------------------
 
-#if !defined(__SASC) && !defined(__amigaos4__) && !defined(__AROS__)
+#if !(defined(__SASC))
 // Replacement for SAS/C library functions
 
-#if !defined(__MORPHOS__)
 
 static size_t stccpy(char *dest, const char *src, size_t MaxLen)
 {
@@ -4393,7 +4183,6 @@ static size_t stccpy(char *dest, const char *src, size_t MaxLen)
 
 	return Count;
 }
-#endif /* __MORPHOS__ */
 
 void exit(int x)
 {

@@ -197,9 +197,7 @@ static ULONG DevListClass_Dispose(Class *cl, Object *o, Msg msg)
 			{
 		case DLE_WaitInfo:
 		case DLE_WaitInfo2:
-#ifndef __amigaos4__
 			AbortPkt(dle->dle_Handler, dle->dle_DosPacket);
-#endif
 			break;
 		default:
 			break;
@@ -360,17 +358,6 @@ static ULONG DevListClass_Filter(Class *cl, Object *o, Msg msg)
 
 static STRPTR AllocCopyBString(BPTR bString)
 {
-#ifdef __AROS__
-	// AROS needs special handling because it uses NULL-terminated
-	// strings on some platforms.
-	CONST_STRPTR Src = AROS_BSTR_ADDR(bString);
-	size_t Len = AROS_BSTR_strlen(bString);
-	STRPTR Name, lp;
-
-	Name = lp = ScalosAlloc(Len + 3);
-	if (NULL == Name)
-		return NULL;
-#else
 	CONST_STRPTR Src = BADDR(bString);
 	size_t Len = *Src;
 	STRPTR Name, lp;
@@ -380,7 +367,6 @@ static STRPTR AllocCopyBString(BPTR bString)
 		return NULL;
 
 	Len = *Src++;
-#endif
 
 	while (Len--)
 		*lp++ = *Src++;

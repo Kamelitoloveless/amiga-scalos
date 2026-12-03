@@ -33,13 +33,6 @@ if length(x) > 0 then do
 "makedir RAM:ScalosDev/C/Include/libraries"
 "makedir RAM:ScalosDev/C/Include/pragmas"
 "makedir RAM:ScalosDev/C/Include/proto"
-"makedir RAM:ScalosDev/C/Include/ppc-aos4"
-"makedir RAM:ScalosDev/C/Include/ppc-aos4/inline"
-"makedir RAM:ScalosDev/C/Include/ppc-aos4/inline4"
-"makedir RAM:ScalosDev/C/Include/ppc-aos4/interfaces"
-"makedir RAM:ScalosDev/C/Include/ppc-aos4/proto"
-"makedir RAM:ScalosDev/C/Include/ppc-mos"
-"makedir RAM:ScalosDev/C/Include/ppc-mos/inline"
 "makedir RAM:ScalosDev/C/Include/Scalos"
 "makedir RAM:ScalosDev/E/modules/Scalos all"
 "makedir RAM:ScalosDev/FD"
@@ -63,16 +56,12 @@ say "Copying C headers..."
 'copy include/clib/#? "RAM:ScalosDev/C/Include/clib" clone quiet'
 'copy include/datatypes/#? "RAM:ScalosDev/C/Include/datatypes" clone quiet'
 'copy include/inline/#? "RAM:ScalosDev/C/Include/inline" clone quiet'
-'copy include/inline4/#? "RAM:ScalosDev/C/Include/inline4" clone quiet'
-'copy include/interfaces/#? "RAM:ScalosDev/C/Include/interfaces" clone quiet'
 'copy include/libraries/#? "RAM:ScalosDev/C/Include/libraries" clone quiet'
 'copy include/pragmas/#? "RAM:ScalosDev/C/Include/pragmas" clone quiet'
 'copy include/proto/#? "RAM:ScalosDev/C/Include/proto" clone quiet'
 
 'delete "RAM:ScalosDev/C/Include/proto/guigfx.h" quiet'
 'delete "RAM:ScalosDev/C/Include/inline/guigfx.h" quiet'
-
-'copy ppc-mos-include/inline/#?.h  "RAM:ScalosDev/C/Include/ppc-mos/inline/" clone quiet'
 
 'copy include/Scalos/#? "RAM:ScalosDev/C/Include/Scalos" clone quiet'
 
@@ -89,10 +78,6 @@ say "Copying FD files..."
 say "Copying SFD files..."
 
 'copy main/std_includes/sfd/#?.sfd "RAM:ScalosDev/SFD" clone quiet'
-
-say "Copying OS4 interface files..."
-
-'copy main/std_includes/interfaces/#?.xml "RAM:ScalosDev/interfaces" clone quiet'
 
 say "Copying GCC libraries..."
 

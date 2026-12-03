@@ -15,9 +15,7 @@ SUBDIRS	=	Menu \
 		FileTypes \
 		Pattern \
 
-ifneq ($(MACHINE), ppc-amigaos)
 SUBDIRS	+=      Popupmenu
-endif
 
 ##############################################################################
 

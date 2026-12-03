@@ -28,11 +28,7 @@
 #endif
 
 #define MUIC_NBitmap   "NBitmap.mcc"
-#if defined(__AROS__) && !defined(NO_INLINE_STDARG)
-#define NBitmapObject  MUIOBJMACRO_START(MUIC_NBitmap)
-#else
 #define NBitmapObject  MUI_NewObject(MUIC_NBitmap
-#endif
 
 /* attributes */
 #define MUIA_NBitmap_Type           0xa94f0000UL

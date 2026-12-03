@@ -8,9 +8,6 @@
 // completed:
 //   updated:
 
-#ifdef __AROS__
-#define MUIMASTER_YES_INLINE_STDARG
-#endif
 
 #include <string.h>
 #include <stdio.h>
@@ -53,9 +50,7 @@
 #include <proto/ttengine.h>
 #include <proto/utility.h>
 
-#ifndef __AROS__
 #define	NO_INLINE_STDARG
-#endif
 #include <proto/muimaster.h>
 
 #include <clib/alib_protos.h>
@@ -152,13 +147,6 @@ struct CgyInit
 	};
 
 #if 0
-#ifdef __amigaos4__
-struct LocaleInfo
-{
-    struct LocaleIFace *li_ILocale;
-    struct Catalog     *li_Catalog;
-};
-#endif
 #endif
 
 //-----------------------------------------------------------------
@@ -244,9 +232,7 @@ struct Library *MUIMasterBase = NULL;
 struct ScalosBase *ScalosBase = NULL;
 struct Library *IFFParseBase = NULL;
 struct GfxBase *GfxBase = NULL;
-#ifndef __amigaos4__
 T_UTILITYBASE UtilityBase = NULL;
-#endif
 T_LOCALEBASE LocaleBase = NULL;
 struct Library *IconBase = NULL;
 struct Library *AslBase = NULL;
@@ -258,23 +244,6 @@ struct Library *DiskfontBase = NULL;
 
 extern struct DosLibrary * DOSBase;
 
-#ifdef __amigaos4__
-extern struct Library *SysBase;
-struct IntuitionIFace *IIntuition;
-struct PreferencesIFace *IPreferences;
-struct MUIMasterIFace *IMUIMaster;
-struct ScalosIFace *IScalos;
-struct IFFParseIFace *IIFFParse;
-struct GraphicsIFace *IGraphics;
-struct LocaleIFace *ILocale;
-struct IconIFace *IIcon;
-struct AslIFace *IAsl;
-struct WorkbenchIFace *IWorkbench;
-struct CyberGfxIFace *ICyberGfx;
-struct ScalosGfxIFace *IScalosGfx;
-struct TTEngineIFace *ITTEngine;
-struct DiskfontIFace *IDiskfont;
-#endif
 
 struct List PluginList;
 struct List ControlBarGadgetListNormal;
@@ -324,15 +293,6 @@ struct MUI_CustomClass *SelectMarkSampleClass;
 static struct MUI_CustomClass *TextWindowColumnsListClass;
 static struct MUI_CustomClass *ControlBarGadgetsListClass;
 
-#ifdef __AROS__
-#define PrecisionSliderObject BOOPSIOBJMACRO_START(PrecisionSliderClass->mcc_Class)
-#define ThumbnailLifetimeSliderObject BOOPSIOBJMACRO_START(ThumbnailLifetimeSliderClass->mcc_Class)
-#define ControlBarGadgetsListObject BOOPSIOBJMACRO_START(ControlBarGadgetsListClass->mcc_Class)
-#define TextWindowColumnsListObject BOOPSIOBJMACRO_START(TextWindowColumnsListClass->mcc_Class)
-#define SelectMarkSampleObject BOOPSIOBJMACRO_START(SelectMarkSampleClass->mcc_Class)
-#define TTGammaSliderObject BOOPSIOBJMACRO_START(TTGammaSliderClass->mcc_Class)
-#define BufferSizeSliderObject BOOPSIOBJMACRO_START(BufferSizeSliderClass->mcc_Class)
-#else
 #define PrecisionSliderObject NewObject(PrecisionSliderClass->mcc_Class, 0
 #define ThumbnailLifetimeSliderObject NewObject(ThumbnailLifetimeSliderClass->mcc_Class, 0
 #define ControlBarGadgetsListObject NewObject(ControlBarGadgetsListClass->mcc_Class, 0
@@ -340,7 +300,6 @@ static struct MUI_CustomClass *ControlBarGadgetsListClass;
 #define SelectMarkSampleObject NewObject(SelectMarkSampleClass->mcc_Class, 0
 #define TTGammaSliderObject NewObject(TTGammaSliderClass->mcc_Class, 0
 #define BufferSizeSliderObject NewObject(BufferSizeSliderClass->mcc_Class, 0
-#endif
 
 
 STRPTR ProgramName = "";
@@ -846,7 +805,6 @@ static struct Hook ControlBarGadgetListBrowserActiveHook = {{NULL, NULL}, HOOKFU
 static struct Hook ResetToDefaultsHook = { { NULL, NULL }, HOOKFUNC_DEF(ResetToDefaultsFunc), NULL };
 static struct Hook RestoreHook = { { NULL, NULL }, HOOKFUNC_DEF(RestoreFunc), NULL };
 static struct Hook AboutHook = { { NULL, NULL }, HOOKFUNC_DEF(OpenAboutFunc), NULL };
-static struct Hook AboutMorphosHook = { { NULL, NULL }, HOOKFUNC_DEF(OpenAboutMorpOSFunc), NULL };
 static struct Hook AboutMUIHook = { { NULL, NULL }, HOOKFUNC_DEF(OpenAboutMUIFunc), NULL };
 static struct Hook CreateIconsHook = { { NULL, NULL }, HOOKFUNC_DEF(CreateIconsHookFunc), NULL };
 static struct Hook RemovePluginHook = { { NULL, NULL }, HOOKFUNC_DEF(RemovePluginFunc), NULL };
@@ -930,7 +888,6 @@ static BOOL BuildApp(LONG Action, struct SCAModule *app, struct DiskObject *icon
 	RestoreHook.h_Data = app;
 	ResetToDefaultsHook.h_Data = app;
 	AboutHook.h_Data = app;
-        AboutMorphosHook.h_Data = app;
 	AboutMUIHook.h_Data = app;
 	CreateIconsHook.h_Data = app;
 	RemovePluginHook.h_Data = app;
@@ -1072,11 +1029,6 @@ static BOOL BuildApp(LONG Action, struct SCAModule *app, struct DiskObject *icon
 
 	d1(KPrintF(__FILE__ "/%s/%ld: \n", __FUNC__, __LINE__));
 
-#if defined(__MORPHOS__)
-	app->Obj[WIN_ABOUT_MORPHOS] = MUI_NewObject("Pantheon.mcc",
-		MUIA_Window_ID, MAKE_ID('A','M','A','M'),
-		End; //Pantheon.mcc"
-#endif //defined(__MORPHOS__)
 
 	app->Obj[APPLICATION] = ApplicationObject,
 
@@ -1189,9 +1141,6 @@ static BOOL BuildApp(LONG Action, struct SCAModule *app, struct DiskObject *icon
 
 		End, //Window
 
-#if defined(__MORPHOS__)
-		(app->Obj[WIN_ABOUT_MORPHOS]) ? SubWindow : TAG_IGNORE, app->Obj[WIN_ABOUT_MORPHOS],
-#endif //defined(__MORPHOS__)
 
 // -----------------------------------------------------------------------------------------------
 ///
@@ -1487,12 +1436,6 @@ static BOOL BuildApp(LONG Action, struct SCAModule *app, struct DiskObject *icon
 				Child, app->Obj[MENU_ABOUT] = MenuitemObject,
 					MUIA_Menuitem_Title, (ULONG) GetLocString(MSGID_MENU_PROJECT_ABOUT),
 				End,
-#if defined(__MORPHOS__)
-				Child, app->Obj[MENU_ABOUT_MORPHOS] = MenuitemObject,
-					MUIA_Menuitem_Title, (ULONG) GetLocString(MSGID_MENU_PROJECT_ABOUTMORPHOS),
-					MUIA_Menuitem_Enabled, (NULL != app->Obj[WIN_ABOUT_MORPHOS]),
-				End,
-#endif //defined(__MORPHOS__)
 				Child, app->Obj[MENU_ABOUT_MUI] = MenuitemObject,
 					MUIA_Menuitem_Title, (ULONG) GetLocString(MSGID_MENU_PROJECT_ABOUTMUI),
 				End,
@@ -1576,13 +1519,8 @@ static BOOL BuildApp(LONG Action, struct SCAModule *app, struct DiskObject *icon
 	d1(KPrintF(__FILE__ "/%s/%ld: \n", __FUNC__, __LINE__));
 	{ STRPTR xxx = strdup("TestTestTest"); if (xxx) free(xxx); }
 
-#if defined(__MORPHOS__)
-	set(app->Obj[GROUP2_DEFAULTSTACKSIZE], MUIA_ShowMe, FALSE);
-	set(app->Obj[GROUP_DEFAULTSTACKSIZE], MUIA_Disabled, FALSE);
-#else /* __MORPHOS__ */
 	set(app->Obj[GROUP2_DEFAULTSTACKSIZE], MUIA_ShowMe, WorkbenchBase->lib_Version >= 45);
 	set(app->Obj[GROUP_DEFAULTSTACKSIZE], MUIA_Disabled, WorkbenchBase->lib_Version >= 45);
-#endif /* __MORPHOS__ */
 
 	d1(KPrintF(__FILE__ "/%s/%ld: \n", __FUNC__, __LINE__));
 	{ STRPTR xxx = strdup("TestTestTest"); if (xxx) free(xxx); }
@@ -2017,16 +1955,6 @@ static BOOL BuildApp(LONG Action, struct SCAModule *app, struct DiskObject *icon
 	DoMethod(app->Obj[MENU_ABOUT], MUIM_Notify, MUIA_Menuitem_Trigger, MUIV_EveryTime,
 		MUIV_Notify_Application, 2, MUIM_CallHook, &AboutHook);
 
-#if defined(__MORPHOS__)
-	if (app->Obj[WIN_ABOUT_MORPHOS])
-		{
-		DoMethod(app->Obj[MENU_ABOUT_MORPHOS], MUIM_Notify, MUIA_Menuitem_Trigger, MUIV_EveryTime,
-			MUIV_Notify_Application, 2, MUIM_CallHook, &AboutMorphosHook);
-
-		DoMethod(app->Obj[WIN_ABOUT_MORPHOS], MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
-			app->Obj[WIN_ABOUT_MORPHOS], 2, MUIA_Window_Open, FALSE);
-		}
-#endif //defined(__MORPHOS__)
 
 	DoMethod(app->Obj[MENU_ABOUT_MUI], MUIM_Notify, MUIA_Menuitem_Trigger, MUIV_EveryTime,
 		MUIV_Notify_Application, 2, MUIM_CallHook, &AboutMUIHook);
@@ -2773,11 +2701,7 @@ CONST_STRPTR GetLocString(LONG MsgId)
 	struct Scalos_Prefs_LocaleInfo li;
 
 	li.li_Catalog = ScalosPrefsCatalog;	
-#ifndef __amigaos4__
 	li.li_LocaleBase = LocaleBase;
-#else
-	li.li_ILocale = ILocale;
-#endif
 
 	return GetScalos_PrefsString(&li, MsgId);
 }
@@ -3278,11 +3202,6 @@ static VOID Cleanup(struct SCAModule *app)
 	ReadWritePrefsCleanup();
 	PrefsPluginsCleanup();
 
-	if (app->Obj[WIN_ABOUT_MORPHOS])
-		{
-		MUI_DisposeObject(app->Obj[WIN_ABOUT_MORPHOS]);
-		app->Obj[WIN_ABOUT_MORPHOS] = NULL;
-		}
 	if (WBScreen)
 		{
 		UnlockPubScreen(NULL, WBScreen);
@@ -3359,164 +3278,71 @@ static VOID Cleanup(struct SCAModule *app)
 
 	// --- Close Libraries
 
-#ifdef __amigaos4__
-	if (IPreferences)
-		{
-		DropInterface((struct Interface *)IPreferences);
-		IPreferences = NULL;
-		}
-#endif //__amigaos4__
 	if (PreferencesBase)
 		{
 		CloseLibrary(PreferencesBase);
 		PreferencesBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IWorkbench)
-		{
-		DropInterface((struct Interface *)IWorkbench);
-		IWorkbench = NULL;
-		}
-#endif //__amigaos4__
 	if (WorkbenchBase)
 		{
 		CloseLibrary(WorkbenchBase);
 		WorkbenchBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (ICyberGfx)
-		{
-		DropInterface((struct Interface *)ICyberGfx);
-		ICyberGfx = NULL;
-		}
-#endif //__amigaos4__
 	if (CyberGfxBase)
 		{
 		CloseLibrary(CyberGfxBase);
 		CyberGfxBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (ITTEngine)
-		{
-		DropInterface((struct Interface *)ITTEngine);
-		ITTEngine = NULL;
-		}
-#endif //__amigaos4__
 	if (TTEngineBase)
 		{
 		CloseLibrary(TTEngineBase);
 		TTEngineBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IScalosGfx)
-		{
-		DropInterface((struct Interface *)IScalosGfx);
-		IScalosGfx = NULL;
-		}
-#endif //__amigaos4__
 	if (ScalosGfxBase)
 		{
 		CloseLibrary(ScalosGfxBase);
 		ScalosGfxBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IScalos)
-		{
-		DropInterface((struct Interface *)IScalos);
-		IScalos = NULL;
-		}
-#endif //__amigaos4__
 	if (ScalosBase)
 		{
 		CloseLibrary(&ScalosBase->scb_LibNode);
 		ScalosBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIFFParse)
-		{
-		DropInterface((struct Interface *)IIFFParse);
-		IIFFParse = NULL;
-		}
-#endif //__amigaos4__
 	if (IFFParseBase)
 		{
 		CloseLibrary(IFFParseBase);
 		IFFParseBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IMUIMaster)
-		{
-		DropInterface((struct Interface *)IMUIMaster);
-		IMUIMaster = NULL;
-		}
-#endif //__amigaos4__
 	if (MUIMasterBase)
 		{
 		CloseLibrary(MUIMasterBase);
 		MUIMasterBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIcon)
-		{
-		DropInterface((struct Interface *)IIcon);
-		IIcon = NULL;
-		}
-#endif //__amigaos4__
 	if (IconBase)
 		{
 		CloseLibrary(IconBase);
 		IconBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IAsl)
-		{
-		DropInterface((struct Interface *)IAsl);
-		IAsl = NULL;
-		}
-#endif //__amigaos4__
 	if (AslBase)
 		{
 		CloseLibrary(AslBase);
 		AslBase = NULL;
 		}
-#ifndef __amigaos4__
 	if (UtilityBase)
 		{
 		CloseLibrary((struct Library *)UtilityBase);
 		UtilityBase = NULL;
 		}
-#endif //__amigaos4__
-#ifdef __amigaos4__
-	if (IGraphics)
-		{
-		DropInterface((struct Interface *)IGraphics);
-		IGraphics = NULL;
-		}
-#endif //__amigaos4__
 	if (GfxBase)
 		{
 		CloseLibrary((struct Library *)GfxBase);
 		GfxBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *)IIntuition);
-		IIntuition = NULL;
-		}
-#endif //__amigaos4__
 	if (IntuitionBase)
 		{
 		CloseLibrary((struct Library *)IntuitionBase);
 		IntuitionBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IDiskfont)
-		{
-		DropInterface((struct Interface *)IDiskfont);
-		IDiskfont = NULL;
-		}
-#endif //__amigaos4__
 	if (DiskfontBase)
 		{
 		CloseLibrary(DiskfontBase);
@@ -3544,89 +3370,39 @@ static BOOL Init(struct SCAModule *app)
 			Printf("Error: Unable to open 'diskfont.library' v39\n");
 			break;
 			}
-#ifdef __amigaos4__
-		IDiskfont = (struct DiskfontIFace *)GetInterface((struct Library *)DiskfontBase, "main", 1, NULL);
-		if (NULL == IDiskfont)
-			{
-			Printf("Error: Could not get 'diskfont.library' OS4 interface\n");
-			break;
-			}
-#endif //__amigaos4__
 		if(! (IntuitionBase = (struct IntuitionBase *)OpenLibrary("intuition.library",39) ))
 			{
 			Printf("Error: Unable to open 'Intuition.library' v39\n");
 			break;
 			}
-#ifdef __amigaos4__
-		IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-		if (NULL == IIntuition)
-			{
-			Printf("Error: Could not get 'intuition.library' OS4 interface\n");
-			break;
-			}
-#endif //__amigaos4__
 		if(! (GfxBase = (struct GfxBase *)OpenLibrary("graphics.library",39) ))
 			{
 			Printf("Error: Unable to open 'graphics.library' v39\n");
 			break;
 			}
-#ifdef __amigaos4__
-		IGraphics = (struct GraphicsIFace *)GetInterface((struct Library *)GfxBase, "main", 1, NULL);
-		if (NULL == IGraphics)
-			{
-			Printf("Error: Could not get 'graphics.library' OS4 interface\n");
-			break;
-			}
-#endif //__amigaos4__
-#ifndef __amigaos4__
 		if(! (UtilityBase = OpenLibrary("utility.library",39) ))
 			{
 			MsgBox("Unable to open 'utility.library v39", "Error", NULL);
 			break;
 			}
-#endif //__amigaos4__
 		IconBase = OpenLibrary("icon.library", 39);
 		if (NULL == IconBase)
 			{
 			MsgBox("Unable to open 'icon.library v39", "Error", NULL);
 			break;
 			}
-#ifdef __amigaos4__
-		IIcon = (struct IconIFace *)GetInterface((struct Library *)IconBase, "main", 1, NULL);
-		if (NULL == IIcon)
-			{
-			Printf("Error: Could not get 'icon.library' OS4 interface\n");
-			break;
-			}
-#endif //__amigaos4__
 		AslBase = OpenLibrary("asl.library", 39);
 		if (NULL == AslBase)
 			{
 			MsgBox("Unable to open 'asl.library v39", "Error", NULL);
 			break;
 			}
-#ifdef __amigaos4__
-		IAsl = (struct AslIFace *)GetInterface((struct Library *)AslBase, "main", 1, NULL);
-		if (NULL == IAsl)
-			{
-			Printf("Error: Could not get 'asl.library' OS4 interface\n");
-			break;
-			}
-#endif //__amigaos4__
 		IFFParseBase = OpenLibrary("iffparse.library", 39);
 		if (NULL == IFFParseBase)
 			{
 			MsgBox("Unable to open 'iffparse.library v39", "Error", NULL);
 			break;
 			}
-#ifdef __amigaos4__
-		IIFFParse = (struct IFFParseIFace *)GetInterface((struct Library *)IFFParseBase, "main", 1, NULL);
-		if (NULL == IIFFParse)
-			{
-			Printf("Error: Could not get 'iffparse.library' OS4 interface\n");
-			break;
-			}
-#endif //__amigaos4__
 		MUIMasterBase = OpenLibrary("zune.library", 0);
 		if (NULL == MUIMasterBase)
 			MUIMasterBase = OpenLibrary(MUIMASTER_NAME, 19);
@@ -3635,14 +3411,6 @@ static BOOL Init(struct SCAModule *app)
 			MsgBox("Unable to open 'muimaster.library v19", "Error", NULL);
 			break;
 			}
-#ifdef __amigaos4__
-		IMUIMaster = (struct MUIMasterIFace *)GetInterface((struct Library *)MUIMasterBase, "main", 1, NULL);
-		if (NULL == IMUIMaster)
-			{
-			Printf("Error: Could not get 'muimaster.library' OS4 interface\n");
-			break;
-			}
-#endif //__amigaos4__
 
 		PreferencesBase = OpenLibrary("preferences.library", 39);
 		if (NULL == PreferencesBase)
@@ -3650,14 +3418,6 @@ static BOOL Init(struct SCAModule *app)
 			MsgBox("Unable to open 'preferences.library' v39", "Error", NULL);
 			break;
 			}
-#ifdef __amigaos4__
-		IPreferences = (struct PreferencesIFace *)GetInterface((struct Library *)PreferencesBase, "main", 1, NULL);
-		if (NULL == IPreferences)
-			{
-			Printf("Error: Could not get 'preferences.library' OS4 interface\n");
-			break;
-			}
-#endif //__amigaos4__
 
 		WorkbenchBase = OpenLibrary("workbench.library", 39);
 		if (NULL == WorkbenchBase)
@@ -3665,49 +3425,21 @@ static BOOL Init(struct SCAModule *app)
 			MsgBox("Unable to open 'workbench.library' v39", "Error", NULL);
 			break;
 			}
-#ifdef __amigaos4__
-		IWorkbench = (struct WorkbenchIFace *)GetInterface((struct Library *)WorkbenchBase, "main", 1, NULL);
-		if (NULL == IWorkbench)
-			{
-			Printf("Error: Could not get 'diskfont.library' OS4 interface\n");
-			break;
-			}
-#endif //__amigaos4__
 
 		// TTEngineBase is optional
 		TTEngineBase = OpenLibrary(TTENGINENAME, 6);
-#ifdef __amigaos4__
-		if (TTEngineBase)
-			ITTEngine = (struct TTEngineIFace *)GetInterface((struct Library *)TTEngineBase, "main", 1, NULL);
-#endif //__amigaos4__
 
 		// CyberGfxBase is optional
 		CyberGfxBase = OpenLibrary("cybergraphics.library", 40);
-#ifdef __amigaos4__
-		if (CyberGfxBase)
-			ICyberGfx = (struct CyberGfxIFace *)GetInterface((struct Library *)CyberGfxBase, "main", 1, NULL);
-#endif //__amigaos4__
 
 		// ScalosBase is optional
 		ScalosBase = (struct ScalosBase *) OpenLibrary(SCALOSNAME, 39);
-#ifdef __amigaos4__
-		if (ScalosBase)
-			IScalos = (struct ScalosIFace *)GetInterface((struct Library *)ScalosBase, "main", 1, NULL);
-#endif //__amigaos4__
 
 		// ScalosGfxBase is optional
 		ScalosGfxBase = OpenLibrary(SCALOSGFXNAME, 42);
-#ifdef __amigaos4__
-		if (ScalosGfxBase)
-			IScalosGfx = (struct ScalosGfxIFace *)GetInterface(ScalosGfxBase, "main", 1, NULL);
-#endif //__amigaos4__
 
 		// LocaleBase is optional
 		LocaleBase = (T_LOCALEBASE) OpenLibrary("locale.library", 39);
-#ifdef __amigaos4__
-		if (LocaleBase)
-			ILocale = (struct LocaleIFace *)GetInterface((struct Library *)LocaleBase, "main", 1, NULL);
-#endif //__amigaos4__
 		if (LocaleBase)
 			ScalosPrefsCatalog = OpenCatalogA(NULL, "Scalos/Scalos_Prefs.catalog", NULL);
 
@@ -4744,7 +4476,7 @@ Object *CreatePrefsPage(struct SCAModule *app, Object *Page, struct NewPageListE
 
 //----------------------------------------------------------------------------
 
-#if !defined(__SASC) && !defined(__amigaos4__)
+#if !(defined(__SASC))
 // Replacement for SAS/C library functions
 
 size_t stccpy(char *dest, const char *src, size_t MaxLen)
@@ -4763,7 +4495,7 @@ size_t stccpy(char *dest, const char *src, size_t MaxLen)
 	return Count;
 }
 
-#endif /* !__SASC && !__amigaos4__ */
+#endif
 
 //-----------------------------------------------------------------
 

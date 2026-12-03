@@ -48,17 +48,7 @@ struct FormatDateHookData
 
 struct DosLibrary   *DOSBase;
 T_LOCALEBASE   	LocaleBase;
-#ifdef __amigaos4__
-struct IntuitionBase *IntuitionBase;
-struct Library *NewlibBase;
-#endif
 
-#ifdef __amigaos4__
-struct LocaleIFace *ILocale;
-struct DOSIFace *IDOS;
-struct IntuitionIFace *IIntuition;
-struct Interface *INewlib;
-#endif
 
 struct myLibBase *globalLibBase;
 
@@ -225,32 +215,10 @@ BOOL initPlugin(struct PluginBase *pluginBase)
 		DOSBase = (struct DosLibrary *) OpenLibrary(DOSNAME, 36);
 		if (NULL == DOSBase)
 			break;
-#ifdef __amigaos4__
-		IDOS = (struct DOSIFace *)GetInterface((struct Library *)DOSBase, "main", 1, NULL);
-		if (NULL == IDOS)
-			break;
-#endif
 		LocaleBase = (T_LOCALEBASE) OpenLibrary("locale.library", 0);
 		d1(KPrintF(__FILE__ "/%s/%ld: LocaleBase=0x%08X\n", __FUNC__, __LINE__, LocaleBase));
 		if (NULL == LocaleBase)
 			break;
-#ifdef __amigaos4__
-		ILocale = (struct LocaleIFace *)GetInterface((struct Library *)LocaleBase, "main", 1, NULL);
-		if (NULL == ILocale)
-			break;
-		IntuitionBase = (struct IntuitionBase *)OpenLibrary("intuition.library", 0);
-		if (NULL == IntuitionBase)
-			break;
-		IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-		if (NULL == IIntuition)
-			break;
-		NewlibBase = OpenLibrary("newlib.library", 0);
-		if (NULL == NewlibBase)
-			break;
-		INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-		if (NULL == INewlib)
-			break;
-#endif
 
 		d1(KPrintF(__FILE__ "/%s/%ld: All libs OK\n", __FUNC__, __LINE__));
 
@@ -293,45 +261,11 @@ void closePlugin(struct PluginBase *pluginBase)
 		DeleteMsgPort(myLibBase->lb_NotifyPort);
 		myLibBase->lb_NotifyPort = NULL;
 		}
-#ifdef __amigaos4_
-	if (INewlib)
-		{
-		DropInterface(INewlib);
-		INewlib = NULL;
-		}
-	if (NewlibBase)
-		{
-		CloseLibrary(NewlibBase);
-		NewlibBase = NULL;
-		}
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *)IIntuition);
-		IIntuition = NULL;
-		}
-	if(IntuitionBase)
-		{
-		CloseLibrary((struct Library *)IntuitionBase);
-		IntuitionBase = NULL;
-		}
-	if(IDOS)
-		{
-		DropInterface((struct Interface *)IDOS);
-		IDOS = NULL;
-		}
-#endif
 	if(DOSBase)
 		{
 		CloseLibrary((struct Library *)DOSBase);
 		DOSBase = NULL;
 		}
-#ifdef __amigaos4_
-	if(ILocale)
-		{
-		DropInterface((struct Interface *)ILocale);
-		ILocale = NULL;
-		}
-#endif
 	if(LocaleBase)
 		{
 		CloseLibrary((struct Library *)LocaleBase);

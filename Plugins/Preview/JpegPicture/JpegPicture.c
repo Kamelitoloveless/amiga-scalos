@@ -64,21 +64,10 @@ struct Library *CyberGfxBase;
 struct DosLibrary *DOSBase;
 struct IntuitionBase *IntuitionBase;
 struct ScalosGfxBase *ScalosGfxBase;
-#ifdef __amigaos4__
-struct GraphicsIFace *IGraphics;
-struct UtilityIFace *IUtility;
-struct ExecIFace *IExec;
-struct CyberGfxIFace *ICyberGfx;
-struct DOSIFace *IDOS;
-struct IntuitionIFace *IIntuition;
-struct ScalosGfxIFace *IScalosGfx;
-struct Library *NewlibBase;
-struct Interface *INewlib;
-#endif /* __amigaos4__ */
 
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__AROS__)
+#if defined(__GNUC__)
 extern T_UTILITYBASE __UtilityBase;
-#endif /* defined(__GNUC__) && !defined(__MORPHOS__) */
+#endif
 
 //---------------------------------------------------------------------------------------
 
@@ -173,10 +162,8 @@ BOOL initPlugin(struct PluginBase *PluginBase)
 		PluginBase, FindTask(NULL)->tc_Node.ln_Name));
 
 	do	{
-#if !defined(__amigaos4__) && !defined(__AROS__)
 		if (_STI_240_InitMemFunctions())
 			break;;
-#endif /* __amigaos4__ */
 		DOSBase  = (APTR) OpenLibrary( "dos.library", 39 );
 		if (NULL == DOSBase)
 			break;
@@ -204,40 +191,11 @@ BOOL initPlugin(struct PluginBase *PluginBase)
 		if (NULL == ScalosGfxBase)
 			break;
 
-#ifdef __amigaos4__
-		IDOS = (struct DOSIFace *) GetInterface((struct Library *)DOSBase, "main", 1, NULL);
-		if (IDOS == NULL)
-			break;
-		if (CyberGfxBase != NULL)       // CyberGfxBase may be NULL
-			{
-			ICyberGfx = (struct CyberGfxIFace *) GetInterface((struct Library *) CyberGfxBase, "main", 1, NULL);
-			if (ICyberGfx == NULL)
-				break;
-			}
-		IUtility = (struct UtilityIFace *) GetInterface((struct Library *) UtilityBase, "main", 1, NULL);
-		if (NULL == IUtility)
-			break;
-		IIntuition = (struct IntuitionIFace *) GetInterface((struct Library *) IntuitionBase, "main", 1, NULL);
-		if (NULL == IIntuition)
-			break;
-		IGraphics = (struct GraphicsIFace *) GetInterface((struct Library *) GfxBase, "main", 1, NULL);
-		if (NULL == IGraphics)
-			break;
-		IScalosGfx = (struct ScalosGfxIFace *) GetInterface((struct Library *) ScalosGfxBase, "main", 1, NULL);
-		if (NULL == IScalosGfx)
-			break;
-		NewlibBase = OpenLibrary("newlib.library", 0);
-		if (NULL == NewlibBase)
-			break;
-		INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-		if (NULL == INewlib)
-			break;
-#endif /* __amigaos4__ */
 
 
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) && !defined(__AROS__)
+#if defined(__GNUC__)
 		__UtilityBase = UtilityBase;
-#endif /* defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) */
+#endif
 
 
 		result = TRUE;
@@ -252,52 +210,8 @@ void closePlugin(struct PluginBase *PluginBase)
 {
 	d1(kprintf("%s/%ld:\n", __FUNC__, __LINE__));
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
 	_STD_240_TerminateMemFunctions();
-#endif
 
-#ifdef __amigaos4__
-	if (INewlib)
-		{
-		DropInterface(INewlib);
-		INewlib = NULL;
-		}
-	if (NewlibBase)
-		{
-		CloseLibrary(NewlibBase);
-		NewlibBase = NULL;
-		}
-	if (ICyberGfx)
-		{
-		DropInterface((struct Interface *)ICyberGfx);
-		ICyberGfx = NULL;
-		}
-	if (IScalosGfx)
-		{
-		DropInterface((struct Interface *)IScalosGfx);
-		IScalosGfx = NULL;
-		}
-	if (IGraphics)
-		{
-		DropInterface((struct Interface *)IGraphics);
-		IGraphics = NULL;
-		}
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *)IIntuition);
-		IIntuition = NULL;
-		}
-	if (IUtility)
-		{
-		DropInterface((struct Interface *)IUtility);
-		IUtility = NULL;
-		}
-	if (IDOS)
-		{
-		DropInterface((struct Interface *)IDOS);
-		IDOS = NULL;
-		}
-#endif /* __amigaos4__ */
 
 	if (CyberGfxBase)
 		{
@@ -575,7 +489,6 @@ LIBFUNC_END
 
 //----------------------------------------------------------------------------
 
-#ifndef __amigaos4__
 void _XCEXIT(long x)
 {
 }
@@ -596,7 +509,6 @@ APTR _WBenchMsg;
 
 #endif /* __SASC */
 
-#endif /* __amigaos4__ */
 
 //-----------------------------------------------------------------------------
 
@@ -1065,12 +977,10 @@ METHODDEF(void) JpegOutputDummy(j_common_ptr cinfo)
 
 //-----------------------------------------------------------------------------
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
 #ifdef errno
 #undef errno
 #endif
 int errno = 0;
-#endif
 
 #if 1
 //int stderr = 0;

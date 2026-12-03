@@ -77,23 +77,12 @@ const char Version[]   = VERSTAG;
 extern struct ExecBase *SysBase;
 struct Library *MUIMasterBase = NULL;
 struct Library *AslBase       = NULL;
-#ifndef __amigaos4__
 T_UTILITYBASE UtilityBase     = NULL;
-#endif
 struct ScalosBase *ScalosBase = NULL;
 T_LOCALEBASE LocaleBase       = NULL;
 struct Catalog *WordsCat      = NULL;
 static struct Locale *DeleteLocale     = NULL;
 
-#ifdef __amigaos4__
-struct IntuitionBase *IntuitionBase = NULL;
-
-struct MUIMasterIFace *IMUIMaster = NULL;
-struct AslIFace *IAsl             = NULL;
-struct ScalosIFace *IScalos       = NULL;
-struct LocaleIFace *ILocale       = NULL;
-struct IntuitionIFace *IIntuition = NULL;
-#endif
 
 // MUI globals
 /*GFS*/
@@ -191,39 +180,17 @@ static struct Hook EnableTrashcanHook = { { NULL, NULL }, HOOKFUNC_DEF(EnableTra
 		CloseLocale(DeleteLocale);
 	d1(KPrintF("%s/%s/%ld: \n", __FILE__, __FUNC__, __LINE__));
 
-#ifdef __amigaos4__
-	if (IIntuition )
-		DropInterface((struct Interface *)IIntuition  );
-#endif
 	if (IntuitionBase)
 		CloseLibrary((struct Library *) IntuitionBase);
-#ifdef __amigaos4__
-	if(IMUIMaster   )
-		DropInterface((struct Interface *)IMUIMaster  );
-#endif
 	if(MUIMasterBase)
 		CloseLibrary(MUIMasterBase);
-#ifdef __amigaos4__
-	if(IAsl         )
-		DropInterface((struct Interface *)IAsl        );
-#endif
 	if(AslBase      )
 		CloseLibrary(AslBase      );
-#ifndef __amigaos4__
 	if(UtilityBase  )
 		CloseLibrary((struct Library *) UtilityBase  );
-#endif
-#ifdef __amigaos4__
-	if(IScalos      )
-		DropInterface((struct Interface *)IScalos     );
-#endif
 	if(ScalosBase   )
 		CloseLibrary(&ScalosBase->scb_LibNode);
 	d1(KPrintF("%s/%s/%ld: \n", __FILE__, __FUNC__, __LINE__));
-#ifdef __amigaos4__
-	if(ILocale      )
-		DropInterface((struct Interface *)ILocale     );
-#endif
 	if(LocaleBase   )
 		CloseLibrary((struct Library *) LocaleBase   );
 
@@ -246,61 +213,29 @@ static struct Hook EnableTrashcanHook = { { NULL, NULL }, HOOKFUNC_DEF(EnableTra
 		{
 	        ExitMUI(NULL, "Unable to open "MUIMASTER_NAME".");
 		}
-#ifdef __amigaos4__
-	else
-		{
-		IMUIMaster = (struct MUIMasterIFace *)GetInterface((struct Library *)MUIMasterBase, "main", 1, NULL);
-		}
-#endif
 
 	if(!(AslBase       = OpenLibrary(AslName , 39)))
 		{
 	        ExitMUI(NULL, "Unable to open "AslName".");
 		}
-#ifdef __amigaos4__
-	else
-		{
-		IAsl = (struct AslIFace *)GetInterface((struct Library *)AslBase, "main", 1, NULL);
-		}
-#endif
 	if(!(IntuitionBase       = (struct IntuitionBase *) OpenLibrary(IntuitionName , 39)))
 		{
 		ExitMUI(NULL, "Unable to open " IntuitionName ".");
 		}
-#ifdef __amigaos4__
-	else
-		{
-		IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-		}
-#endif
-#ifndef __amigaos4__
 	if(!(UtilityBase   = (T_UTILITYBASE) OpenLibrary(UTILITYNAME, 39)))
 		{
 	        ExitMUI(NULL, "Unable to open "UTILITYNAME".");
 		}
-#endif
 
 	if(!(ScalosBase   = (struct ScalosBase *) OpenLibrary("scalos.library", 39)))
 		{
 	        ExitMUI(NULL, "Unable to open scalos.library.");
 		}
-#ifdef __amigaos4__
-	else
-		{
-		IScalos = (struct ScalosIFace *)GetInterface((struct Library *)ScalosBase, "main", 1, NULL);
-		}
-#endif
 
 	if(!(LocaleBase    = (T_LOCALEBASE)OpenLibrary("locale.library", 37)))
 		{
 	        ExitMUI(NULL, "Unable to open locale.library v39+");
 		}
-#ifdef __amigaos4__
-	else
-		{
-		ILocale = (struct LocaleIFace *)GetInterface((struct Library *)LocaleBase, "main", 1, NULL);
-		}
-#endif
 
 	DeleteLocale = OpenLocale(NULL);
 	if (DeleteLocale)
@@ -718,11 +653,7 @@ CONST_STRPTR GetLocString(ULONG MsgId)
 	struct Delete_LocaleInfo li;
 
 	li.li_Catalog = WordsCat;
-#ifndef __amigaos4__
 	li.li_LocaleBase = LocaleBase;
-#else
-	li.li_ILocale = ILocale;
-#endif
 
 //	KPrintF(__FILE__ "%s/%ld: Catalog=%08lx  LocaleBase=%08lx\n",
 //		__FUNC__, __LINE__, li.li_Catalog, li.li_LocaleBase);
@@ -755,7 +686,7 @@ STRPTR safe_strcat(STRPTR dest, CONST_STRPTR src, size_t DestLen)
 
 //----------------------------------------------------------------------------
 
-#if !defined(__SASC) &&!defined(__MORPHOS__)
+#if !(defined(__SASC))
 // Replacement for SAS/C library functions
 
 size_t stccpy(char *dest, const char *src, size_t MaxLen)

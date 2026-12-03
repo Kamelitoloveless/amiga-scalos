@@ -23,10 +23,6 @@
 
 //----------------------------------------------------------------------------
 
-#if defined(__MORPHOS__) && !defined(ProcessPixelArrayTags)
-#define ProcessPixelArrayTags(rp, destX, destY, sizeX, sizeY, operation, value, tags...) \
-	({ULONG _tags[] = {tags}; ProcessPixelArray((rp), (destX), (destY), (sizeX), (sizeY), (operation), (value), (struct TagItem *) _tags);})
-#endif //defined(__MORPHOS__) && !defined(ProcessPixelArrayTags)
 
 //----------------------------------------------------------------------------
 
@@ -435,23 +431,16 @@ void BlitTransparentAlphaK(struct RastPort *rpBackground, struct RastPort *rpIco
 ///
 //----------------------------------------------------------------------------
 
-#ifndef __AROS__
 extern ULONG HookEntry();
-#endif
 
 //----------------------------------------------------------------------------
 
 #define	d1(x)	;
 #define	d2(x)	{ Forbid(); x; Permit(); }
 
-#ifdef __AROS__
-#include <clib/arossupport_protos.h>
-#define KPrintF kprintf
-#else
 // from debug.lib
 extern int kprintf(const char *fmt, ...);
 extern int KPrintF(const char *fmt, ...);
-#endif
 
 //----------------------------------------------------------------------------
 

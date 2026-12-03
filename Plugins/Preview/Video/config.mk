@@ -30,50 +30,6 @@ include $(COMMON_DIR)/config.mk
 
 # Check gcc
 
-ifeq ($(MACHINE), ppc-morphos)
-
-###############################################################################
-# MorphOS
-
-INCLUDES	+=	#
-
-LFLAGS	:=	-nostartfiles \
-		$(LFLAGS) \
-		-lmempools \
-#		 -Wl,-Map,video.map \
-#		--verbose \
-#		-nostdlib
-
-
-COMPAT_OBJS =	$(OBJDIR)/compat_mos.o
-
-else
-ifeq ($(MACHINE), ppc-amigaos)
-
-###############################################################################
-# AmigaOS4
-
-LFLAGS  +=      -nostartfiles \
-		-lm
-#
-
-COMPAT_OBJS =	$(OBJDIR)/compat_os4.o
-
-
-else
-ifeq ($(MACHINE), i386-aros)
-
-###############################################################################
-# i386-aros
-
-LFLAGS  +=      -nostartfiles \
-		-lm
-#
-
-COMPAT_OBJS =	$(OBJDIR)/compat_mos.o
-
-
-else
 
 ###############################################################################
 # AmigaOS
@@ -94,7 +50,3 @@ LFLAGS	+=	-lmempools \
 
 
 COMPAT_OBJS =	$(OBJDIR)/compat_68k.o
-
-endif
-endif
-endif

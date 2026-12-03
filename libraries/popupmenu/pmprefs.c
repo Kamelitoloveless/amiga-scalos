@@ -10,11 +10,9 @@
 #include <string.h>
 #include "pmprefs.h"
 
-//#ifdef __AROS__
 #include "pmpriv.h"
 void PM_LoadPrefsFile(CONST_STRPTR filename, ULONG flags,
 	struct oldPopupMenuPrefs *prefs, const struct oldPopupMenuPrefs *defprefs);
-//#endif
 
 static struct PopupMenuPrefs DefaultPrefs =
 	{

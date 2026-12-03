@@ -65,17 +65,14 @@ static STRPTR GetProcName(struct Process *Proc, STRPTR Buffer, size_t BuffLength
 static BOOL CloneList(struct List *destList, const struct List *srcList);
 static void CleanupList(struct List *theList);
 
-#if !defined(__SASC) && !defined(__MORPHOS__) && !defined(__amigaos4__)
+#if !(defined(__SASC))
 size_t stccpy(char *dest, const char *src, size_t MaxLen);
-#endif /* !defined(__SASC) && !defined(__MORPHOS__)  */
+#endif
 
 
 struct ScalosBase *ScalosBase;
 extern struct DosLibrary *DOSBase;
 
-#ifdef __amigaos4__
-struct ScalosIFace *IScalos;
-#endif
 
 CONST_STRPTR Ver = "\0$VER:ScalosSema 40.1 (29.5.2004) "
 	COMPILER_STRING
@@ -100,15 +97,6 @@ int main(int argc, char *argv[])
 		fprintf(stderr, "Failed to open scalos.library V40+\n");
 		return RETURN_ERROR;
 		}
-#ifdef __amigaos4__
-	IScalos = (struct ScalosIFace *)GetInterface((struct Library *)ScalosBase, "main", 1, NULL);
-	if (NULL == IScalos)
-		{
-		fprintf(stderr, "Failed to get OS4 interface of scalos.library V40+\n");
-		CloseLibrary((struct Library *)ScalosBase);
-		return RETURN_ERROR;
-		}
-#endif
 
 	if (((struct Library *)DOSBase)->lib_Version < 39)
 		{
@@ -162,9 +150,6 @@ int main(int argc, char *argv[])
 		}
 
 	FreeArgs(Args);
-#ifdef __amigaos4__
-	DropInterface((struct Interface *)IScalos);
-#endif
 	CloseLibrary((struct Library *) ScalosBase);
 
 	return RETURN_OK;
@@ -327,7 +312,7 @@ static void CleanupList(struct List *theList)
 }
 
 
-#if !defined(__SASC) && !defined(__MORPHOS__) && !defined(__amigaos4__)
+#if !(defined(__SASC))
 // Replacement for SAS/C library functions
 
 size_t stccpy(char *dest, const char *src, size_t MaxLen)
@@ -345,4 +330,4 @@ size_t stccpy(char *dest, const char *src, size_t MaxLen)
 
 	return Count;
 }
-#endif /* !defined(__SASC) && !defined(__MORPHOS__) && !defined(__amigaos4__)  */
+#endif

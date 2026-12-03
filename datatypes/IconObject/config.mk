@@ -14,46 +14,9 @@ MCPGFX_DIR	= $(TOPLEVEL)/common/McpGfx
 ##############################################################################
 # Check gcc
 
-ifeq ($(MACHINE), ppc-morphos)
-
-###############################################################################
-# MorphOS
-
-INCLUDES	+=	-I$(MCPGFX_DIR)/
-
-LFLAGS	+=	-nostartfiles \
-		-lmempools \
-#		--verbose
-
-
-else
-ifeq ($(MACHINE), ppc-amigaos)
-
-###############################################################################
-# AmigaOS4
-
-INCLUDES	+=	-I$(MCPGFX_DIR)/
-
-LFLAGS	+=	-nostartfiles \
-
-else
-ifeq ($(MACHINE), i386-aros)
-
-###############################################################################
-# i386-aros
-
-INCLUDES	+=	-I$(MCPGFX_DIR)/
-
-LFLAGS	+=	-nostartfiles \
-
-else
 ###############################################################################
 # AmigaOS
 
 INCLUDES	+=	-I$(MCPGFX_DIR)/
 
 LFLAGS	+=	-nostartfiles -ldebug -lnix -lamiga -lstubs
-
-endif
-endif
-endif

@@ -41,14 +41,6 @@
 
 struct DosLibrary *DOSBase = NULL;
 
-#ifdef __amigaos4__
-/* On OS4 DoSuperMethod is part of intuition.library */
-struct IntuitionBase *IntuitionBase = NULL;
-struct IntuitionIFace *IIntuition = NULL;
-struct DOSIFace *IDOS = NULL;
-struct Library *NewlibBase = NULL;
-struct Interface *INewlib = NULL;
-#endif /* __amigaos4__ */
 
 STRPTR VersTag = LIB_VERSTRING;
 
@@ -58,58 +50,12 @@ BOOL initPlugin(APTR base)
 	DOSBase = (struct DosLibrary *) OpenLibrary(DOSNAME, 39);
 	if (NULL == DOSBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IDOS = (struct DOSIFace *)GetInterface((struct Library *)DOSBase, "main", 1, NULL);
-	if (NULL == IDOS)
-		return FALSE;
-
-	IntuitionBase = (struct IntuitionBase *)OpenLibrary("intuition.library", 0);
-	if (NULL == IntuitionBase)
-		return FALSE;
-	IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-	if (NULL == IIntuition)
-		return FALSE;
-	NewlibBase = OpenLibrary("newlib.library", 0);
-	if (NULL == NewlibBase)
-		return FALSE;
-	INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-	if (NULL == INewlib)
-		return FALSE;
-#endif /* __amigaos4__ */
 
 	return TRUE;
 }
 
 void closePlugin(APTR base)
 {
-#ifdef __amigaos4__
-	if (INewlib)
-		{
-		DropInterface(INewlib);
-		INewlib = NULL;
-		}
-	if (NewlibBase)
-		{
-		CloseLibrary(NewlibBase);
-		NewlibBase = NULL;
-		}
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *)IIntuition);
-		IIntuition = NULL;
-		}
-	if(IntuitionBase)
-		{
-		CloseLibrary((struct Library *)IntuitionBase);
-		IntuitionBase = NULL;
-		}
-
-	if (IDOS)
-		{
-		DropInterface((struct Interface *)IDOS);
-		IDOS = NULL;
-		}
-#endif
 	if (DOSBase)
 		{
 		CloseLibrary((struct Library *) DOSBase);

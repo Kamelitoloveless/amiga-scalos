@@ -6,13 +6,7 @@
 #include <exec/types.h>
 #include <exec/memory.h>
 #include <dos/dostags.h>
-#ifdef __amigaos4__
-#include <dos/anchorpath.h>
-#endif
 #include <graphics/gfx.h>
-#if defined(__amigaos4__)
-#include <graphics/blitattr.h>
-#endif //defined(__amigaos4__)
 #include <intuition/intuition.h>
 #include <utility/tagitem.h>
 #include <datatypes/pictureclass.h>
@@ -56,9 +50,6 @@ static struct DatatypesImage *FindDatatypesImage(CONST_STRPTR ImageName, ULONG F
 static LONG CreateTempFile(CONST_STRPTR TempFileName, CONST_STRPTR DtFileName);
 static void DtImageNotify(struct internalScaWindowTask *iwt, struct NotifyMessage *msg);
 static void CleanupTempFiles(void);
-#if defined(__amigaos4__)
-static BOOL DtImageCreateAlpha(struct DatatypesImage *dti);
-#endif //defined(__amigaos4__)
 
 //----------------------------------------------------------------------------
 
@@ -378,9 +369,6 @@ static struct DatatypesImage *NewDatatypesImage(CONST_STRPTR ImageName, ULONG Fl
 		switch (dti->dti_BitMapHeader->bmh_Masking)
 			{
 		case mskHasAlpha:
-#if defined(__amigaos4__)
-			DtImageCreateAlpha(dti);
-#endif //defined(__amigaos4__)
 		case mskHasMask:
 		case mskHasTransparentColor:
 			GetDTAttrs(dti->dti_ImageObj,
@@ -664,13 +652,8 @@ static void CleanupTempFiles(void)
 		d1(KPrintF("%s/%s/%ld: MatchFirst rc=%ld\n", __FILE__, __FUNC__, __LINE__, rc));
 		while (RETURN_OK == rc)
 			{
-#ifndef __amigaos4__
 			d1(KPrintF("%s/%s/%ld: ap_Buf=<%s>\n", __FILE__, __FUNC__, __LINE__, ap->ap_Buf));
 			(void) DeleteFile(ap->ap_Buf);
-#else
-			d1(KPrintF("%s/%s/%ld: ap_Buf=<%s>\n", __FILE__, __FUNC__, __LINE__, ap->ap_Buffer));
-			(void) DeleteFile(ap->ap_Buffer);
-#endif
 
 			rc = MatchNext(ap);
 			d1(KPrintF("%s/%s/%ld: MatchNext rc=%ld\n", __FILE__, __FUNC__, __LINE__, rc));
@@ -689,70 +672,12 @@ static void CleanupTempFiles(void)
 }
 
 
-#if defined(__amigaos4__)
-static BOOL DtImageCreateAlpha(struct DatatypesImage *dti)
-{
-	BOOL success = FALSE;
-
-	do	{
-		size_t BytesPerPixel = dti->dti_BitMapHeader->bmh_Width * sizeof(ULONG);
-
-		if (mskHasAlpha != dti->dti_BitMapHeader->bmh_Masking)
-			break;
-
-		dti->dti_ARGB = ScalosAlloc(BytesPerPixel * dti->dti_BitMapHeader->bmh_Height);
-		if (NULL == dti->dti_ARGB)
-			break;
-
-		DoMethod(dti->dti_ImageObj,
-			PDTM_READPIXELARRAY,
-			dti->dti_ARGB,
-			PBPAFMT_ARGB,
-			BytesPerPixel,
-			0,
-			0,
-			dti->dti_BitMapHeader->bmh_Width,
-			dti->dti_BitMapHeader->bmh_Height
-			);
-
-		success = TRUE;
-		} while (0);
-
-	return success;
-}
-#endif //defined(__amigaos4__)
 
 
 void DtImageDraw(struct DatatypesImage *dti, struct RastPort *rp,
 	LONG Left, LONG Top, LONG Width, LONG Height)
 {
 	d1(kprintf("%s/%s/%ld: START\n", __FILE__, __FUNC__, __LINE__));
-#if defined(__amigaos4__)
-	if (dti->dti_ARGB)
-		{
-		LONG rc;
-
-		d1(kprintf("%s/%s/%ld: \n", __FILE__, __FUNC__, __LINE__));
-		// BltBitMapTagList
-		rc = BltBitMapTags(
-			BLITA_Source, dti->dti_ARGB,
-			BLITA_Dest, rp,
-			BLITA_SrcX, 0,
-			BLITA_SrcY, 0,
-			BLITA_DestX, Left,
-			BLITA_DestY, Top,
-			BLITA_Width, Width,
-			BLITA_Height, Height,
-			BLITA_SrcType, BLITT_ARGB32,
-			BLITA_DestType, BLITT_RASTPORT,
-			BLITA_SrcBytesPerRow, dti->dti_BitMapHeader->bmh_Width * sizeof(ULONG),
-			BLITA_UseSrcAlpha, TRUE,
-			TAG_END);
-
-		d1(kprintf("%s/%s/%ld: rc=%ld\n", __FILE__, __FUNC__, __LINE__, rc));
-		}
-	else
-#endif //defined(__amigaos4__)
 		{
 		ULONG rc;
 

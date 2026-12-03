@@ -102,9 +102,9 @@ static struct TagItem *CreatePluginSubWindowArray(void);
 static void DisposePrefsPlugin(void);
 static BOOL CheckMCCforPlugin(STRPTR *UsedClasses, size_t MaxUsedClasses);
 static BOOL CheckMCCVersion(CONST_STRPTR name, ULONG minver, ULONG minrev);
-#if !defined(__SASC) &&!defined(__MORPHOS__)
+#if !(defined(__SASC))
 size_t stccpy(char *dest, const char *src, size_t MaxLen);
-#endif /* !defined(__SASC) &&!defined(__MORPHOS__)  */
+#endif
 
 //----------------------------------------------------------------------------
 
@@ -116,14 +116,6 @@ struct Library *IconBase;
 struct IntuitionBase *IntuitionBase;
 struct Library *ScalosPrefsPluginBase;
 
-#ifdef __amigaos4__
-extern struct Library *SysBase;
-struct MUIMasterIFace *IMUIMaster;
-struct LocaleIFace *ILocale;
-struct IconIFace *IIcon;
-struct IntuitionIFace *IIntuition;
-struct ScalosPrefsPluginIFace *IScalosPrefsPlugin;
-#endif
 
 static struct MUI_CustomClass *PalettePluginClass;
 
@@ -502,37 +494,18 @@ static BOOL OpenLibraries(void)
 	IntuitionBase = (struct IntuitionBase *) OpenLibrary("intuition.library", 39);
 	if (NULL == IntuitionBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-	if (NULL == IIntuition)
-		return FALSE;
-#endif
 
 	MUIMasterBase = OpenLibrary("zune.library", 0);
 	if (NULL == MUIMasterBase)
 		MUIMasterBase = OpenLibrary(MUIMASTER_NAME, MUIMASTER_VMIN-1);
 	if (NULL == MUIMasterBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IMUIMaster = (struct MUIMasterIFace *)GetInterface((struct Library *)MUIMasterBase, "main", 1, NULL);
-	if (NULL == IMUIMaster)
-		return FALSE;
-#endif
 
 	IconBase = OpenLibrary("icon.library", 0);
 	if (NULL == IconBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIcon = (struct IconIFace *)GetInterface((struct Library *)IconBase, "main", 1, NULL);
-	if (NULL == IIcon)
-		return FALSE;
-#endif
 
 	LocaleBase = (T_LOCALEBASE) OpenLibrary("locale.library", 39);
-#ifdef __amigaos4__
-	if (LocaleBase)
-		ILocale = (struct LocaleIFace *)GetInterface((struct Library *)LocaleBase, "main", 1, NULL);
-#endif
 
 	return TRUE;
 }
@@ -540,49 +513,21 @@ static BOOL OpenLibraries(void)
 
 static void CloseLibraries(void)
 {
-#ifdef __amigaos4__
-	if (ILocale)
-		{
-		DropInterface((struct Interface *)ILocale);
-		ILocale = NULL;
-		}
-#endif
 	if (LocaleBase)
 		{
 		CloseLibrary((struct Library *) LocaleBase);
 		LocaleBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIcon)
-		{
-		DropInterface((struct Interface *)IIcon);
-		IIcon = NULL;
-		}
-#endif
 	if (IconBase)
 		{
 		CloseLibrary(IconBase);
 		IconBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IMUIMaster)
-		{
-		DropInterface((struct Interface *)IMUIMaster);
-		IMUIMaster = NULL;
-		}
-#endif
 	if (MUIMasterBase)
 		{
 		CloseLibrary(MUIMasterBase);
 		MUIMasterBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *)IIntuition);
-		IIntuition = NULL;
-		}
-#endif
 	if (IntuitionBase)
 		{
 		CloseLibrary((struct Library *) IntuitionBase);
@@ -597,11 +542,7 @@ static STRPTR GetLocString(ULONG MsgId)
 	struct ScalosPalette_LocaleInfo li;
 
 	li.li_Catalog = PaletteCatalog;	
-#ifndef __amigaos4__
 	li.li_LocaleBase = LocaleBase;
-#else
-	li.li_ILocale = ILocale;
-#endif
 
 	return (STRPTR) GetScalosPaletteString(&li, MsgId);
 }
@@ -637,11 +578,6 @@ static struct MUI_CustomClass *OpenPrefsModule(CONST_STRPTR FileName)
 		d1(kprintf(__FUNC__ "/%ld:  ScalosPrefsPluginBase=%08lx\n", __LINE__, ScalosPrefsPluginBase));
 		if (NULL == ScalosPrefsPluginBase)
 			break;
-#ifdef __amigaos4__
-		IScalosPrefsPlugin = (struct ScalosPrefsPluginIFace *)GetInterface(
-			ScalosPrefsPluginBase, "main", 1, NULL
-		);
-#endif
 
 		pclass = (struct MUI_CustomClass *) SCAGetPrefsInfo(SCAPREFSINFO_GetClass);
 		d1(kprintf(__FUNC__ "/%ld:  PluginClass=%08lx\n", __LINE__, ppl->ppl_PluginClass));
@@ -687,13 +623,6 @@ static struct TagItem *CreatePluginSubWindowArray(void)
 
 static void DisposePrefsPlugin(void)
 {
-#ifdef __amigaos4__
-	if (IScalosPrefsPlugin)
-		{
-		DropInterface((struct Interface *)IScalosPrefsPlugin);
-		IScalosPrefsPlugin = NULL;
-		}
-#endif
 	if (ScalosPrefsPluginBase)
 		{
 		d1(kprintf(__FUNC__ "/%ld:  Plugin=<%s>  OpenCount=%ld\n", \
@@ -845,10 +774,9 @@ static BOOL CheckMCCVersion(CONST_STRPTR name, ULONG minver, ULONG minrev)
 
 //----------------------------------------------------------------------------
 
-#if !defined(__SASC) && !defined(__amigaos4__)
+#if !(defined(__SASC))
 // Replacement for SAS/C library functions
 
-#if !defined(__MORPHOS__)
 // Replacement for SAS/C library functions
 
 size_t stccpy(char *dest, const char *src, size_t MaxLen)
@@ -866,7 +794,6 @@ size_t stccpy(char *dest, const char *src, size_t MaxLen)
 
 	return Count;
 }
-#endif /*__MORPHOS__*/
 
-#endif /* !defined(__SASC) && !defined(__amigaos4__) */
+#endif
 //-----------------------------------------------------------------------------

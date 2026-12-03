@@ -51,11 +51,6 @@ static SAVEDS(struct myAppIcon *) INTERRUPT ASM myNewAddAppIcon(
 #endif
 
 
-#ifdef __AROS__
-static APTR origNewAddAppIcon;
-static APTR origRemoveAppIcon;
-static APTR origAddAppIcon;
-#else
 static LIBFUNC_P5_DPROTO(struct ScaAppObjNode *, (*origNewAddAppIcon),
 	D0, ULONG, ID,
 	D1, ULONG, UserData,
@@ -72,17 +67,11 @@ static LIBFUNC_P7_DPROTO(struct AppIcon *, (*origAddAppIcon),
 	A2, BPTR, lock,
 	A3, struct DiskObject *, diskobj,
 	A4, struct TagItem *, taglist);
-#endif
 
 
 BOOL AppIconsInit(void)
 {
 #if 0
-#if defined(__MORPHOS__)
-	STATIC_PATCHFUNC(myRemoveAppIcon);
-	STATIC_PATCHFUNC(myAddAppIcon);
-	STATIC_PATCHFUNC(myNewAddAppIcon);
-#endif /* __MORPHOS__ */
 
 	origRemoveAppIcon = (BOOL (* ASM) ()) SetFunction(WorkbenchBase,
 		-66, PATCH_NEWFUNC(myRemoveAppIcon));

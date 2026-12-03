@@ -11,11 +11,7 @@
 #include <utility/hooks.h>
 #include <intuition/gadgetclass.h>
 #include <intuition/newmouse.h>
-#if defined(__MORPHOS__)
-#include <intuition/extensions.h>
-#else
 #include <images/titlebar.h>
-#endif /* __MORPHOS__ */
 #include <libraries/pm.h>
 #include <workbench/workbench.h>
 #include <workbench/startup.h>
@@ -60,18 +56,6 @@
 #define	THEME_ICONIFIED_PATH	"THEME:window"
 #define	ICONIFIED_ICON_NAME	"def_iconify"
 
-#if defined(__MORPHOS__)
-
-// Set this undocumented tag with non-zero argument to allow dynamic window resize on Morphos 2.x
-// When set, we will receive lots of IDCMP_NEWSIZE messages during window resize.
-#define	WA_DynamicResize1	(WA_Dummy + 150)
-
-// Set this undocumented tag with non-zero argument to allow dynamic window resize on
-// Morphos 2.3 with Enhanced Display Engine.
-// Then we will receive IDCMP_CHANGEWINDOW messages with Code=2 or Code=3
-// and need to react by actively calling ChangeWindowBox()
-#define	WA_DynamicResize2	(WA_Dummy + 147)
-#endif /* __MORPHOS__ */
 
 struct WindowClassInstance
 	{
@@ -911,15 +895,10 @@ static struct Window *ScaOpenWindow(struct internalScaWindowTask *iwt, Class *cl
 		WA_Flags, WindowFlags,
 		iwt->iwt_BackDrop ? TAG_IGNORE : WA_Gadgets, iwt->iwt_Gadgets,
 		iwt->iwt_BackDrop ? TAG_IGNORE : WA_Title, iwt->iwt_WinTitle,
-		WA_ExtraGadget_Iconify, !iwt->iwt_BackDrop,
 		WA_Width, ws->ws_Width + iwt->iwt_ExtraWidth,
 		WA_Height, ws->ws_Height + iwt->iwt_ExtraHeight,
 		WA_Top, ws->ws_Top,
 		WA_Left, ws->ws_Left,
-#if defined(__MORPHOS__)
-		WA_DynamicResize1, 1,
-		WA_DynamicResize2, 1,
-#endif //defined(__MORPHOS__)
 		WA_SCA_Opaqueness, SCALOS_OPAQUENESS(inst->wci_Transparency),
 		TAG_END);
 
@@ -928,7 +907,6 @@ static struct Window *ScaOpenWindow(struct internalScaWindowTask *iwt, Class *cl
 		{
 		WindowToFront(win);
 
-#if !defined(__MORPHOS__)
 		if (!iwt->iwt_BackDrop && ws != iInfos.xii_iinfos.ii_AppWindowStruct)
 			{
 			// Add iconify Gadget
@@ -1018,7 +996,6 @@ static struct Window *ScaOpenWindow(struct internalScaWindowTask *iwt, Class *cl
 					}
 				}
 			}
-#endif /* __MORPHOS__ */
 
 		HelpControl(win, HC_GADGETHELP);	// Turn on gadget help
 
@@ -1488,16 +1465,6 @@ static ULONG WindowClass_SetTransparency(Class *cl, Object *o, ULONG NewTranspar
 					Transparency = NewTransparency;
 				}
 
-#if defined(__MORPHOS__) && defined(WA_Opacity)
-			SetAttrs(ws->ws_Window,
-				WA_SCA_Opaqueness, SCALOS_OPAQUENESS(Transparency),
-				TAG_END);
-#elif defined(__amigaos4__) && defined(WA_Opaqueness)
-			SetWindowAttrs(ws->ws_Window,
-				WA_OverrideOpaqueness, TRUE,
-				WA_SCA_Opaqueness, SCALOS_OPAQUENESS(Transparency),
-				TAG_END);
-#endif
 			if (Transparency != NewTransparency)
 				Delay(1);
 			}

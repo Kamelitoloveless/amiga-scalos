@@ -37,9 +37,6 @@
 #include <proto/wb.h>
 
 #include <defs.h>
-#ifdef __amigaos4__
-#include <stdarg.h>
-#endif
 
 #include "wb39.h"
 #include "wb39proto.h"
@@ -102,10 +99,8 @@ WorkbenchControlA			- fully supported :
 */
 
 // aus mempools.lib
-#if !defined(__amigaos4__) && !defined(__AROS__)
 extern int _STI_240_InitMemFunctions(void);
 extern void _STD_240_TerminateMemFunctions(void);
-#endif
 
 static BOOL LateInit(void);
 static BOOL OpenLibraries(void);
@@ -136,21 +131,6 @@ static LIBFUNC_P4_PROTO(BOOL, myChangeWorkbenchSelectionA,
 	A6, struct Library *, WorkbenchBase);
 static void FreeAllNodes(struct List *pl);      // +dm+ 20010518
 
-#ifdef __amigaos4__
-static LIBFUNC_P2VA_PROTO(BOOL, myOpenWorkbenchObject,
-	A0, STRPTR, name,
-	A6, struct Library *, WorkbenchBase);
-static LIBFUNC_P2VA_PROTO(BOOL, myCloseWorkbenchObject,
-	A0, STRPTR, name,
-	A6, struct Library *, WorkbenchBase);
-static LIBFUNC_P2VA_PROTO(BOOL, myMakeWorkbenchObjectVisible,
-	A0, STRPTR, name,
-	A6, struct Library *, WorkbenchBase);
-static LIBFUNC_P3VA_PROTO(BOOL, myChangeWorkbenchSelection,
-	A0, STRPTR, name,
-	A1, struct Hook *, hook,
-	A6, struct Library *, WorkbenchBase);
-#endif
 
 struct DosLibrary *DOSBase = NULL;
 struct Library *IconobjectBase = NULL;
@@ -162,25 +142,10 @@ struct Library *LayersBase = NULL;
 struct Library *GfxBase = NULL;
 struct Library *IconBase = NULL;
 struct Library *IFFParseBase = NULL;
-#ifdef __amigaos4__
-struct Library *NewlibBase = NULL;
 
-struct DOSIFace *IDOS = NULL;
-struct IconobjectIFace *IIconobject = NULL;
-struct WorkbenchIFace *IWorkbench = NULL;
-struct UtilityIFace *IUtility = NULL;
-struct ScalosIFace *IScalos = NULL;
-struct IntuitionIFace *IIntuition = NULL;
-struct LayersIFace *ILayers = NULL;
-struct GraphicsIFace *IGraphics = NULL;
-struct IconIFace *IIcon = NULL;
-struct IFFParseIFace *IIFFParse = NULL;
-struct Interface *INewlib = NULL;
-#endif
-
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) && !defined(__AROS__)
+#if defined(__GNUC__)
 extern T_UTILITYBASE __UtilityBase;
-#endif /* defined(__GNUC__) && !defined(__MORPHOS__) */
+#endif
 
 APTR origOpenWorkbenchObjectA = NULL;
 APTR origCloseWorkbenchObjectA = NULL;
@@ -217,15 +182,6 @@ APTR origRemoveAppWindow = NULL;
 APTR origSCA_DrawDrag = NULL;
 APTR origWorkbenchControlA = NULL;
 
-#ifdef __amigaos4__
-APTR origOpenWorkbenchObject = NULL;
-APTR origCloseWorkbenchObject = NULL;
-APTR origAddAppWindowDropZone = NULL;
-APTR origMakeWorkbenchObjectVisible = NULL;
-APTR origChangeWorkbenchSelection = NULL;
-APTR origAddAppWindow = NULL;
-APTR origWorkbenchControl = NULL;
-#endif
 
 static BOOL fInit = FALSE;
 
@@ -460,7 +416,6 @@ static BOOL LateInit(void)
 
 		if (EmulationMode)
 			{
-#ifndef __amigaos4__
 			STATIC_PATCHFUNC(myOpenWorkbenchObjectA)
 			STATIC_PATCHFUNC(myCloseWorkbenchObjectA)
 			STATIC_PATCHFUNC(myMakeWorkbenchObjectVisibleA)
@@ -475,98 +430,10 @@ static BOOL LateInit(void)
 
 			STATIC_PATCHFUNC(myWbprivate1)
 			STATIC_PATCHFUNC(mySCA_DrawDrag)
-#endif
 
 			if (!AppIconsInit())
 				return FALSE;
 
-#if defined(__amigaos4__)
-			origOpenWorkbenchObjectA = SetMethod((struct Interface *)IWorkbench,
-				offsetof(struct WorkbenchIFace, OpenWorkbenchObjectA),
-				(APTR)myOpenWorkbenchObjectA);
-			origOpenWorkbenchObject = SetMethod((struct Interface *)IWorkbench,
-				offsetof(struct WorkbenchIFace, OpenWorkbenchObject),
-				(APTR)myOpenWorkbenchObject);
-			origCloseWorkbenchObjectA = SetMethod((struct Interface *)IWorkbench,
-				offsetof(struct WorkbenchIFace, CloseWorkbenchObjectA),
-				(APTR)myCloseWorkbenchObjectA);
-			origCloseWorkbenchObject = SetMethod((struct Interface *)IWorkbench,
-				offsetof(struct WorkbenchIFace, CloseWorkbenchObject),
-				(APTR)myCloseWorkbenchObject);
-			origMakeWorkbenchObjectVisibleA = SetMethod((struct Interface *)IWorkbench,
-				offsetof(struct WorkbenchIFace, MakeWorkbenchObjectVisibleA),
-				(APTR)myMakeWorkbenchObjectVisibleA);
-			origMakeWorkbenchObjectVisible = SetMethod((struct Interface *)IWorkbench,
-				offsetof(struct WorkbenchIFace, MakeWorkbenchObjectVisible),
-				(APTR)myMakeWorkbenchObjectVisible);
-			origChangeWorkbenchSelectionA = SetMethod((struct Interface *)IWorkbench,
-				offsetof(struct WorkbenchIFace, ChangeWorkbenchSelectionA),
-				(APTR)myChangeWorkbenchSelectionA);
-			origChangeWorkbenchSelection = SetMethod((struct Interface *)IWorkbench,
-				offsetof(struct WorkbenchIFace, ChangeWorkbenchSelection),
-				(APTR)myChangeWorkbenchSelection);
-
-			origAddAppWindowDropZoneA = SetMethod((struct Interface *)IWorkbench,
-				offsetof(struct WorkbenchIFace, AddAppWindowDropZoneA),
-				(APTR)myAddAppWindowDropZoneA);
-			origAddAppWindowDropZone = SetMethod((struct Interface *)IWorkbench,
-				offsetof(struct WorkbenchIFace, AddAppWindowDropZone),
-				(APTR)myAddAppWindowDropZone);
-			origRemoveAppWindowDropZone = SetMethod((struct Interface *)IWorkbench,
-				offsetof(struct WorkbenchIFace, RemoveAppWindowDropZone),
-				(APTR)myRemoveAppWindowDropZone);
-			origAddAppWindowA = SetMethod((struct Interface *)IWorkbench,
-				offsetof(struct WorkbenchIFace, AddAppWindowA),
-				(APTR)myAddAppWindowA);
-			origAddAppWindow = SetMethod((struct Interface *)IWorkbench,
-				offsetof(struct WorkbenchIFace, AddAppWindow),
-				(APTR)myAddAppWindow);
-			origRemoveAppWindow = SetMethod((struct Interface *)IWorkbench,
-				offsetof(struct WorkbenchIFace, RemoveAppWindow),
-				(APTR)myRemoveAppWindow);
-
-			origWorkbenchControlA = SetMethod((struct Interface *)IWorkbench,
-				offsetof(struct WorkbenchIFace, WorkbenchControlA),
-				(APTR)myWorkbenchControlA);
-			origWorkbenchControl = SetMethod((struct Interface *)IWorkbench,
-				offsetof(struct WorkbenchIFace, WorkbenchControl),
-				(APTR)myWorkbenchControl);
-
-			origWbprivate1 = SetMethod((struct Interface *)IWorkbench,
-				offsetof(struct WorkbenchIFace, Private1),
-				(APTR)myWbprivate1);
-
-			origSCA_DrawDrag = SetMethod((struct Interface *)IScalos,
-				offsetof(struct ScalosIFace, SCA_DrawDrag),
-				(APTR)mySCA_DrawDrag);
-#elif defined(__AROS__)
-			origOpenWorkbenchObjectA = SetFunction(WorkbenchBase,
-				-16 * LIB_VECTSIZE, AROS_SLIB_ENTRY(myOpenWorkbenchObjectA, WorkbenchBase, 0));
-			origCloseWorkbenchObjectA = SetFunction(WorkbenchBase,
-				-17 * LIB_VECTSIZE, AROS_SLIB_ENTRY(myCloseWorkbenchObjectA, WorkbenchBase, 0));
-			origMakeWorkbenchObjectVisibleA = SetFunction(WorkbenchBase,
-				-22 * LIB_VECTSIZE, AROS_SLIB_ENTRY(myMakeWorkbenchObjectVisibleA, WorkbenchBase, 0));
-			origChangeWorkbenchSelectionA = SetFunction(WorkbenchBase,
-				-21 * LIB_VECTSIZE, AROS_SLIB_ENTRY(myChangeWorkbenchSelectionA, WorkbenchBase, 0));
-
-			origAddAppWindowDropZoneA = SetFunction(WorkbenchBase,
-				-19 * LIB_VECTSIZE, AROS_SLIB_ENTRY(myAddAppWindowDropZoneA, WorkbenchBase, 0));
-			origRemoveAppWindowDropZone = SetFunction(WorkbenchBase,
-				-20 * LIB_VECTSIZE, AROS_SLIB_ENTRY(myRemoveAppWindowDropZone, WorkbenchBase, 0));
-			origAddAppWindowA = SetFunction(WorkbenchBase,
-				-8 * LIB_VECTSIZE, AROS_SLIB_ENTRY(myAddAppWindowA, WorkbenchBase, 0));
-			origRemoveAppWindow = SetFunction(WorkbenchBase,
-				-9 * LIB_VECTSIZE, AROS_SLIB_ENTRY(myRemoveAppWindow, WorkbenchBase, 0));
-
-			origWorkbenchControlA = SetFunction(WorkbenchBase,
-				-18 * LIB_VECTSIZE, AROS_SLIB_ENTRY(myWorkbenchControlA, WorkbenchBase, 0));
-
-			origWbprivate1 = SetFunction(WorkbenchBase,
-				-5 * LIB_VECTSIZE, AROS_SLIB_ENTRY(myWbprivate1, WorkbenchBase, 0));
-
-			origSCA_DrawDrag = SetFunction(&ScalosBase->scb_LibNode,
-				-25 * LIB_VECTSIZE, AROS_SLIB_ENTRY(mySCA_DrawDrag, ScalosBase, 0));
-#else
 			origOpenWorkbenchObjectA = SetFunction(WorkbenchBase,
 				-96, PATCH_NEWFUNC(myOpenWorkbenchObjectA));
 			origCloseWorkbenchObjectA = SetFunction(WorkbenchBase,
@@ -593,7 +460,6 @@ static BOOL LateInit(void)
 
 			origSCA_DrawDrag = SetFunction(&ScalosBase->scb_LibNode,
 				-150, PATCH_NEWFUNC(mySCA_DrawDrag));
-#endif
 			DetachMyProcess();
 			}
 
@@ -624,9 +490,7 @@ BOOL initPlugin(struct Library *libbase)
 			__FILE__, __FUNC__, __LINE__, \
                         IconobjectBase, WorkbenchBase, UtilityBase));
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
 		_STI_240_InitMemFunctions();
-#endif
 
 		fInit = TRUE;       // +dm+ 20010520 Added
 		}
@@ -645,114 +509,6 @@ VOID closePlugin(struct Library *libbase)
 
 	ShutdownMyProcess();
 
-#if defined(__amigaos4__)
-	if (origWbprivate1)
-		{
-		SetMethod((struct Interface *)IWorkbench, offsetof(struct WorkbenchIFace, Private1),
-			(APTR) origWbprivate1);
-		origWbprivate1 = NULL;
-		}
-	if (origWorkbenchControlA)
-		{
-		SetMethod((struct Interface *)IWorkbench, offsetof(struct WorkbenchIFace, WorkbenchControlA),
-			(APTR) origWorkbenchControlA);
-		origWorkbenchControlA = NULL;
-		}
-	if (origRemoveAppWindow)
-		{
-		SetMethod((struct Interface *)IWorkbench, offsetof(struct WorkbenchIFace, RemoveAppWindow),
-			(APTR) origRemoveAppWindow);
-		origRemoveAppWindow = NULL;
-		}
-	if (origAddAppWindowA)
-		{
-		SetMethod((struct Interface *)IWorkbench, offsetof(struct WorkbenchIFace, AddAppWindowA),
-			(APTR) origAddAppWindowA);
-		origAddAppWindowA = NULL;
-		}
-	if (origRemoveAppWindowDropZone)
-		{
-		SetMethod((struct Interface *)IWorkbench, offsetof(struct WorkbenchIFace, RemoveAppWindowDropZone),
-			(APTR) origRemoveAppWindowDropZone);
-		origRemoveAppWindowDropZone = NULL;
-		}
-	if (origAddAppWindowDropZoneA)
-		{
-		SetMethod((struct Interface *)IWorkbench, offsetof(struct WorkbenchIFace, AddAppWindowDropZoneA),
-			(APTR) origAddAppWindowDropZoneA);
-		origAddAppWindowDropZoneA = NULL;
-		}
-	if (origMakeWorkbenchObjectVisibleA)
-		{
-		SetMethod((struct Interface *)IWorkbench,  offsetof(struct WorkbenchIFace, MakeWorkbenchObjectVisibleA),
-			(APTR) origMakeWorkbenchObjectVisibleA);
-		origMakeWorkbenchObjectVisibleA = NULL;
-		}
-	if (origOpenWorkbenchObjectA)
-		{
-		SetMethod((struct Interface *)IWorkbench, offsetof(struct WorkbenchIFace, OpenWorkbenchObjectA),
-			(APTR) origOpenWorkbenchObjectA);
-		origOpenWorkbenchObjectA = NULL;
-		}
-	if (origOpenWorkbenchObject)
-		{
-		SetMethod((struct Interface *)IWorkbench, offsetof(struct WorkbenchIFace, OpenWorkbenchObject),
-			(APTR) origOpenWorkbenchObject);
-		origOpenWorkbenchObject = NULL;
-		}
-	if (origSCA_DrawDrag)
-		{
-		SetMethod((struct Interface *)IScalos, offsetof(struct ScalosIFace, SCA_DrawDrag),
-			(APTR) origSCA_DrawDrag);
-		origSCA_DrawDrag = NULL;
-		}
-#elif defined(__AROS__)
-	if (origWbprivate1)
-		{
-		SetFunction(WorkbenchBase, -5 * LIB_VECTSIZE, (ULONG (* const )()) origWbprivate1);
-		origWbprivate1 = NULL;
-		}
-	if (origWorkbenchControlA)
-		{
-		SetFunction(WorkbenchBase, -18 * LIB_VECTSIZE, (ULONG (* const )()) origWorkbenchControlA);
-		origWorkbenchControlA = NULL;
-		}
-	if (origRemoveAppWindow)
-		{
-		SetFunction(WorkbenchBase, -9 * LIB_VECTSIZE, (ULONG (* const )()) origRemoveAppWindow);
-		origRemoveAppWindow = NULL;
-		}
-	if (origAddAppWindowA)
-		{
-		SetFunction(WorkbenchBase, -8 * LIB_VECTSIZE, (ULONG (* const )()) origAddAppWindowA);
-		origAddAppWindowA = NULL;
-		}
-	if (origRemoveAppWindowDropZone)
-		{
-		SetFunction(WorkbenchBase, -20 * LIB_VECTSIZE, (ULONG (* const )()) origRemoveAppWindowDropZone);
-		origRemoveAppWindowDropZone = NULL;
-		}
-	if (origAddAppWindowDropZoneA)
-		{
-		SetFunction(WorkbenchBase, -19 * LIB_VECTSIZE, (ULONG (* const )()) origAddAppWindowDropZoneA);
-		origAddAppWindowDropZoneA = NULL;
-		}
-	if (origMakeWorkbenchObjectVisibleA)
-		{
-		SetFunction(WorkbenchBase,  -22 * LIB_VECTSIZE, (ULONG (* const )()) origMakeWorkbenchObjectVisibleA);
-		origMakeWorkbenchObjectVisibleA = NULL;
-		}
-	if (origOpenWorkbenchObjectA)
-		{
-		SetFunction(WorkbenchBase, -16 * LIB_VECTSIZE, (ULONG (* const )()) origOpenWorkbenchObjectA);
-		origOpenWorkbenchObjectA = NULL;
-		}
-	if (origSCA_DrawDrag)
-		{
-		SetFunction(&ScalosBase->scb_LibNode, -25 * LIB_VECTSIZE, (ULONG (* const )()) origSCA_DrawDrag);
-		origSCA_DrawDrag = NULL;
-		}
-#else
 	if (origWbprivate1)
 		{
 		SetFunction(WorkbenchBase, -30, (ULONG (* const )()) origWbprivate1);
@@ -798,14 +554,11 @@ VOID closePlugin(struct Library *libbase)
 		SetFunction(&ScalosBase->scb_LibNode, -150, (ULONG (* const )()) origSCA_DrawDrag);
 		origSCA_DrawDrag = NULL;
 		}
-#endif
 
 	FreeAllNodes(&HiddenDeviceList);    // +dm+ 20010518
 	CloseLibraries();
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
 	_STD_240_TerminateMemFunctions();
-#endif
 
 	d1(kprintf("%s/%s/%ld: \n"__FILE__, __FUNC__, __LINE__));
 
@@ -817,103 +570,46 @@ static BOOL OpenLibraries(void)
 	DOSBase = (struct DosLibrary *) OpenLibrary(DOSNAME, 39);
 	if (NULL == DOSBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IDOS = (struct DOSIFace *)GetInterface((struct Library *)DOSBase, "main", 1, NULL);
-	if (NULL == IDOS)
-		return FALSE;
-#endif
 
 	IconobjectBase = OpenLibrary("iconobject.library", 39);
 	if (NULL == IconobjectBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIconobject = (struct IconobjectIFace *)GetInterface((struct Library *)IconobjectBase, "main", 1, NULL);
-	if (NULL == IIconobject)
-		return FALSE;
-#endif
 
 	WorkbenchBase = OpenLibrary(WORKBENCH_NAME, 44);
 	if (NULL == WorkbenchBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IWorkbench = (struct WorkbenchIFace *)GetInterface((struct Library *)WorkbenchBase, "main", 1, NULL);
-	if (NULL == IWorkbench)
-		return FALSE;
-#endif
 
 	UtilityBase = (T_UTILITYBASE) OpenLibrary("utility.library", 40);
 	if (NULL == UtilityBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IUtility = (struct UtilityIFace *)GetInterface((struct Library *)UtilityBase, "main", 1, NULL);
-	if (NULL == IUtility)
-		return FALSE;
-#endif
 
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) && !defined(__AROS__)
+#if defined(__GNUC__)
 	__UtilityBase = UtilityBase;
-#endif /* defined(__GNUC__) && !defined(__MORPHOS__) */
+#endif
 
 	ScalosBase = (struct ScalosBase *) OpenLibrary(SCALOSNAME, 41);
 	if (NULL == ScalosBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IScalos = (struct ScalosIFace *)GetInterface((struct Library *)ScalosBase, "main", 1, NULL);
-	if (NULL == IScalos)
-		return FALSE;
-#endif
 
 	IntuitionBase = (struct IntuitionBase *) OpenLibrary("intuition.library", 40);
 	if (NULL == IntuitionBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-	if (NULL == IIntuition)
-		return FALSE;
-#endif
 
 	LayersBase = OpenLibrary("layers.library", 40);
 	if (NULL == LayersBase)
 		return FALSE;
-#ifdef __amigaos4__
-	ILayers = (struct LayersIFace *)GetInterface((struct Library *)LayersBase, "main", 1, NULL);
-	if (NULL == ILayers)
-		return FALSE;
-#endif
 
 	GfxBase = OpenLibrary("graphics.library", 40);
 	if (NULL == GfxBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IGraphics = (struct GraphicsIFace *)GetInterface((struct Library *)GfxBase, "main", 1, NULL);
-	if (NULL == IGraphics)
-		return FALSE;
-#endif
 
 	IconBase = OpenLibrary("icon.library", 41);
 	if (NULL == IconBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIcon = (struct IconIFace *)GetInterface((struct Library *)IconBase, "main", 1, NULL);
-	if (NULL == IIcon)
-		return FALSE;
-#endif
 
 	IFFParseBase = OpenLibrary("iffparse.library", 39);
 	if (NULL == IFFParseBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIFFParse = (struct IFFParseIFace *)GetInterface((struct Library *)IFFParseBase, "main", 1, NULL);
-	if (NULL == IIFFParse)
-		return FALSE;
-
-	NewlibBase = OpenLibrary("newlib.library", 0);
-	if (NULL == NewlibBase)
-		return FALSE;
-	INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-	if (NULL == INewlib)
-		return FALSE;
-#endif
 
 	return TRUE;
 }
@@ -921,121 +617,51 @@ static BOOL OpenLibraries(void)
 
 static void CloseLibraries(void)
 {
-#ifdef __amigaos4__
-	if (IIFFParse)
-		{
-		DropInterface((struct Interface *)IIFFParse);
-		IIFFParse = NULL;
-		}
-#endif
 	if (IFFParseBase)
 		{
 		CloseLibrary(IFFParseBase);
 		IFFParseBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIcon)
-		{
-		DropInterface((struct Interface *)IIcon);
-		IIcon = NULL;
-		}
-#endif
 	if (IconBase)
 		{
 		CloseLibrary(IconBase);
 		IconBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IGraphics)
-		{
-		DropInterface((struct Interface *)IGraphics);
-		IGraphics = NULL;
-		}
-#endif
 	if (GfxBase)
 		{
 		CloseLibrary(GfxBase);
 		GfxBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IDOS)
-		{
-		DropInterface((struct Interface *)IDOS);
-		IDOS = NULL;
-		}
-#endif
 	if (DOSBase)
 		{
 		CloseLibrary((struct Library *) DOSBase);
 		DOSBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIconobject)
-		{
-		DropInterface((struct Interface *)IIconobject);
-		IIconobject = NULL;
-		}
-#endif
 	if (IconobjectBase)
 		{
 		CloseLibrary(IconobjectBase);
 		IconobjectBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IWorkbench)
-		{
-		DropInterface((struct Interface *)IWorkbench);
-		IWorkbench = NULL;
-		}
-#endif
 	if (WorkbenchBase)
 		{
 		CloseLibrary(WorkbenchBase);
 		WorkbenchBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IUtility)
-		{
-		DropInterface((struct Interface *)IUtility);
-		IUtility = NULL;
-		}
-#endif
 	if (UtilityBase)
 		{
 		CloseLibrary((struct Library *) UtilityBase);
 		UtilityBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IScalos)
-		{
-		DropInterface((struct Interface *)IScalos);
-		IScalos = NULL;
-		}
-#endif
 	if (ScalosBase)
 		{
 		CloseLibrary((struct Library *) ScalosBase);
 		ScalosBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *)IIntuition);
-		IIntuition = NULL;
-		}
-#endif
 	if (IntuitionBase)
 		{
 		CloseLibrary((struct Library *) IntuitionBase);
 		IntuitionBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (ILayers)
-		{
-		DropInterface((struct Interface *)ILayers);
-		ILayers = NULL;
-		}
-#endif
 	if (LayersBase)
 		{
 		CloseLibrary(LayersBase);
@@ -1649,88 +1275,9 @@ static void FreeAllNodes(struct List *pl)
 }
 // +dm+ 20010518 end
 
-#ifdef __amigaos4__
-static LIBFUNC_P2VA(BOOL, myOpenWorkbenchObject,
-	A0, STRPTR, name,
-	A6, struct Library *, WorkbenchBase)
-{
-	BOOL ret;
-	struct WorkbenchIFace *IWorkbench = (struct WorkbenchIFace *)self;
-  	va_list args;
-	va_startlinear(args, name);
 
-	(void)WorkbenchBase;
-
-	ret = OpenWorkbenchObjectA(name, va_getlinearva(args, const struct TagItem *));
-
-	va_end(args);
-
-	return(ret);
-}
-LIBFUNC_END
-
-static LIBFUNC_P2VA(BOOL, myCloseWorkbenchObject,
-	A0, STRPTR, name,
-	A6, struct Library *, WorkbenchBase)
-{
-	BOOL ret;
-	struct WorkbenchIFace *IWorkbench = (struct WorkbenchIFace *)self;
-  	va_list args;
-	va_startlinear(args, name);
-
-	(void)WorkbenchBase;
-
-	ret = CloseWorkbenchObjectA(name, va_getlinearva(args, const struct TagItem *));
-
-	va_end(args);
-
-	return(ret);
-}
-LIBFUNC_END
-
-static LIBFUNC_P2VA(BOOL, myMakeWorkbenchObjectVisible,
-	A0, STRPTR, name,
-	A6, struct Library *, WorkbenchBase)
-{
-	BOOL ret;
-	struct WorkbenchIFace *IWorkbench = (struct WorkbenchIFace *)self;
-  	va_list args;
-	va_startlinear(args, name);
-
-	(void)WorkbenchBase;
-
-	ret = MakeWorkbenchObjectVisibleA(name, va_getlinearva(args, const struct TagItem *));
-
-	va_end(args);
-
-	return(ret);
-}
-LIBFUNC_END
-
-static LIBFUNC_P3VA(BOOL, myChangeWorkbenchSelection,
-	A0, STRPTR, name,
-	A1, struct Hook *, hook,
-	A6, struct Library *, WorkbenchBase)
-{
-	BOOL ret;
-	struct WorkbenchIFace *IWorkbench = (struct WorkbenchIFace *)self;
-  	va_list args;
-	va_startlinear(args, hook);
-
-	(void)WorkbenchBase;
-
-	ret = ChangeWorkbenchSelectionA(name, hook, va_getlinearva(args, const struct TagItem *));
-
-	va_end(args);
-
-	return(ret);
-}
-LIBFUNC_END
-
-#endif
-
-#ifdef __SASC
-#elif !defined(__amigaos4__) /* __SASC */
+#if __SASC
+#else
 
 #ifdef errno
 #undef errno

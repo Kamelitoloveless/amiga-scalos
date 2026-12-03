@@ -33,7 +33,7 @@
 extern "C" {
 #endif
 
-#if !defined(__AROS__) && defined(__PPC__)
+#if defined(__PPC__)
   #if defined(__GNUC__)
     #pragma pack(2)
   #elif defined(__VBCC__)
@@ -43,8 +43,7 @@ extern "C" {
 
 /***********************************************************************/
 
-/* STACKED ensures proper alignment on AROS 64 bit systems */
-#if !defined(__AROS__) && !defined(STACKED)
+#if !(defined(STACKED))
 #define STACKED
 #endif
 
@@ -53,11 +52,7 @@ extern "C" {
 /*** MUI Defines ***/
 
 #define MUIC_NListtree  "NListtree.mcc"
-#if defined(__AROS__) && !defined(NO_INLINE_STDARG)
-#define NListtreeObject MUIOBJMACRO_START(MUIC_NListtree)
-#else
 #define NListtreeObject MUI_NewObject(MUIC_NListtree
-#endif
 
 /*** Attributes ***/
 
@@ -745,7 +740,7 @@ struct MUIP_NListtree_MultiTestMessage
   STACKED LONG CurrType;
 };
 
-#if !defined(__AROS__) && defined(__PPC__)
+#if defined(__PPC__)
   #if defined(__GNUC__)
     #pragma pack()
   #elif defined(__VBCC__)

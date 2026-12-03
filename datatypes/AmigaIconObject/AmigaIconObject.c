@@ -65,17 +65,6 @@ struct ExecBase *SysBase;
 struct Library *IconBase;
 struct Library *IconObjectDTBase;
 struct IntuitionBase *IntuitionBase;
-#ifdef __amigaos4__
-struct Library *NewlibBase;
-struct Interface *INewlib;
-struct WorkbenchIFace *IWorkbench;
-struct GraphicsIFace *IGraphics;
-struct UtilityIFace *IUtility;
-struct ExecIFace *IExec;
-struct IconIFace *IIcon;
-struct DOSIFace *IDOS;
-struct IntuitionIFace *IIntuition;
-#endif /* __amigaos4__ */
 
 static void *MemPool;
 static struct SignalSemaphore PubMemPoolSemaphore;
@@ -152,81 +141,26 @@ ULONG OpenDatatype(struct AmigaIconObjectDtLibBase *dtLib)
 		InitSemaphore(&PubMemPoolSemaphore);
 
 		DOSBase = (struct DosLibrary *) OpenLibrary("dos.library", 39);
-#ifdef __amigaos4__
-		if (DOSBase != NULL)
-			{
-			IDOS = (struct DOSIFace *)GetInterface((struct Library *)DOSBase, "main", 1, NULL);
-			if (IDOS == NULL)
-				{
-				CloseLibrary((struct Library *)DOSBase);
-				DOSBase = NULL;
-				}
-			}
-#endif /* __amigaos4__ */
 		d1(KPrintF("%s/%ld: DOSBase=%08lx\n", __FUNC__, __LINE__, IntuitionBase));
 		if (NULL == DOSBase)
 			return 0;
 
 		IntuitionBase = (struct IntuitionBase *) OpenLibrary("intuition.library", 39);
-#ifdef __amigaos4__
-		if (IntuitionBase != NULL)
-			{
-			IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-			if (IIntuition == NULL)
-				{
-				CloseLibrary((struct Library *)IntuitionBase);
-				IntuitionBase = NULL;
-				}
-			}
-#endif /* __amigaos4__ */
 		d1(kprintf("%s/%ld: IntuitionBase=%08lx\n", __FUNC__, __LINE__, IntuitionBase));
 		if (NULL == IntuitionBase)
 			return 0;
 
 		UtilityBase = (T_UTILITYBASE) OpenLibrary("utility.library", 39);
-#ifdef __amigaos4__
-		if (UtilityBase != NULL)
-			{
-			IUtility = (struct UtilityIFace *)GetInterface((struct Library *)UtilityBase, "main", 1, NULL);
-			if (IUtility == NULL)
-				{
-				CloseLibrary((struct Library *)UtilityBase);
-				UtilityBase = NULL;
-				}
-			}
-#endif /* __amigaos4__ */
 		d1(kprintf("%s/%ld: UtilityBase=%08lx\n", __FUNC__, __LINE__, UtilityBase));
 		if (NULL == UtilityBase)
 			return 0;
 
 		IconBase = OpenLibrary(ICONNAME, 39);
-#ifdef __amigaos4__
-		if (IconBase != NULL)
-			{
-			IIcon = (struct IconIFace *)GetInterface((struct Library *)IconBase, "main", 1, NULL);
-			if (IIcon == NULL)
-				{
-				CloseLibrary((struct Library *)IconBase);
-				IconBase = NULL;
-				}
-			}
-#endif /* __amigaos4__ */
 		d1(kprintf("%s/%ld: IconBase=%08lx\n", __FUNC__, __LINE__, IconBase));
 		if (NULL == IconBase)
 			return 0;
 
 		GfxBase = (struct GfxBase *) OpenLibrary(GRAPHICSNAME, 39);
-#ifdef __amigaos4__
-		if (GfxBase != NULL)
-			{
-			IGraphics = (struct GraphicsIFace *)GetInterface((struct Library *)GfxBase, "main", 1, NULL);
-			if (IGraphics == NULL)
-				{
-				CloseLibrary((struct Library *)GfxBase);
-				GfxBase = NULL;
-				}
-			}
-#endif /* __amigaos4__ */
 		d1(kprintf("%s/%ld: GfxBase=%08lx\n", __FUNC__, __LINE__, GfxBase));
 		if (NULL == GfxBase)
 			return 0;
@@ -235,17 +169,6 @@ ULONG OpenDatatype(struct AmigaIconObjectDtLibBase *dtLib)
 		d1(KPrintF("%s/%s/%ld: WorkbenchBase=%08lx\n", __FILE__, __FUNC__, __LINE__, WorkbenchBase));
 		if (NULL == WorkbenchBase)
 			return 0;
-#ifdef __amigaos4__
-		IWorkbench = (struct WorkbenchIFace *)GetInterface((struct Library *)WorkbenchBase, "main", 1, NULL);
-		if (NULL == IWorkbench)
-			return 0;
-		NewlibBase = OpenLibrary("newlib.library", 0);
-		if (NULL == NewlibBase)
-			return 0;
-		INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-		if (NULL == INewlib)
-			return 0;
-#endif /* __amigaos4__ */
 
 		IconObjectDTBase = OpenLibrary("datatypes/iconobject.datatype", 39);
 		if (NULL == IconObjectDTBase)
@@ -280,18 +203,6 @@ void CloseDatatype(struct AmigaIconObjectDtLibBase *dtLib)
 
 	if (dtLib->nib_ClassLibrary.cl_Lib.lib_OpenCnt < 1)
 		{
-#ifdef __amigaos4__
-		if (INewlib)
-			{
-			DropInterface(INewlib);
-			INewlib = NULL;
-			}
-		if (NewlibBase)
-			{
-			CloseLibrary(NewlibBase);
-			NewlibBase = NULL;
-			}
-#endif
 		if (AmigaIconObjectClass)
 			{
 			RemoveClass(AmigaIconObjectClass);
@@ -306,9 +217,6 @@ void CloseDatatype(struct AmigaIconObjectDtLibBase *dtLib)
 			}
 		if (NULL != IconBase)
 			{
-#ifdef __amigaos4__
-			DropInterface((struct Interface *)IIcon);
-#endif /* __amigaos4__ */
 			CloseLibrary(IconBase);
 			IconBase = NULL;
 			}
@@ -321,27 +229,14 @@ void CloseDatatype(struct AmigaIconObjectDtLibBase *dtLib)
 
 		if (NULL != GfxBase)
 			{
-#ifdef __amigaos4__
-			DropInterface((struct Interface *)IGraphics);
-#endif /* __amigaos4__ */
 			CloseLibrary((struct Library *) GfxBase);
 			GfxBase = NULL;
 			}
 		if (NULL != DOSBase)
 			{
-#ifdef __amigaos4__
-			DropInterface((struct Interface *)IDOS);
-#endif /* __amigaos4__ */
 			CloseLibrary((struct Library *) DOSBase);
 			DOSBase = NULL;
 			}
-#ifdef __amigaos4__
-		if (NULL != IWorkbench)
-			{
-			DropInterface((struct Interface *)IWorkbench);
-			IWorkbench = NULL;
-			}
-#endif /* __amigaos4__ */
 		if (NULL != WorkbenchBase)
 			{
 			CloseLibrary(WorkbenchBase);
@@ -349,17 +244,11 @@ void CloseDatatype(struct AmigaIconObjectDtLibBase *dtLib)
 			}
 		if (NULL != IntuitionBase)
 			{
-#ifdef __amigaos4__
-			DropInterface((struct Interface *)IIntuition);
-#endif /* __amigaos4__ */
 			CloseLibrary((struct Library *) IntuitionBase);
 			IntuitionBase = NULL;
 			}
 		if (NULL != UtilityBase)
 			{
-#ifdef __amigaos4__
-			DropInterface((struct Interface *)IUtility);
-#endif /* __amigaos4__ */
 			CloseLibrary((struct Library *) UtilityBase);
 			UtilityBase = NULL;
 			}

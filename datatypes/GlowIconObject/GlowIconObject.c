@@ -69,20 +69,6 @@ struct DosLibrary *DOSBase;
 #ifdef TIMESTAMPS
 T_TIMERBASE TimerBase;
 #endif /* TIMESTAMPS */
-#ifdef __amigaos4__
-struct Library *NewlibBase;
-
-struct Interface *INewlib;
-struct ExecIFace *IExec;
-struct GraphicsIFace *IGraphics;
-struct UtilityIFace *IUtility;
-struct WorkbenchIFace *IWorkbench;
-struct IconIFace *IIcon;
-struct IntuitionIFace *IIntuition;
-struct CyberGfxIFace *ICyberGfx;
-struct IFFParseIFace *IIFFParse;
-struct DOSIFace *IDOS;
-#endif /* __amigaos4__ */
 
 static void *MemPool;
 static struct SignalSemaphore PubMemPoolSemaphore;
@@ -155,14 +141,6 @@ static struct NewImage *NewImageFromNormalImage(const struct InstanceData *inst,
 static SAVEDS(LONG) StreamHookDispatcher(struct Hook *hook, struct IFFHandle *iff, const struct IFFStreamCmd *cmd);
 static void SetParentAttributes(Class *cl, Object *o);
 
-#if defined(__AROS__)
-static BOOL ReadConvertStandardIcon(BPTR fd, struct DiskObject *dobj);
-static BOOL WriteConvertStandardIcon(BPTR fd, struct DiskObject *dobj);
-static BOOL ReadConvertDrawerData(BPTR fd, struct DrawerData *drawer);
-static BOOL WriteConvertDrawerData(BPTR fd, struct DrawerData *drawer);
-static BOOL ReadConvertImage(BPTR fd, struct Image *img);
-static BOOL WriteConvertImage(BPTR fd, struct Image *img);
-#endif
 
 //----------------------------------------------------------------------------
 
@@ -228,71 +206,36 @@ ULONG OpenDatatype(struct GlowIconObjectDtLibBase *dtLib)
 		d1(kprintf("%s/%s/%ld: DOSBase=%08lx\n", __FILE__, __FUNC__, __LINE__, DOSBase));
 		if (NULL == DOSBase)
 			return 0;
-#ifdef __amigaos4__
-		IDOS = (struct DOSIFace *)GetInterface((struct Library *)DOSBase, "main", 1, NULL);
-		if (NULL == IDOS)
-			return 0;
-#endif /* __amigaos4__ */
 
 		IFFParseBase = OpenLibrary("iffparse.library", 39);
 		d1(kprintf("%s/%s/%ld: IFFParseBase=%08lx\n", __FILE__, __FUNC__, __LINE__, IFFParseBase));
 		if (NULL == IFFParseBase)
 			return 0;
-#ifdef __amigaos4__
-		IIFFParse = (struct IFFParseIFace *)GetInterface((struct Library *)IFFParseBase, "main", 1, NULL);
-		if (NULL == IIFFParse)
-			return 0;
-#endif /* __amigaos4__ */
 
 		IntuitionBase = (struct IntuitionBase *) OpenLibrary("intuition.library", 39);
 		d1(kprintf("%s/%s/%ld: IntuitionBase=%08lx\n", __FILE__, __FUNC__, __LINE__, IntuitionBase));
 		if (NULL == IntuitionBase)
 			return 0;
-#ifdef __amigaos4__
-		IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-		if (NULL == IIntuition)
-			return 0;
-#endif /* __amigaos4__ */
 
 		UtilityBase = (T_UTILITYBASE) OpenLibrary("utility.library", 39);
 		d1(kprintf("%s/%s/%ld: UtilityBase=%08lx\n", __FILE__, __FUNC__, __LINE__, UtilityBase));
 		if (NULL == UtilityBase)
 			return 0;
-#ifdef __amigaos4__
-		IUtility = (struct UtilityIFace *)GetInterface((struct Library *)UtilityBase, "main", 1, NULL);
-		if (NULL == IUtility)
-			return 0;
-#endif /* __amigaos4__ */
 
 		IconBase = OpenLibrary(ICONNAME, 39);
 		d1(kprintf("%s/%s/%ld: IconBase=%08lx\n", __FILE__, __FUNC__, __LINE__, IconBase));
 		if (NULL == IconBase)
 			return 0;
-#ifdef __amigaos4__
-		IIcon = (struct IconIFace *)GetInterface((struct Library *)IconBase, "main", 1, NULL);
-		if (NULL == IIcon)
-			return 0;
-#endif /* __amigaos4__ */
 
 		GfxBase = (struct GfxBase *) OpenLibrary(GRAPHICSNAME, 39);
 		d1(kprintf("%s/%s/%ld: GfxBase=%08lx\n", __FILE__, __FUNC__, __LINE__, GfxBase));
 		if (NULL == GfxBase)
 			return 0;
-#ifdef __amigaos4__
-		IGraphics = (struct GraphicsIFace *)GetInterface((struct Library *)GfxBase, "main", 1, NULL);
-		if (NULL == IGraphics)
-			return 0;
-#endif /* __amigaos4__ */
 
 		WorkbenchBase = OpenLibrary("workbench.library", 39);
 		d1(KPrintF("%s/%s/%ld: WorkbenchBase=%08lx\n", __FILE__, __FUNC__, __LINE__, WorkbenchBase));
 		if (NULL == WorkbenchBase)
 			return 0;
-#ifdef __amigaos4__
-		IWorkbench = (struct WorkbenchIFace *)GetInterface((struct Library *)WorkbenchBase, "main", 1, NULL);
-		if (NULL == IWorkbench)
-			return 0;
-#endif /* __amigaos4__ */
 
 		IconObjectDTBase = OpenLibrary("datatypes/iconobject.datatype", 39);
 		if (NULL == IconObjectDTBase)
@@ -308,10 +251,8 @@ ULONG OpenDatatype(struct GlowIconObjectDtLibBase *dtLib)
 		}
 #endif /* TIMESTAMPS */
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
 		if (_STI_240_InitMemFunctions())
 			return 0;
-#endif /* __amigaos4__ */
 
 		MemPool = CreatePool(MEMPOOL_MEMFLAGS, MEMPOOL_PUDDLESIZE, MEMPOOL_THRESHSIZE);
 		d1(kprintf("%s/%s/%ld: MemPool=%08lx\n", __FILE__, __FUNC__, __LINE__, MemPool));
@@ -332,23 +273,6 @@ ULONG OpenDatatype(struct GlowIconObjectDtLibBase *dtLib)
 
 		CyberGfxBase = OpenLibrary(CYBERGFXNAME, 0);
 		// CyberGfxBase may be NULL
-#ifdef __amigaos4__
-		if (NULL != CyberGfxBase)
-			{
-			ICyberGfx = (struct CyberGfxIFace *)GetInterface((struct Library *)CyberGfxBase, "main", 1, NULL);
-			if (NULL == ICyberGfx)
-				{
-				CloseLibrary(CyberGfxBase);
-				CyberGfxBase = NULL;
-				}
-			}
-		NewlibBase = OpenLibrary("newlib.library", 0);
-		if (NULL == NewlibBase)
-			return 0;
-		INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-		if (NULL == INewlib)
-			return 0;
-#endif /* __amigaos4__ */
 		}
 
 	d1(kprintf("%s/%s/%ld:  Open Success!\n", __FILE__, __FUNC__, __LINE__));
@@ -374,116 +298,48 @@ void CloseDatatype(struct GlowIconObjectDtLibBase *dtLib)
 			CloseLibrary(IconObjectDTBase);
 			IconObjectDTBase = NULL;
 			}
-#ifdef __amigaos4__
-		if (INewlib)
-			{
-			DropInterface(INewlib);
-			INewlib = NULL;
-			}
-		if (NewlibBase)
-			{
-			CloseLibrary(NewlibBase);
-			NewlibBase = NULL;
-			}
-		if (NULL != IWorkbench)
-			{
-			DropInterface((struct Interface *)IWorkbench);
-			IWorkbench = NULL;
-			}
-#endif /* __amigaos4__ */
 		if (NULL != WorkbenchBase)
 			{
 			CloseLibrary(WorkbenchBase);
 			WorkbenchBase = NULL;
 			}
-#ifdef __amigaos4__
-		if (NULL != IIcon)
-			{
-			DropInterface((struct Interface *)IIcon);
-			IIcon = NULL;
-			}
-#endif /* __amigaos4__ */
 		if (NULL != IconBase)
 			{
 			CloseLibrary(IconBase);
 			IconBase = NULL;
 			}
-#ifdef __amigaos4__
-		if (NULL != ICyberGfx)
-			{
-			DropInterface((struct Interface *)ICyberGfx);
-			ICyberGfx = NULL;
-			}
-#endif /* __amigaos4__ */
 		if (NULL != CyberGfxBase)
 			{
 			CloseLibrary(CyberGfxBase);
 			CyberGfxBase = NULL;
 			}
-#if !defined(__amigaos4__) && !defined(__AROS__)
 		_STD_240_TerminateMemFunctions();
-#endif /* __amigaos4__ */
 		if (NULL != MemPool)
 			{
 			DeletePool(MemPool);
 			MemPool = NULL;
 			}
 
-#ifdef __amigaos4__
-		if (NULL != IGraphics)
-			{
-			DropInterface((struct Interface *)IGraphics);
-			IGraphics = NULL;
-			}
-#endif /* __amigaos4__ */
 		if (NULL != GfxBase)
 			{
 			CloseLibrary((struct Library *) GfxBase);
 			GfxBase = NULL;
 			}
-#ifdef __amigaos4__
-		if (NULL != IIntuition)
-			{
-			DropInterface((struct Interface *)IIntuition);
-			IIntuition = NULL;
-			}
-#endif /* __amigaos4__ */
 		if (NULL != IntuitionBase)
 			{
 			CloseLibrary((struct Library *) IntuitionBase);
 			IntuitionBase = NULL;
 			}
-#ifdef __amigaos4__
-		if (NULL != IIFFParse)
-			{
-			DropInterface((struct Interface *)IIFFParse);
-			IIFFParse = NULL;
-			}
-#endif /* __amigaos4__ */
 		if (IFFParseBase)
 			{
 			CloseLibrary(IFFParseBase);
 			IFFParseBase = NULL;
 			}
-#ifdef __amigaos4__
-		if (NULL != IUtility)
-			{
-			DropInterface((struct Interface *)IUtility);
-			IUtility = NULL;
-			}
-#endif /* __amigaos4__ */
 		if (NULL != UtilityBase)
 			{
 			CloseLibrary((struct Library *) UtilityBase);
 			UtilityBase = NULL;
 			}
-#ifdef __amigaos4__
-		if (NULL != IDOS)
-			{
-			DropInterface((struct Interface *)IDOS);
-			IDOS = NULL;
-			}
-#endif /* __amigaos4__ */
 		if (NULL != DOSBase)
 			{
 			CloseLibrary((struct Library *)DOSBase);
@@ -2045,13 +1901,8 @@ static BOOL ReadStandardIcon(struct InstanceData *inst, BPTR fd)
 		if (NULL == inst->aio_DiskObject)
 			break;
 
-#if defined(__AROS__)
-		if (!ReadConvertStandardIcon(fd, inst->aio_DiskObject))
-			break;
-#else
 		if (sizeof(struct DiskObject) != FRead(fd, inst->aio_DiskObject, 1, sizeof(struct DiskObject)))
 			break;
-#endif
 
 		d1(kprintf("%s/%s/%ld: DiskObject read Ok, size=%ld.\n", __FILE__, __FUNC__, __LINE__, sizeof(struct DiskObject)));
 
@@ -2080,26 +1931,16 @@ static BOOL ReadStandardIcon(struct InstanceData *inst, BPTR fd)
 			if (NULL == inst->aio_myDrawerData)
 				break;
 
-#if defined(__AROS__)
-			if (!ReadConvertDrawerData(fd, inst->aio_myDrawerData))
-				break;
-#else
 			if (OLDDRAWERDATAFILESIZE != FRead(fd, inst->aio_myDrawerData, 1, OLDDRAWERDATAFILESIZE))
 				break;
-#endif
 
 			d1(kprintf("%s/%s/%ld: OldDrawerData read Ok.\n", __FILE__, __FUNC__, __LINE__));
 			}
 
 		d1(kprintf("%s/%s/%ld: Image 1 expected, size=%ld\n", __FILE__, __FUNC__, __LINE__, sizeof(inst->aio_DoImage1)));
 
-#if defined(__AROS__)
-		if (!ReadConvertImage(fd, &inst->aio_DoImage1))
-			break;
-#else
 		if (sizeof(inst->aio_DoImage1) != FRead(fd, &inst->aio_DoImage1, 1, sizeof(inst->aio_DoImage1)))
 			break;
-#endif
 
 		d1(kprintf("%s/%s/%ld: Image 1 read Ok.\n", __FILE__, __FUNC__, __LINE__));
 
@@ -2132,13 +1973,8 @@ static BOOL ReadStandardIcon(struct InstanceData *inst, BPTR fd)
 			d1(kprintf("%s/%s/%ld: Image 2 expected, size=%ld\n", __FILE__, __FUNC__, __LINE__, sizeof(inst->aio_DoImage2)));
 
 
-#if defined(__AROS__)
-			if (!ReadConvertImage(fd, &inst->aio_DoImage2))
-				break;
-#else
 			if (sizeof(inst->aio_DoImage2) != FRead(fd, &inst->aio_DoImage2, 1, sizeof(inst->aio_DoImage2)))
 				break;
-#endif
 
 			d1(kprintf("%s/%s/%ld: Image 2 read Ok.\n", __FILE__, __FUNC__, __LINE__));
 
@@ -2270,7 +2106,7 @@ static BOOL ReadStandardIcon(struct InstanceData *inst, BPTR fd)
 			{
 			UBYTE *RemainingDrawerData = ((UBYTE *) inst->aio_myDrawerData) + OLDDRAWERDATAFILESIZE;
 
-			ULONG ddSize = 6; // size of structs can be different on AROS
+			ULONG ddSize = 6;
 			// sizeof(struct DrawerData) - OLDDRAWERDATAFILESIZE
 
 			d1(kprintf("%s/%s/%ld: remaining-drawerdata expected, size=%ld.\n", \
@@ -2304,13 +2140,8 @@ static BOOL WriteStandardIcon(struct InstanceData *inst,
 
 		wdo.do_Gadget.UserData = (APTR) WB_DISKREVISION;
 
-#if defined(__AROS__)
-		if (!WriteConvertStandardIcon(fd, &wdo))
-			break;
-#else
 		if (sizeof(struct DiskObject) != FWrite(fd, &wdo, 1, sizeof(struct DiskObject)))
 			break;
-#endif
 
 		d1(KPrintF("%s/%s/%ld: DiskObject written Ok, size=%ld.\n", __FILE__, __FUNC__, __LINE__, sizeof(struct DiskObject)));
 
@@ -2318,26 +2149,16 @@ static BOOL WriteStandardIcon(struct InstanceData *inst,
 			{
 			d1(KPrintF("%s/%s/%ld: write old-drawerdata, size=%ld.\n", __FILE__, __FUNC__, __LINE__, OLDDRAWERDATAFILESIZE));
 
-#if defined(__AROS__)
-			if (!WriteConvertDrawerData(fd, inst->aio_myDrawerData))
-				break;
-#else
 			if (OLDDRAWERDATAFILESIZE != FWrite(fd, inst->aio_myDrawerData, 1, OLDDRAWERDATAFILESIZE))
 				break;
-#endif
 
 			d1(KPrintF("%s/%s/%ld: OldDrawerData written Ok.\n", __FILE__, __FUNC__, __LINE__));
 			}
 
 		d1(KPrintF("%s/%s/%ld: write Image 1, size=%ld\n", __FILE__, __FUNC__, __LINE__, sizeof(inst->aio_DoImage1)));
 
-#if defined(__AROS__)
-		if (!WriteConvertImage(fd, &inst->aio_DoImage1))
-			break;
-#else
 		if (sizeof(inst->aio_DoImage1) != FWrite(fd, &inst->aio_DoImage1, 1, sizeof(inst->aio_DoImage1)))
 			break;
-#endif
 
 		d1(KPrintF("%s/%s/%ld: Image 1 written Ok.\n", __FILE__, __FUNC__, __LINE__));
 
@@ -2354,13 +2175,8 @@ static BOOL WriteStandardIcon(struct InstanceData *inst,
 			{
 			d1(KPrintF("%s/%s/%ld: write Image 2, size=%ld\n", __FILE__, __FUNC__, __LINE__, sizeof(inst->aio_DoImage2)));
 
-#if defined(__AROS__)
-			if (!WriteConvertImage(fd, &inst->aio_DoImage2))
-				break;
-#else
 			if (sizeof(inst->aio_DoImage2) != FWrite(fd, &inst->aio_DoImage2, 1, sizeof(inst->aio_DoImage2)))
 				break;
-#endif
 
 			d1(KPrintF("%s/%s/%ld: Image 2 written Ok.\n", __FILE__, __FUNC__, __LINE__));
 
@@ -2449,7 +2265,7 @@ static BOOL WriteStandardIcon(struct InstanceData *inst,
 		if (wdo.do_DrawerData)
 			{
 			UBYTE *RemainingDrawerData = ((UBYTE *) wdo.do_DrawerData) + OLDDRAWERDATAFILESIZE;
-			ULONG ddSize = 6; // size of structs can be different on AROS
+			ULONG ddSize = 6;
 			// sizeof(struct DrawerData) - OLDDRAWERDATAFILESIZE;
 
 			d1(KPrintF("%s/%s/%ld: write remaining-drawerdata, size=%ld.\n", \
@@ -2908,7 +2724,7 @@ static LONG WriteARGBImage(Class *cl, Object *o, struct IFFHandle *iff,
 
 		SaveImageChunk.ic_Flags	&= ~ICF_HasPalette;
 		SaveImageChunk.ic_NumPaletteBytes = 0;
-		SaveImageChunk.ic_BitsPerPixel = 0;	// MUST be 0 for OS4 to recognize icon!
+		SaveImageChunk.ic_BitsPerPixel = 0;
 
 		GetAttr(ARGBImageTag, o, (APTR) &argbh);
 		d1(KPrintF("%s/%s/%ld: argbh=%08lx  argb_ImageData=%08lx\n", __FILE__, __FUNC__, __LINE__, argbh, argbh->argb_ImageData));
@@ -3809,234 +3625,15 @@ static void SetParentAttributes(Class *cl, Object *o)
 
 //----------------------------------------------------------------------------------------
 
-#if defined(__AROS__)
-static BOOL ReadConvertStandardIcon(BPTR fd, struct DiskObject *dobj)
-{
-	BOOL success = FALSE;
-
-	APTR block = MyAllocVecPooled(78); // sizeof struct DiskObject on 68k
-	if (NULL != block)
-		{
-		if (78 == FRead(fd, block, 1, 78))
-			{
-			dobj->do_Magic = SCA_BE2WORD(*(WORD *)block);
-			dobj->do_Version = SCA_BE2WORD(*(WORD *)(block + 2));
-			// Ignore 4
-			dobj->do_Gadget.LeftEdge = SCA_BE2WORD(*(WORD *)(block + 8));
-			dobj->do_Gadget.TopEdge = SCA_BE2WORD(*(WORD *)(block + 10));
-			dobj->do_Gadget.Width = SCA_BE2WORD(*(WORD *)(block + 12));
-			dobj->do_Gadget.Height = SCA_BE2WORD(*(WORD *)(block + 14));
-			dobj->do_Gadget.Flags = SCA_BE2WORD(*(WORD *)(block + 16));
-			dobj->do_Gadget.Activation = SCA_BE2WORD(*(WORD *)(block + 18));
-			dobj->do_Gadget.GadgetType = SCA_BE2WORD(*(WORD *)(block + 20));
-			dobj->do_Gadget.GadgetRender = (APTR)SCA_BE2LONG(*(LONG *)(block + 22));
-			dobj->do_Gadget.SelectRender = (APTR)SCA_BE2LONG(*(LONG *)(block + 26));
-			dobj->do_Gadget.GadgetText = (APTR)SCA_BE2LONG(*(LONG *)(block + 30));
-			dobj->do_Gadget.MutualExclude = SCA_BE2LONG(*(LONG *)(block + 34));
-			dobj->do_Gadget.SpecialInfo = (APTR)SCA_BE2LONG(*(LONG *)(block + 38));
-			dobj->do_Gadget.GadgetID = SCA_BE2WORD(*(WORD *)(block + 42));
-			dobj->do_Gadget.UserData = (APTR)SCA_BE2LONG(*(LONG *)(block + 44));
-			dobj->do_Type = *(BYTE *)(block + 48);
-			// Ignore 1
-			dobj->do_DefaultTool = (APTR)SCA_BE2LONG(*(LONG *)(block + 50));
-			dobj->do_ToolTypes = (APTR)SCA_BE2LONG(*(LONG *)(block + 54));
-			dobj->do_CurrentX = SCA_BE2LONG(*(LONG *)(block + 58));
-			dobj->do_CurrentY = SCA_BE2LONG(*(LONG *)(block + 62));
-			dobj->do_DrawerData = (APTR)SCA_BE2LONG(*(LONG *)(block + 66));
-			dobj->do_ToolWindow = (APTR)SCA_BE2LONG(*(LONG *)(block + 70));
-			dobj->do_StackSize = SCA_BE2LONG(*(LONG *)(block + 74));
-
-			success = TRUE;
-			}
-		MyFreeVecPooled(block);
-		}
-	return success;
-}
 
 //----------------------------------------------------------------------------------------
 
-static BOOL WriteConvertStandardIcon(BPTR fd, struct DiskObject *dobj)
-{
-	BOOL success = FALSE;
-
-	APTR block = MyAllocVecPooled(78); // sizeof struct DiskObject on 68k
-	if (NULL != block)
-		{
-		memset(block, 0, 78);
-		*(WORD *)block = SCA_WORD2BE(dobj->do_Magic);
-		*(WORD *)(block + 2) = SCA_WORD2BE(dobj->do_Version);
-		// Ignore 4
-		*(WORD *)(block + 8) = SCA_WORD2BE(dobj->do_Gadget.LeftEdge);
-		*(WORD *)(block + 10) = SCA_WORD2BE(dobj->do_Gadget.TopEdge);
-		*(WORD *)(block + 12) = SCA_WORD2BE(dobj->do_Gadget.Width);
-		*(WORD *)(block + 14) = SCA_WORD2BE(dobj->do_Gadget.Height);
-		*(WORD *)(block + 16) = SCA_WORD2BE(dobj->do_Gadget.Flags);
-		*(WORD *)(block + 18) = SCA_WORD2BE(dobj->do_Gadget.Activation);
-		*(WORD *)(block + 20) = SCA_WORD2BE(dobj->do_Gadget.GadgetType);
-		*(LONG *)(block + 22) = SCA_LONG2BE((LONG)dobj->do_Gadget.GadgetRender);
-		*(LONG *)(block + 26) = SCA_LONG2BE((LONG)dobj->do_Gadget.SelectRender);
-		*(LONG *)(block + 30) = SCA_LONG2BE((LONG)dobj->do_Gadget.GadgetText);
-		*(LONG *)(block + 34) = SCA_LONG2BE(dobj->do_Gadget.MutualExclude);
-		*(LONG *)(block + 38) = SCA_LONG2BE((LONG)dobj->do_Gadget.SpecialInfo);
-		*(WORD *)(block + 42) = SCA_WORD2BE(dobj->do_Gadget.GadgetID);
-		*(LONG *)(block + 44) = SCA_LONG2BE((LONG)dobj->do_Gadget.UserData);
-		*(BYTE *)(block + 48) = dobj->do_Type;
-		// Ignore 1
-		*(LONG *)(block + 50) = SCA_LONG2BE((LONG)dobj->do_DefaultTool);
-		*(LONG *)(block + 54) = SCA_LONG2BE((LONG)dobj->do_ToolTypes);
-		*(LONG *)(block + 58) = SCA_LONG2BE(dobj->do_CurrentX);
-		*(LONG *)(block + 62) = SCA_LONG2BE(dobj->do_CurrentY);
-		*(LONG *)(block + 66) = SCA_LONG2BE((LONG)dobj->do_DrawerData);
-		*(LONG *)(block + 70) = SCA_LONG2BE((LONG)dobj->do_ToolWindow);
-		*(LONG *)(block + 74) = SCA_LONG2BE(dobj->do_StackSize);
-
-		if (78 == FWrite(fd, block, 1, 78))
-			success = TRUE;
-
-		MyFreeVecPooled(block);
-		}
-	return success;
-}
-
-//----------------------------------------------------------------------------------------
-
-static BOOL ReadConvertDrawerData(BPTR fd, struct DrawerData *drawer)
-{
-	BOOL success = FALSE;
-
-	APTR block = MyAllocVecPooled(56); // sizeof struct OldDrawerData on 68k
-	if (NULL != block)
-		{
-		if (56 == FRead(fd, block, 1, 56))
-			{
-			drawer->dd_NewWindow.LeftEdge = SCA_BE2WORD(*(WORD *)block);
-			drawer->dd_NewWindow.TopEdge = SCA_BE2WORD(*(WORD *)(block + 2));
-			drawer->dd_NewWindow.Width = SCA_BE2WORD(*(WORD *)(block + 4));
-			drawer->dd_NewWindow.Height = SCA_BE2WORD(*(WORD *)(block + 6));
-			drawer->dd_NewWindow.DetailPen = *(BYTE *)(block + 8);
-			drawer->dd_NewWindow.BlockPen = *(BYTE *)(block + 9);
-			drawer->dd_NewWindow.IDCMPFlags = SCA_BE2LONG(*(LONG *)(block + 10));
-			drawer->dd_NewWindow.Flags = SCA_BE2LONG(*(LONG *)(block + 14));
-			// Ignore 20
-			drawer->dd_NewWindow.MinWidth = SCA_BE2WORD(*(WORD *)(block + 38));
-			drawer->dd_NewWindow.MinHeight = SCA_BE2WORD(*(WORD *)(block + 40));
-			drawer->dd_NewWindow.MaxWidth = SCA_BE2WORD(*(WORD *)(block + 42));
-			drawer->dd_NewWindow.MaxHeight = SCA_BE2WORD(*(WORD *)(block + 44));
-			drawer->dd_NewWindow.Type = SCA_BE2WORD(*(WORD *)(block + 46));
-			drawer->dd_CurrentX = SCA_BE2LONG(*(LONG *)(block + 48));
-			drawer->dd_CurrentY = SCA_BE2LONG(*(LONG *)(block + 52));
-
-			success = TRUE;
-			}
-		MyFreeVecPooled(block);
-		}
-	return success;
-}
-
-//----------------------------------------------------------------------------------------
-
-static BOOL WriteConvertDrawerData(BPTR fd, struct DrawerData *drawer)
-{
-	BOOL success = FALSE;
-
-	APTR block = MyAllocVecPooled(56); // sizeof struct OldDrawerData on 68k
-	if (NULL != block)
-		{
-		memset(block, 0, 56);
-		*(WORD *)block = SCA_WORD2BE(drawer->dd_NewWindow.LeftEdge);
-		*(WORD *)(block + 2) = SCA_WORD2BE(drawer->dd_NewWindow.TopEdge);
-		*(WORD *)(block + 4) = SCA_WORD2BE(drawer->dd_NewWindow.Width);
-		*(WORD *)(block + 6) = SCA_WORD2BE(drawer->dd_NewWindow.Height);
-		*(BYTE *)(block + 8) = drawer->dd_NewWindow.DetailPen;
-		*(BYTE *)(block + 9) = drawer->dd_NewWindow.BlockPen;
-		*(LONG *)(block + 10) = SCA_LONG2BE(drawer->dd_NewWindow.IDCMPFlags);
-		*(LONG *)(block + 14) = SCA_LONG2BE(drawer->dd_NewWindow.Flags);
-		// Ignore 20
-		*(WORD *)(block + 38) = SCA_WORD2BE(drawer->dd_NewWindow.MinWidth);
-		*(WORD *)(block + 40) = SCA_WORD2BE(drawer->dd_NewWindow.MinHeight);
-		*(WORD *)(block + 42) = SCA_WORD2BE(drawer->dd_NewWindow.MaxWidth);
-		*(WORD *)(block + 44) = SCA_WORD2BE(drawer->dd_NewWindow.MaxHeight);
-		*(WORD *)(block + 46) = SCA_WORD2BE(drawer->dd_NewWindow.Type);
-		*(LONG *)(block + 48) = SCA_LONG2BE(drawer->dd_CurrentX);
-		*(LONG *)(block + 52) = SCA_LONG2BE(drawer->dd_CurrentY);
-
-		if (56 == FWrite(fd, block, 1, 56))
-			success = TRUE;
-
-		MyFreeVecPooled(block);
-		}
-	return success;
-}
-
-//----------------------------------------------------------------------------------------
-
-static BOOL ReadConvertImage(BPTR fd, struct Image *img)
-{
-	BOOL success = FALSE;
-
-	APTR block = MyAllocVecPooled(20); // sizeof struct Image on 68k
-	if (NULL != block)
-		{
-		if (20 == FRead(fd, block, 1, 20))
-			{
-			img->LeftEdge = SCA_BE2WORD(*(WORD *)block);
-			img->TopEdge = SCA_BE2WORD(*(WORD *)(block + 2));
-			img->Width = SCA_BE2WORD(*(WORD *)(block + 4));
-			img->Height = SCA_BE2WORD(*(WORD *)(block + 6));
-			img->Depth = SCA_BE2WORD(*(WORD *)(block + 8));
-			img->ImageData = (APTR)SCA_BE2LONG(*(LONG *)(block + 10));
-			img->PlanePick = *(BYTE *)(block + 14);
-			img->PlaneOnOff = *(BYTE *)(block + 15);
-			img->NextImage = (APTR)SCA_BE2LONG(*(LONG *)(block + 16));
-
-			success = TRUE;
-			}
-
-		MyFreeVecPooled(block);
-		}
-
-	return success;
-}
-
-//----------------------------------------------------------------------------------------
-
-static BOOL WriteConvertImage(BPTR fd, struct Image *img)
-{
-	BOOL success = FALSE;
-
-	APTR block = MyAllocVecPooled(20); // sizeof struct Image on 68k
-	if (NULL != block)
-		{
-		memset(block, 0, 20);
-		*(WORD *)block = SCA_WORD2BE(img->LeftEdge);
-		*(WORD *)(block + 2) = SCA_WORD2BE(img->TopEdge) ;
-		*(WORD *)(block + 4) = SCA_WORD2BE(img->Width);
-		*(WORD *)(block + 6) = SCA_WORD2BE(img->Height);
-		*(WORD *)(block + 8) = SCA_WORD2BE(img->Depth);
-		*(LONG *)(block + 10) = SCA_LONG2BE((LONG)img->ImageData);
-		*(BYTE *)(block + 14) = img->PlanePick;
-		*(BYTE *)(block + 15) = img->PlaneOnOff;
-		*(LONG *)(block + 16) = SCA_LONG2BE((LONG)img->NextImage);
-
-		if (20 == FWrite(fd, block, 1, 20))
-			success = TRUE;
-
-		MyFreeVecPooled(block);
-		}
-	return success;
-}
-#endif
-
-//----------------------------------------------------------------------------------------
-
-#ifndef __amigaos4__
 void exit(int x)
 {
 	(void) x;
 	while (1)
 		;
 }
-#endif /* __amigaos4__ */
 
 //----------------------------------------------------------------------------------------
 

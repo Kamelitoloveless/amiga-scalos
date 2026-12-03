@@ -31,10 +31,8 @@
 
 #define CI_HOOKFUNC		EnvVar
 
-#ifndef __amigaos4__
 #define NOINITPLUGIN
 #define NOCLOSEPLUGIN
-#endif
 
 //----------------------------------------------------------------------------
 // code and includes to define the structs and functions used above

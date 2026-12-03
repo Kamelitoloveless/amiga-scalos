@@ -37,7 +37,7 @@
 extern "C" {
 #endif
 
-#if !defined(__AROS__) && defined(__PPC__)
+#if defined(__PPC__)
   #if defined(__GNUC__)
     #pragma pack(2)
   #elif defined(__VBCC__)
@@ -47,19 +47,14 @@ extern "C" {
 
 /***********************************************************************/
 
-// STACKED ensures proper alignment on AROS 64 bit systems
-#if !defined(__AROS__) && !defined(STACKED)
+#if !(defined(STACKED))
 #define STACKED
 #endif
 
 /***********************************************************************/
 
 #define MUIC_NFloattext "NFloattext.mcc"
-#if defined(__AROS__) && !defined(NO_INLINE_STDARG)
-#define NFloattextObject MUIOBJMACRO_START(MUIC_NFloattext)
-#else
 #define NFloattextObject MUI_NewObject(MUIC_NFloattext
-#endif
 
 /* Attributes */
 
@@ -72,7 +67,7 @@ extern "C" {
 #define MUIM_NFloattext_GetEntry            0x9d5100aFUL /* GM */
 struct  MUIP_NFloattext_GetEntry            { STACKED ULONG MethodID; STACKED LONG pos; STACKED APTR *entry; };
 
-#if !defined(__AROS__) && defined(__PPC__)
+#if defined(__PPC__)
   #if defined(__GNUC__)
     #pragma pack()
   #elif defined(__VBCC__)

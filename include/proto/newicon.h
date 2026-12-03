@@ -16,11 +16,7 @@ extern struct NewIconBase *NewIconBase ;
 #endif
 
 #if defined(__GNUC__)
-	#ifdef __AROS__
-		#include <defines/newicon.h>
-	#else
 		#include <inline/newicon.h>
-	#endif
 #elif defined(VBCC)
 	#include <inline/dtlib_protos.h>
 #else

@@ -13,39 +13,8 @@ DT_DIR		= scalos:IconDatatypes/datatypes
 ##############################################################################
 # Check gcc
 
-ifeq ($(MACHINE), ppc-morphos)
-
-###############################################################################
-# MorphOS
-
-LFLAGS	+=	-nostartfiles \
-		-lmempools \
-#		--verbose
-
-
-else
-ifeq ($(MACHINE), ppc-amigaos)
-
-###############################################################################
-# AmigaOS4
-
-LFLAGS	+=	-nostartfiles
-
-else
-ifeq ($(MACHINE), i386-aros)
-
-###############################################################################
-# i386-aros
-
-LFLAGS	+=	-nostartfiles -larossupport
-
-else
 
 ###############################################################################
 # AmigaOS
 
 LFLAGS	+=	-nostartfiles -ldebug -lnix -lamiga -lstubs
-
-endif
-endif
-endif

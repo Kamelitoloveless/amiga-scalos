@@ -42,9 +42,6 @@ struct IconNode
 
     Class 	*in_Class;        /* Pointer to the datatype's BOOPSI class */
     struct Library *in_LibBase;      /* Pointer to the datatype's library */
-#ifdef __amigaos4__
-    struct DTClassIFace *in_IFace;     /* Pointer to the datatype's interface */
-#endif
     CONST_STRPTR in_Suffix;       /* Filename suffix for icon file's of this type */
     WORD         in_SuffixLen;    /* Length of the above */
 };

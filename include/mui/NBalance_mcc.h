@@ -27,11 +27,7 @@
 #endif
 
 #define MUIC_NBalance  "NBalance.mcc"
-#if defined(__AROS__) && !defined(NO_INLINE_STDARG)
-#define NBalanceObject MUIOBJMACRO_START(MUIC_NBalance)
-#else
 #define NBalanceObject MUI_NewObject(MUIC_NBalance
-#endif
 
 /* attributes */
 #define MUIA_NBalance_Pointer           0xa95f0000UL

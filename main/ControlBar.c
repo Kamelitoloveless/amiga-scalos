@@ -3,9 +3,6 @@
 // $Revision$
 
 
-#ifdef __amigaos4__
-#define INTUITION_PRE_V36_NAMES
-#endif
 #include <exec/types.h>
 #include <graphics/gels.h>
 #include <graphics/rastport.h>

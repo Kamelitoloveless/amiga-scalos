@@ -3,11 +3,6 @@
 // $Revision$
 
 #include <exec/types.h>
-#ifdef __amigaos4__
-#include <dos/anchorpath.h>
-#include <dos/dostags.h>
-#include <proto/dos.h>
-#endif
 #include <dos/dosasl.h>
 
 #define	__USE_SYSBASE
@@ -46,9 +41,7 @@
 #define	THRESHOLD_NODES		256
 
 // define DLMALLOC to use Doug Lea's memory allocator instead of OS's memory pools
-#if !defined(__AROS__)
 #define DLMALLOC	        1
-#endif
 
 // DLMALLOC_CLEAR to clear all allocated memory - ATM still required
 #define DLMALLOC_CLEAR		1
@@ -541,7 +534,6 @@ struct AnchorPath *ScalosAllocAnchorPath(ULONG Flags, size_t MaxPathLen)
 {
 	struct AnchorPath *ap;
 
-#ifndef __amigaos4__
 	ap = ScalosAlloc(sizeof(struct AnchorPath) + Max_PathLen);
 	d1(KPrintF("%s/%s/%ld: ap=%08lx\n", __FILE__, __FUNC__, __LINE__, ap));
 	if (ap)
@@ -551,14 +543,6 @@ struct AnchorPath *ScalosAllocAnchorPath(ULONG Flags, size_t MaxPathLen)
 		ap->ap_Flags = Flags;
 		ap->ap_Strlen = MaxPathLen;
 		}
-#else /* __amigaos4__ */
-	ap = AllocDosObjectTags(DOS_ANCHORPATH,
-		ADO_Flags, Flags,
-		ADO_Strlen, MaxPathLen,
-		TAG_DONE
-		);
-	d1(KPrintF("%s/%s/%ld: ap=%08lx\n", __FILE__, __FUNC__, __LINE__, ap));
-#endif /* __amigaos4__ */
 
 	return ap;
 }
@@ -568,11 +552,7 @@ void ScalosFreeAnchorPath(struct AnchorPath *ap)
 {
 	if (ap)
 		{
-#ifndef __amigaos4__
 		ScalosFree(ap);
-#else /* __amigaos4__ */
-		FreeDosObject(DOS_ANCHORPATH, ap);
-#endif /* __amigaos4__ */
 		}
 }
 
@@ -580,11 +560,7 @@ void ScalosFreeAnchorPath(struct AnchorPath *ap)
 
 struct InfoData *ScalosAllocInfoData(void)
 {
-#ifdef __amigaos4__
-	return (struct InfoData *) AllocDosObject(DOS_INFODATA, NULL);
-#else // __amigaos4__
 	return (struct InfoData *) ScalosAlloc(sizeof(struct InfoData));
-#endif //__amigaos4__
 }
 
 // ----------------------------------------------------------
@@ -593,11 +569,7 @@ void ScalosFreeInfoData(struct InfoData **pId)
 {
 	if (*pId)
 		{
-#ifdef __amigaos4__
-		FreeDosObject(DOS_INFODATA, *pId);
-#else // __amigaos4__
 		ScalosFree(*pId);
-#endif //__amigaos4__
 		*pId = NULL;
 		}
 }

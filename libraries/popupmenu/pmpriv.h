@@ -14,10 +14,8 @@
 #include "compiler.h"
 
 #if 0
-#ifndef __AROS__
 #include "screens.h"
 #include "gui.h"
-#endif
 #endif
 
 #include <proto/intuition.h>
@@ -109,15 +107,6 @@
 #define SCREENMOUSEX(p)		p->RootWnd->WScreen->MouseX
 #define SCREENMOUSEY(p)		p->RootWnd->WScreen->MouseY
 
-#ifdef __AROS__
-#warning "FIXME: Pens"
-#define MENUSHINEPEN 	    SHINEPEN
-#define MENUSHADOWPEN 	    SHADOWPEN
-#define MENUTEXTPEN 	    TEXTPEN
-#define SELECTPEN   	    FILLPEN
-#define SELECTTEXTPEN	    FILLTEXTPEN
-#define MENUBACKGROUNDPEN   BACKGROUNDPEN
-#endif
 
 #if !defined(HALFSHINEPEN)
 #define	HALFSHINEPEN		SHINEPEN

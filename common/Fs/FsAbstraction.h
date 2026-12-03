@@ -7,17 +7,10 @@
 
 #include <dos/dos.h>
 
-#ifdef __amigaos4__
-
-typedef struct ExamineData T_ExamineData;
-typedef APTR T_ExamineDirHandle;
-
-#else //__amigaos4__
 
 typedef struct FileInfoBlock T_ExamineData;
 typedef struct FileInfoBlock *T_ExamineDirHandle;
 
-#endif //__amigaos4__
 
 
 BOOL ScalosExamineBegin(T_ExamineData **exd);

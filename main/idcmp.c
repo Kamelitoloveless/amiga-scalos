@@ -200,10 +200,6 @@ ULONG IDCMPRefreshWindow(struct internalScaWindowTask *iwt, struct IntuiMessage 
 	d1(KPrintF("%s/%s/%ld: WLayer=%08lx  Flags=%04lx\n", __FILE__, __FUNC__, __LINE__, iwt->iwt_WindowTask.wt_Window->WLayer,
 		iwt->iwt_WindowTask.wt_Window->WLayer->Flags));
 
-#if defined(__MORPHOS__)
-	if (!iInfos.xii_Layers3D)
-		RefreshWindowFrame(iwt->iwt_WindowTask.wt_Window);
-#endif /* __MORPHOS__ */
 
 	EndRefresh(iwt->iwt_WindowTask.wt_Window, TRUE);
 
@@ -410,7 +406,6 @@ static ULONG IDCMPGadgetUp(struct internalScaWindowTask *iwt, struct IntuiMessag
 		break;
 
 	case GADGETID_ICONIFY:
-	case ETI_Iconify:
 		ModifyIDCMP(iwt->iwt_WindowTask.wt_Window, iwt->iwt_IDCMPFlags);
 		ReplyMsg(&iMsg->ExecMessage);
 		DoMethod(iwt->iwt_WindowTask.mt_WindowObject, SCCM_Window_Iconify);
@@ -965,43 +960,6 @@ static ULONG IDCMPChangeWindow(struct internalScaWindowTask *iwt, struct IntuiMe
 		{
 		DoMethod(iwt->iwt_WindowTask.mt_WindowObject, SCCM_Window_ChangeWindow);
 		}
-#if defined(__MORPHOS__)
-	else if (2 == iMsg->Code)
-		{
-		// MorphOS 2.3 "Enhanced Display Engine" special
-		// dynmic window resizing generates tons of this msg
-		// and application is reponsible to actually change the window size
-		WORD WinX = ((ULONG) iMsg->IAddress) >> 16;
-		WORD WinY = ((ULONG) iMsg->IAddress) & 0x0000ffff;
-		UWORD NewWidth, NewHeight;
-
-		d1(KPrintF("%s/%s/%ld: Class=%08lx  Code=%ld  IAddress=%08lx  MouseX=%ld  MouseY=%ld\n", \
-			__FILE__, __FUNC__, __LINE__, iMsg->Class, iMsg->Code, iMsg->IAddress,\
-			iMsg->MouseX, iMsg->MouseY));
-
-		NewWidth = iMsg->MouseX - WinX;
-		NewHeight = iMsg->MouseY - WinY;
-
-		d1(KPrintF("%s/%s/%ld: NewWidth=%ld  NewHeight=%ld\n", __FILE__, __FUNC__, __LINE__, NewWidth, NewHeight));
-
-		if ((abs(NewWidth - iwt->iwt_WindowTask.wt_Window->Width) > 2) ||
-			(abs(NewHeight - iwt->iwt_WindowTask.wt_Window->Height) > 2) )
-			{
-			ChangeWindowBox(iwt->iwt_WindowTask.wt_Window,
-				WinX, WinY,
-				NewWidth,
-				NewHeight);
-			}
-		}
-	else if (3 == iMsg->Code)
-		{
-		// MorphOS 2.3 "Enhanced Display Engine" special
-		// LMB has been released - end of window sizing
-		d1(KPrintF("%s/%s/%ld: Class=%08lx  Code=%ld  IAddress=%08lx  MouseX=%ld  MouseY=%ld\n", \
-			__FILE__, __FUNC__, __LINE__, iMsg->Class, iMsg->Code, iMsg->IAddress,\
-			iMsg->MouseX, iMsg->MouseY));
-		}
-#endif //defined(__MORPHOS__)
 
 	return 0;
 }

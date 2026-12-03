@@ -607,9 +607,6 @@ static void AddHiddenDeviceFromDosList(struct SCAModule *app, struct DosList *dl
 
 	d1(KPrintF(__FILE__ "/%s/%ld: START  DevName=<%s>\n", __FUNC__, __LINE__, DevName));
 
-#if defined(__amigaos4__)
-	if (0 != Stricmp(DevName, "ENV"))
-#endif //!defined(__amigaos4__)
 		{
 		d1(KPrintF(__FILE__ "/%s/%ld: \n", __FUNC__, __LINE__));
 		if (dl->dol_Task &&
@@ -671,15 +668,6 @@ static void AddHiddenDeviceFromDosList(struct SCAModule *app, struct DosList *dl
 
 static void BtoCString(BPTR bstring, STRPTR Buffer, size_t Length)
 {
-#ifdef __AROS__
-	// AROS needs special handling because it uses NULL-terminated
-	// strings on some platforms.
-	size_t Len = AROS_BSTR_strlen(bstring);
-	if (Len >= Length)
-		Len = Length - 1;
-	strncpy(Buffer, AROS_BSTR_ADDR(bstring), Len);
-	Buffer[Len] = '\0';
-#else
 	CONST_STRPTR Src = BADDR(bstring);
 	size_t bLength;
 
@@ -690,7 +678,6 @@ static void BtoCString(BPTR bstring, STRPTR Buffer, size_t Length)
 		*Buffer++ = *Src++;
 
 	*Buffer = '\0';
-#endif
 }
 
 //-----------------------------------------------------------------

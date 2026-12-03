@@ -28,11 +28,7 @@
 #endif
 
 #define MUIC_HotkeyString   "HotkeyString.mcc"
-#if defined(__AROS__) && !defined(NO_INLINE_STDARG)
-#define HotkeyStringObject  MUIOBJMACRO_START(MUIC_HotkeyString)
-#else
 #define HotkeyStringObject  MUI_NewObject(MUIC_HotkeyString
-#endif
 
 #define MUIA_HotkeyString_Snoop 0xad001000UL
 #define MUIA_HotkeyString_IX    0xad001002UL	/* V12 IS. */

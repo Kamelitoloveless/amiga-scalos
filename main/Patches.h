@@ -154,33 +154,6 @@ LIBFUNC_P2_PROTO(BPTR, sca_CreateDir,
 
 // public data items
 
-#ifdef __AROS__
-
-#ifdef TEST_OPENWINDOWTAGLIST
-extern struct Window * (*OldOpenWindowTagList) ();
-#endif /* TEST_OPENWINDOWTAGLIST */
-extern ULONG (*OldCloseWB) ();
-extern ULONG (*OldOpenWB) ();
-extern ULONG (*OldRemoveAppIcon) ();
-extern BOOL (*OldRemoveAppWindow) ();
-extern BOOL (*OldRemoveAppMenuItem) ();
-extern struct Screen * (*OldOpenScreenTagList) ();
-extern void (*OldUpdateWorkbench) ();
-extern APTR OldAddAppIconA;
-extern APTR OldAddAppWindowA;
-extern APTR OldAppAppMenuItemA;
-extern APTR OldSetBackFill;
-extern APTR OldWBInfo;
-extern BOOL (*OldPutDiskObject) ();
-extern BOOL (*OldDeleteDiskObject) ();
-extern BOOL (*OldPutIconTagList) ();
-extern ULONG (*OldDeleteFile) ();
-extern ULONG (*OldRename) ();
-extern BPTR (*OldOpen) ();
-extern ULONG (*OldClose) ();
-extern BPTR (*OldCreateDir) ();
-
-#else
 
 #ifdef TEST_OPENWINDOWTAGLIST
 extern LIBFUNC_P3_DPROTO(struct Window *, (*OldOpenWindowTagList),
@@ -249,7 +222,6 @@ extern LIBFUNC_P2_DPROTO(BPTR, (*OldCreateDir),
 //extern LIBFUNC_P1_DPROTO(CONST_STRPTR, (*OldwbPrivate2),
 //	D0, ULONG, StringID);
 
-#endif
 
 //----------------------------------------------------------------------------
 

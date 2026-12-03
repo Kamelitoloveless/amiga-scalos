@@ -27,9 +27,7 @@
 #include "BTree.h"
 #include "int64.h"
 
-#ifndef __AROS__
 #define	BNULL		((BPTR) NULL)
-#endif
 
 #define	ICONTYPE_NONE		0
 
@@ -708,9 +706,6 @@ struct ScalosClass
 	STRPTR	sccl_name;			//ClassName
 	Class	*sccl_class;			//Class Pointer
 	struct	PluginClass *sccl_plugin;	//Pointer to PlugIn struct
-#ifdef __MORPHOS__
-	struct EmulLibEntry sccl_EmulEntry;
-#endif
 
 	};
 
@@ -723,9 +718,6 @@ struct PluginClass
 	CONST_STRPTR	plug_superclassname;
 	HOOKFUNC	plug_classhook;		//DispFunc or NULL for diskplugins
 	APTR	plug_base;			//BaseAdr from DiskPlugins
-#ifdef __amigaos4__
-	APTR    plug_iface;         		//Interface from DiskPlugins
-#endif
 	STRPTR	plug_filename;			//DiskPlugin filename
 	struct	ScalosClass * (*plug_ClassInit)(const struct PluginClass *);	// Class init function or NULL
 	struct	ScalosClass *plug_class;	//Scalos Class Struct
@@ -1297,9 +1289,6 @@ struct FileTypeDef
 
 	STRPTR ftd_PreviewPluginName;			// name of filetype-specific thumbnail plugin
 	struct Library *ftd_PreviewPluginBase; 		// library base for filetype-specific thumbnail plugin
-#ifdef __amigaos4__
-	struct ScalosPreviewPluginIFace *ftd_IPreviewPlugin;
-#endif
 
 	// ---- temporary, only used during Popup menu and Tooltip creation --------------
 
@@ -1357,9 +1346,6 @@ struct extendedScaInternInfos
 	struct ScaInternInfos xii_iinfos;		// public part of ScaInternInfos
 	struct GlobalGadgetDef xii_GlobalGadgetUnderPointer;
 	struct DragHandle *xii_GlobalDragHandle;
-#if defined(__MORPHOS__)
-	BOOL xii_Layers3D;
-#endif //defined(__MORPHOS__)
 };
 
 //---------------------------------------------------------------
@@ -1478,18 +1464,6 @@ struct ScaPopChildWindow
 
 //---------------------------------------------------------------
 
-// some MorphOS compatibility
-
-#ifndef INTUITION_EXTENSIONS_H
-
-#define WA_ExtraGadget_Iconify	(WA_Dummy + 153)
-#define ETI_Dummy		(0xFFD0)
-#define ETI_Iconify		(ETI_Dummy + 0)
-
-#endif /* INTUITION_EXTENSIONS_H */
-
-//---------------------------------------------------------------
-
 // Flag values for ScaleBitMap()
 
 #define SCALEFLAGB_BILINEAR    		0
@@ -1538,11 +1512,5 @@ struct ScaPopChildWindow
 
 //---------------------------------------------------------------
 
-#ifdef __AROS__
-// FIXME: temporary fix until we have figured out
-// how to deal with these deprecated defines.
-#define IA_ShadowPen    (IA_Dummy + 0x09)
-#define IA_HighlightPen (IA_Dummy + 0x0A)
-#endif
 
 #endif	// SCALOS_STRUCTURES_H

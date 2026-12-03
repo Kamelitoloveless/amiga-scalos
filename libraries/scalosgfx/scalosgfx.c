@@ -39,10 +39,6 @@
 
 #define	min(a,b)			((a) < (b) ? (a) : (b))
 
-#ifdef __amigaos4__
-#define ExtLib(base) ((struct ExtendedLibrary *)((ULONG)base + ((struct Library *)base)->lib_PosSize))
-#define IScalosGfx ((struct ScaosGfxIFace *)ExtLib(ScalosGfxBase)->MainIFace)
-#endif
 
 //----------------------------------------------------------------------------
 
@@ -60,17 +56,6 @@ struct DosLibrary * DOSBase;
 struct Library *CyberGfxBase;
 struct GfxBase *GfxBase;
 struct Library *LayersBase;
-#ifdef __amigaos4__
-struct Library *NewlibBase;
-struct Interface *INewlib;
-struct GraphicsIFace *IGraphics;
-struct ExecIFace *IExec;
-struct IntuitionIFace *IIntuition;
-struct UtilityIFace *IUtility;
-struct DOSIFace *IDOS;
-struct CyberGfxIFace *ICyberGfx;
-struct LayersIFace *ILayers;
-#endif
 
 //----------------------------------------------------------------------------
 
@@ -110,103 +95,29 @@ BOOL ScalosGfxOpen(struct ScalosGfxBase *ScalosGfxBase)
 
 	do	{
 		IntuitionBase = (APTR) OpenLibrary( "intuition.library", 39 );
-#ifdef __amigaos4__
-		if (IntuitionBase)
-			{
-			IIntuition = (APTR) GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-			if (!IIntuition)
-				{
-				CloseLibrary((struct Library *)IntuitionBase);
-				IntuitionBase = NULL;
-				}
-			}
-#endif
 		if (NULL == IntuitionBase)
 			break;
 
 		UtilityBase = (APTR) OpenLibrary( "utility.library", 39 );
-#ifdef __amigaos4__
-		if (UtilityBase)
-			{
-			IUtility = (APTR) GetInterface((struct Library *)UtilityBase, "main", 1, NULL);
-			if (!IUtility)
-				{
-				CloseLibrary((struct Library *)UtilityBase);
-				UtilityBase = NULL;
-				}
-			}
-#endif
 		if (NULL == UtilityBase)
 			break;
 
 		GfxBase = (struct GfxBase *) OpenLibrary(GRAPHICSNAME, 39);
-#ifdef __amigaos4__
-		if (GfxBase != NULL)
-			{
-			IGraphics = (struct GraphicsIFace *)GetInterface((struct Library *)GfxBase, "main", 1, NULL);
-			if (IGraphics == NULL)
-				{
-				CloseLibrary((struct Library *)GfxBase);
-				GfxBase = NULL;
-				}
-			}
-#endif
 		d1(kprintf("%s/%ld: GfxBase=%08lx\n", __FUNC__, __LINE__, GfxBase));
 		if (NULL == GfxBase)
 			return 0;
 
 		CyberGfxBase = (APTR) OpenLibrary( "cybergraphics.library", 40);
-#ifdef __amigaos4__
-		if (CyberGfxBase)
-			{
-			ICyberGfx = (APTR) GetInterface((struct Library *)CyberGfxBase, "main", 1, NULL);
-			if (!ICyberGfx)
-				{
-				CloseLibrary(CyberGfxBase);
-				CyberGfxBase = NULL;
-				}
-			}
-#endif
 		// CyberGfxBase may be NULL
 
 		DOSBase = (APTR) OpenLibrary( "dos.library", 39 );
-#ifdef __amigaos4__
-		if (DOSBase)
-			{
-			IDOS = (APTR) GetInterface((struct Library *)DOSBase, "main", 1, NULL);
-			if (!IDOS)
-				{
-				CloseLibrary((struct Library *)DOSBase);
-				DOSBase = NULL;
-				}
-			}
-#endif
 		if (NULL == DOSBase)
 			break;
 
 		LayersBase = OpenLibrary( "layers.library", 39 );
-#ifdef __amigaos4__
-		if (LayersBase)
-			{
-			ILayers = (APTR) GetInterface(LayersBase, "main", 1, NULL);
-			if (!ILayers)
-				{
-				CloseLibrary(LayersBase);
-				LayersBase = NULL;
-				}
-			}
-#endif
 		if (NULL == LayersBase)
 			break;
 
-#ifdef __amigaos4__
-		NewlibBase = OpenLibrary("newlib.library", 0);
-		if (NULL == NewlibBase)
-			break;
-		INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-		if (NULL == INewlib)
-			break;
-#endif
 
 		ScalosGfxBase->sgb_MemPool = CreatePool(MEMF_PUBLIC | MEMF_CLEAR, 8192, 256);
 		if (NULL == ScalosGfxBase->sgb_MemPool)
@@ -228,64 +139,34 @@ void ScalosGfxCleanup(struct ScalosGfxBase *ScalosGfxBase)
 
 	if (CyberGfxBase)
 		{
-#ifdef __amigaos4__
-		DropInterface((struct Interface *)ICyberGfx);
-#endif
 		CloseLibrary(CyberGfxBase);
 		CyberGfxBase = NULL;
 		}
 	if (NULL != GfxBase)
 		{
-#ifdef __amigaos4__
-		DropInterface((struct Interface *)IGraphics);
-#endif
 		CloseLibrary((struct Library *) GfxBase);
 		GfxBase = NULL;
 		}
 	if (UtilityBase)
 		{
-#ifdef __amigaos4__
-		DropInterface((struct Interface *)IUtility);
-#endif
 		CloseLibrary((struct Library *) UtilityBase);
 		UtilityBase = NULL;
 		}
 	if (IntuitionBase)
 		{
-#ifdef __amigaos4__
-		DropInterface((struct Interface *)IIntuition);
-#endif
 		CloseLibrary((struct Library *) IntuitionBase);
 		IntuitionBase = NULL;
 		}
 	if (DOSBase)
 		{
-#ifdef __amigaos4__
-		DropInterface((struct Interface *)IDOS);
-#endif
 		CloseLibrary((struct Library *) DOSBase);
 		DOSBase = NULL;
 		}
 	if (LayersBase)
 		{
-#ifdef __amigaos4__
-		DropInterface((struct Interface *)ILayers);
-#endif
 		CloseLibrary(LayersBase);
 		LayersBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (INewlib)
-		{
-		DropInterface(INewlib);
-		INewlib = NULL;
-		}
-	if (NewlibBase)
-		{
-		CloseLibrary(NewlibBase);
-		NewlibBase = NULL;
-		}
-#endif
 	if (ScalosGfxBase->sgb_MemPool)
 		{
 		DeletePool(ScalosGfxBase->sgb_MemPool);
@@ -900,7 +781,7 @@ void ScalosGfxFreeVecPooled(struct ScalosGfxBase *ScalosGfxBase, APTR mem)
 
 //-----------------------------------------------------------------------------
 
-#if !defined(__SASC) && !defined(__amigaos4__)
+#if !(defined(__SASC))
 void exit(int x)
 {
    (void) x;

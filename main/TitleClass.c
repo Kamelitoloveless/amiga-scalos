@@ -6,9 +6,6 @@
 #include <exec/types.h>
 #include <exec/memory.h>
 #include <exec/execbase.h>
-#if defined(__MORPHOS__)
-#include <exec/system.h>
-#endif /* __MORPHOS__ */
 #include <graphics/gfxbase.h>
 #include <graphics/rastport.h>
 #include <intuition/classes.h>
@@ -908,102 +905,6 @@ static void TTLFN_Processor(struct internalScaWindowTask *iwt, struct InfoData *
 {
 	static CONST_STRPTR Processor = NULL;
 
-#if defined(__MORPHOS__)
-	static ULONG CPUVersion = 0;
-	static ULONG CPURevision = 0;
-
-	if (NULL == Processor)
-		{
-		NewGetSystemAttrs(&CPUVersion, sizeof(CPUVersion),
-			SYSTEMINFOTYPE_PPC_CPUVERSION, 0,
-			TAG_END);
-		NewGetSystemAttrs(&CPURevision, sizeof(CPURevision),
-			SYSTEMINFOTYPE_PPC_CPUREVISION, 0,
-			TAG_END);
-		}
-
-	d1(KPrintF("%s/%s/%ld: CPUVersion=%lu  CPURevision=%04lx\n", __FILE__, __FUNC__, __LINE__, CPUVersion, CPURevision));
-
-	switch (CPUVersion)
-		{
-	case CPU_7455:
-	      Processor = "7455";
-              break;
-	case CPU_7450:
-		if (CPURevision > 0x0200)
-			{
-			Processor = "7451";
-			}
-		else
-			{
-			Processor = "7450";
-			}
-		break;
-	case CPU_7400:
-		if ((CPURevision & 0x1000)==0x1000)
-			{
-			Processor = "7410";
-			}
-		else
-			{
-			Processor = "7400";
-			}
-		break;
-	case CPU_750:
-		if ((CPURevision & 0xf000)==0x2000)
-			{
-			if (CPURevision >= 0x2214)
-				{
-				Processor = "750CXE";
-				}
-			else
-				{
-				Processor = "750CX";
-				}
-			}
-		else
-			{
-			Processor = "750";
-			}
-		break;
-	case CPU_604ev:
-		Processor = "604EV";
-		break;
-	case CPU_604e:
-		Processor = "604E";
-		break;
-	case CPU_604:
-		Processor = "604";
-		break;
-	case CPU_603:
-		Processor = "603";
-		break;
-	case CPU_603e:
-		Processor = "603E";
-		break;
-	case CPU_603p:
-		Processor = "603P";
-		break;
-	case CPU_602:
-		Processor = "602";
-		break;
-	case CPU_601:
-		Processor = "601";
-		break;
-	case CPU_7447:
-		Processor = "7447";
-		break;
-	case CPU_7447A:
-		Processor = "7447A";
-		break;
-        default:
-		Processor = "Unknown";
-		break;
-      }
-#elif defined(__amigaos4__)
-	GetCPUInfoTags(GCIT_ModelString, &Processor,
-		TAG_END);
-#else //defined(__amigaos4__)
 	if (NULL == Processor)
 		{
 		if (SysBase->AttnFlags & AFF_68060)
@@ -1019,7 +920,6 @@ static void TTLFN_Processor(struct internalScaWindowTask *iwt, struct InfoData *
 		else
 			Processor = "68000";
 		}
-#endif /* __MORPHOS__ */
 
 	stccpy(mxl->mxl_Buffer, Processor, mxl->mxl_BuffLen);
 

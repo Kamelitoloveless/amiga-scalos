@@ -21,7 +21,7 @@
 
 #include "plugin.h"
 
-#if defined(__GNUC__) && !defined(__amigaos4__) && !defined(__MORPHOS__) && !defined(__AROS__)
+#if defined(__GNUC__)
 #ifdef errno
 #undef errno
 #endif
@@ -78,9 +78,6 @@ SAVEDS(LONG) ASM Libstart(void)
 
 static APTR functable[] =
 	{
-#ifdef __MORPHOS__
-	(APTR) FUNCARRAY_32BIT_NATIVE,
-#endif /* __MORPHOS__ */
 	Openlib,
 	Closelib,
 	Expungelib,
@@ -115,11 +112,7 @@ struct Resident ALIGNED romtag =
 	RTC_MATCHWORD,
 	&romtag,
 	&romtag + 1,
-#ifdef __MORPHOS__
-	RTF_PPC | RTF_AUTOINIT,
-#else /* __MORPHOS__ */
 	RTF_AUTOINIT,
-#endif /* __MORPHOS__ */
 	LIB_VERSION,
 	NT_LIBRARY,
 	0,
@@ -132,9 +125,6 @@ struct Resident ALIGNED romtag =
 	inittab
 	};
 
-#ifdef __MORPHOS__
-ULONG __abox__=1;
-#endif /* __MORPHOS__ */
 
 //----------------------------------------------------------------------------
 

@@ -52,9 +52,7 @@ $(TITLECLOCKPREFS): $(OBJS)
 	@$(ECHO) "Link $@"
 	@$(CC) $(OBJS) $(LFLAGS) $(DEFINES) -o$@.debug
 	@$(STRIP) $(SFLAGS) $@.debug -o $@
-ifneq ($(MACHINE), ppc-amigaos)
 	@chmod u+x $@
-endif
 
 ##############################################################################
 

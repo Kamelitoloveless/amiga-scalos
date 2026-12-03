@@ -50,11 +50,6 @@ struct IntuitionBase *IntuitionBase;
 struct Library *PreferencesBase;
 struct Library *ScalosBase;
 
-#ifdef __amigaos4__
-struct DOSIFace *IDOS;
-struct IntuitionIFace *IIntuition;
-struct PreferencesIFace *IPreferences;
-#endif
 
 // --- Function Prototypes
 static ULONG NumberOfWindowsOpen(void);
@@ -75,14 +70,6 @@ int main(int argc, char *argv[])
 			Result = RETURN_FAIL;
 			break;
 			}
-#ifdef __amigaos4__
-		IDOS = (struct DOSIFace *)GetInterface((struct Library *)DOSBase, "main", 1, NULL);
-		if (NULL == IDOS)
-			{
-			Result = RETURN_FAIL;
-			break;
-			}
-#endif
 
 		IntuitionBase = (struct IntuitionBase *) OpenLibrary("intuition.library", 39);
 		if (NULL == IntuitionBase)
@@ -90,14 +77,6 @@ int main(int argc, char *argv[])
 			Result = RETURN_FAIL;
 			break;
 			}
-#ifdef __amigaos4__
-		IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-		if (NULL == IIntuition)
-			{
-			Result = RETURN_FAIL;
-			break;
-			}
-#endif
 
 		// --- Clear The Results Array
 		memset(result, 0, sizeof(result));
@@ -129,19 +108,6 @@ int main(int argc, char *argv[])
 		else
 			{
 			PreferencesBase = OpenLibrary("preferences.library", 0);
-#ifdef __amigaos4__
-			if (PreferencesBase)
-				{
-				IPreferences = (struct PreferencesIFace *)GetInterface(
-					PreferencesBase, "main", 1, NULL
-				);
-				if (!IPreferences)
-					{
-					CloseLibrary(PreferencesBase);
-					PreferencesBase = NULL;
-					}
-				}
-#endif
 			// --- Attempt To Open Preferences.Library To Load User Set Scalos Location
 			if(PreferencesBase)
 				{
@@ -161,9 +127,6 @@ int main(int argc, char *argv[])
 				FreePrefsHandle(MyPrefs);
 
 				// --- Clean Up
-#ifdef __amigaos4__
-				DropInterface((struct Interface *)IPreferences);
-#endif
 				CloseLibrary(PreferencesBase);
 				}
 			}
@@ -226,16 +189,8 @@ int main(int argc, char *argv[])
 	// --- Clean-Up
 	if (rdargs)
 		FreeArgs(rdargs);
-#ifdef __amigaos4__
-	if (IIntuition)
-		DropInterface((struct Interface *)IIntuition);
-#endif
 	if (IntuitionBase)
 		CloseLibrary((struct Library *) IntuitionBase);
-#ifdef __amigaos4__
-	if (IDOS)
-		DropInterface((struct Interface *)IDOS);
-#endif
 	if (DOSBase)
 		CloseLibrary((struct Library *) DOSBase);
 

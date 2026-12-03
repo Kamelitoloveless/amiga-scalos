@@ -875,11 +875,7 @@ static SAVEDS(void) INTERRUPT IconToolTipProcess(struct ToolTipStart *startArg)
 		sData->ttsd_Int.is_Code = (VOID (*)()) PATCH_NEWFUNC(ttInputHandler);
 		sData->ttsd_Int.is_Data = sData;
 		sData->ttsd_Int.is_Node.ln_Pri = 100;
-#ifdef __amigaos4__
-	    sData->ttsd_Int.is_Node.ln_Type = NT_EXTINTERRUPT;
-#else
 	    sData->ttsd_Int.is_Node.ln_Type = NT_INTERRUPT;
-#endif
 		sData->ttsd_Int.is_Node.ln_Name = (STRPTR) "Scalos Tooltip Input Handler";
 
 		d1(kprintf("%s/%s/%ld: sData = %ld, is_Data = %ld\n", __FILE__, __FUNC__, __LINE__,
@@ -2245,9 +2241,6 @@ static STRPTR Tooltip_RunPlugin(struct ScaToolTipInfoHookData *ttshd, CONST_STRP
 	STRPTR PathBuffer = NULL, NameBuffer;
 	STRPTR lp;
 	struct Library *ScalosFileTypePluginBase = NULL;
-#ifdef __amigaos4__
-	struct ScalosFileTypePluginIFace *IScalosFileTypePlugin = NULL;
-#endif
 	CONST_STRPTR PluginName = stpblk(Args);
 
 	do	{
@@ -2276,12 +2269,6 @@ static STRPTR Tooltip_RunPlugin(struct ScaToolTipInfoHookData *ttshd, CONST_STRP
 		d1(KPrintF("%s/%s/%ld: PathBuffer=<%s> Base=%08lx\n", \
 			__FILE__, __FUNC__, __LINE__, PathBuffer, ScalosFileTypePluginBase));
 
-#ifdef __amigaos4__
-		if (ScalosFileTypePluginBase)
-			{
-			IScalosFileTypePlugin = (struct ScalosFileTypePluginIFace *)GetInterface(ScalosFileTypePluginBase, "main", 1, NULL);
-			}
-#endif
 
 		if (NULL == ScalosFileTypePluginBase)
 			{
@@ -2298,12 +2285,6 @@ static STRPTR Tooltip_RunPlugin(struct ScaToolTipInfoHookData *ttshd, CONST_STRP
 		d1(kprintf("%s/%s/%ld: Buffer=<%s>\n", __FILE__, __FUNC__, __LINE__, ttshd->ttshd_Buffer));
 		} while (0);
 
-#ifdef __amigaos4__
-	if (IScalosFileTypePlugin)
-		{
-		DropInterface((struct Interface *)IScalosFileTypePlugin);
-		}
-#endif
 	if (ScalosFileTypePluginBase)
 		{
 		CloseLibrary(ScalosFileTypePluginBase);

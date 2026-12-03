@@ -40,19 +40,6 @@ LIBFUNC_P5_PROTO(void, mySCA_DrawDrag,
 	D2, LONG, Flags,
 	A6, struct Library *, ScalosBase);
 
-#ifdef __amigaos4__
-LIBFUNC_P4VA_PROTO(struct AppWindowDropZone *, myAddAppWindowDropZone,
-	A0, struct AppWindow *, maw,
-	D0, ULONG, id,
-	D1, ULONG, userdata,
-	A6, struct Library *, WorkbenchBase);
-LIBFUNC_P5VA_PROTO(struct AppWindow *, myAddAppWindow,
-	D0, ULONG, id,
-	D1, ULONG, userdata,
-	A0, struct Window *, window,
-	A1, struct MsgPort *, msgport,
-	A6, struct Library *, WorkbenchBase);
-#endif
 
 // WorkbenchControl.c
 LIBFUNC_P3_PROTO(BOOL, myWorkbenchControlA,
@@ -60,11 +47,6 @@ LIBFUNC_P3_PROTO(BOOL, myWorkbenchControlA,
 	A1, struct TagItem *, tags,
 	A6, struct Library *, WorkbenchBase);
 
-#ifdef __amigaos4__
-LIBFUNC_P2VA_PROTO(BOOL, myWorkbenchControl,
-	A0, STRPTR, name,
-	A6, struct Library *, WorkbenchBase);
-#endif
 
 // AppIcons.c
 BOOL AppIconsInit(void);

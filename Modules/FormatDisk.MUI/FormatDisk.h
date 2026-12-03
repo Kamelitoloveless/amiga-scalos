@@ -170,9 +170,6 @@
 
 //----------------------------------------------------------------------------
 
-#ifdef __AROS__
-#define KPrintF kprintf
-#endif
 
 extern int kprintf(CONST_STRPTR, ...);
 extern int KPrintF(CONST_STRPTR, ...);

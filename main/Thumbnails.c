@@ -374,9 +374,6 @@ static BOOL GenerateThumbnail(struct internalScaWindowTask *iwt,
 	BPTR OldDir = NOT_A_LOCK;
 	ULONG ScreenDepth;
 	struct Library *OpenedPluginBase = NULL;
-#ifdef __amigaos4__
-	struct Interface *OpenedIFace = NULL;
-#endif
 	struct ScalosPreviewResult PVResult;
 	BOOL IconObjValid = FALSE;
 
@@ -476,9 +473,6 @@ static BOOL GenerateThumbnail(struct internalScaWindowTask *iwt,
 			struct FileTypeDef *ftd = NULL;
 			struct ScaIconNode *in;
 			struct Library *ScalosPreviewPluginBase = NULL;
-#ifdef __amigaos4__
-			struct ScalosPreviewPluginIFace *IScalosPreviewPlugin;
-#endif
 
 			in = FindIcon(iwt, tni->tni_IconObj);
 			d1(KPrintF("%s/%s/%ld:  in=%08lx\n", __FILE__, __FUNC__, __LINE__, in));
@@ -498,16 +492,10 @@ static BOOL GenerateThumbnail(struct internalScaWindowTask *iwt,
 				if (ftd->ftd_PreviewPluginBase)
 					{
 					ScalosPreviewPluginBase	= ftd->ftd_PreviewPluginBase;
-#ifdef __amigaos4__
-					IScalosPreviewPlugin = ftd->ftd_IPreviewPlugin;
-#endif
 					}
 				else if (ftd->ftd_PreviewPluginName)
 					{
 					ScalosPreviewPluginBase = ftd->ftd_PreviewPluginBase = OpenLibrary(ftd->ftd_PreviewPluginName, 41);
-#ifdef __amigaos4__
-					IScalosPreviewPlugin = ftd->ftd_IPreviewPlugin = (struct ScalosPreviewPluginIFace *)GetInterface(ScalosPreviewPluginBase, "main", 1, NULL);
-#endif
 					}
 
 				d1(KPrintF("%s/%s/%ld:  ftd_PreviewPluginBase=%08lx\n", __FILE__, __FUNC__, __LINE__, ftd->ftd_PreviewPluginBase));
@@ -519,10 +507,6 @@ static BOOL GenerateThumbnail(struct internalScaWindowTask *iwt,
 			if (NULL == ScalosPreviewPluginBase)
 				{
 				ScalosPreviewPluginBase = OpenedPluginBase = OpenLibrary(DEFAULT_PVPLUGIN_NAME, 41);
-#ifdef __amigaos4__
-				OpenedIFace = GetInterface((struct Library *)ScalosPreviewPluginBase, "main", 1, NULL);
-				IScalosPreviewPlugin = (struct ScalosPreviewPluginIFace *)OpenedIFace;
-#endif
 				}
 
 			d1(KPrintF("%s/%s/%ld:  ScalosPreviewPluginBase=%08lx\n", __FILE__, __FUNC__, __LINE__, ScalosPreviewPluginBase));
@@ -683,10 +667,6 @@ static BOOL GenerateThumbnail(struct internalScaWindowTask *iwt,
 		UnLock(fLock);
 	if (IS_VALID_LOCK(OldDir))
 		CurrentDir(OldDir);
-#ifdef __amigaos4__
-	if(OpenedIFace)
-		DropInterface(OpenedIFace);
-#endif
 	if (OpenedPluginBase)
 		CloseLibrary(OpenedPluginBase);
 

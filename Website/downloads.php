@@ -26,13 +26,6 @@ from here.<br><br>
   <li><a href="http://www.sasg.com" target="_blank">MUI</a> version 3.6 or higher (v3.8 highly recommended!)</li>
 </ul>
 
-<b>Minimum for MorphOS/PPC :</b></p>
-
-<ul>
-  <li>A Pegasos with PPC processor</li>
-  <li>MorphOS 1.4 or higher</li>
-</ul>
-
 <p><b>Optional (enhances the program):</b></p>
 
 <ul>
@@ -67,7 +60,7 @@ from here.<br><br>
   <!-- NOTE: Module/plugin archives are in "products/scalos/modules/" -->
 <?php
     make_download_table('Modules / Plugins', 'Please select a module/plugin archive from the table below:');
-    format_line('products/scalos/modules/Scalos-Plugin_defpicture.lha', 'defpicture Preview Plugin V41.2', '2Kb', '29/10/2006', 'This update for Scalos V41.4 solves problems with non-working thumbnails under OS3.0 or OS3.1. It is <b>not</b> required for AmigaOS4 or MorphOS installations.  To install the update, copy the extracted archive contents (defpicture.pvplugin) to your <b>Scalos:plugins/previev</b> directory!');
+    format_line('products/scalos/modules/Scalos-Plugin_defpicture.lha', 'defpicture Preview Plugin V41.2', '2Kb', '29/10/2006', 'This update for Scalos V41.4 solves problems with non-working thumbnails under OS3.0 or OS3.1. To install the update, copy the extracted archive contents (defpicture.pvplugin) to your <b>Scalos:plugins/previev</b> directory!');
     format_line('products/scalos/modules/Scalos-Module_EmptyTrashcan.lzx', 'Empty Trashcan Module V40.6c', '19Kb', '31/12/2003', 'This module makes emptying your trashcan easy. V40.6c adds a checkmark to enable/disable the enumerating command. When disabled, this greatly improves delete speed for large trashcans. By Jean-Marie Coat.');
 //    format_line('products/scalos/modules/Scalos-Module_EmptyTrashcan.lha', 'Empty Trashcan Module V40.6', '14Kb', '16/06/2003', 'This module makes emptying your trashcan easy.');
     format_line('products/scalos/modules/Scalos-Module_NewDrawer.lzx', 'NewDrawer Module V40.4', '18Kb', '31/12/2003', 'This module lets you add a new drawer. V40.4 includes a fix to avoid enforcer hits when Scalos.catalog was read. By Jean-Marie Coat.');
@@ -83,7 +76,6 @@ from here.<br><br>
 //    format_line('products/scalos/modules/Scalos-Plugin_Persist.lha', 'Persistent Windows Plugin V39.16', '20Kb', '28/12/2001', 'This is a very smart plugin that records all directory windows a user opens and closes and keeps a record. Then, should a reboot or crash occur it can restore them when you reboot. If you previously had installed the SnapDesktop beta, please remove all the old files before you use this new plugin. By Juergen Lachmann.');
 //    format_line('products/scalos/modules/Scalos-Plugin_WB39.lha', 'WB3.9 Plugin V45.23', '23Kb', '07/10/2002', 'This plugin is for OS 3.5/9 users only. It provides Scalos with some missing functions that will now allow some other software to work correctly, e.g. AmiDock. It also features an integrated volumegauge for OS3.5+ users. It now loads in OS3.5+ volume gauge preferences as set in the Workbench prefs. Also, more system checks have been added to make it more stable. Note: Users of this plugin do not require the volumegauge.plugin to be installed. If you do have it installed - remove it.');
 //    format_line('products/scalos/modules/Scalos-Plugin_ENV.lha', 'ENV Plugin V39.1', '8Kb', '03/07/2001', 'This allows you to display an environment variable on your title bar.');
-    format_line('products/scalos/modules/Scalos-Plugin_TitlePPC.lha', 'PPC Title Plugin V39.04', '8Kb', '03/07/2001', 'This allows you to display the PPC processor, revision number and speed on your title bar.');
     format_line('products/scalos/modules/Scalos-Module_EC.lha', 'Execute_Command.module V1.1', '24Kb', '13/01/2001', 'This is a replacement &quot;Execute Command&quot; module and has a number of features over the old version. By Mike Carter. Read the readme <a href="products/scalos/modules/Scalos-Module_EC.readme">here</a>.');
     format_line('products/scalos/modules/Scalos-Module_Delete.lzx', 'Delete.module', '171Kb', '06/06/2000', 'Replacement &quot;Delete&quot; module from <a href="http://www.starforge.co.uk" target="_blank">Chris Page</a>. See his website for full details on what the replacement offers over the standard module.');
     format_line('products/scalos/modules/Scalos-Module_Delete_Src.lha', 'Delete.module source', '60Kb', '24/04/2005', 'Full source code of Delete.module, according to GPL. Original module from <a href="http://www.starforge.co.uk" target="_blank">Chris Page</a>. See his website for full details on what the replacement offers over the standard module.');
@@ -100,8 +92,6 @@ from here.<br><br>
     make_download_table('Beta software', 'Items in the table below are BETA software. They have not been subject to intensive testing and therefore, you are advised to backup your data before installing any of this software:');
 
     format_line('products/scalos/main/ScalosBeta_41.7_68K.lha', 'Scalos V41.7 for Amiga-OS 3.x/68K', '~4680KB', '15/03/2010', 'This is the complete V41.7 archive with the latest <b>BETA</b> release of the Scalos executable. You can find all the changes in this release on the <a href="versionhistory.php">version history page</a>. German and French language packs are included in the archive.');
-    format_line('products/scalos/main/ScalosBeta_41.7_MOS.lha', 'Scalos V41.7 for MorphOS/PPC',      '~5796KB', '15/03/2010', 'This is the native PPC/MorphOS <b>BETA</b> release of Scalos. You can find all the changes in this release on the <a href="versionhistory.php">version history page</a>. German and French language packs are included in the archive.');
-    format_line('products/scalos/main/ScalosBeta_41.7_OS4.lha', 'Scalos V41.7 for AmigaOS 4.x/PPC',  '~5916KB', '15/03/2010', 'This is the native AmigaOS 4.1 <b>BETA</b> release of Scalos. You can find all the changes in this release on the <a href="versionhistory.php">version history page</a>. German and French language packs are included in the archive.');
     format_line('manual/index.html', 'Scalos online manual', 'N/A', 'N/A', 'Mike Carter has started writing the online manual for Scalos. You can <a href="manual/index.html">read the current version here</a>. Please note that it is in no way a final version! We are still working on this! Hopefully, it will form the basis of a new integrated help system for Scalos.');
 ?>
   </table><br>

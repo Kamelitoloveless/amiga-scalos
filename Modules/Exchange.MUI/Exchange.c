@@ -140,12 +140,6 @@ struct Library *MUIMasterBase = NULL;
 struct Library *CxBase = NULL;
 T_LOCALEBASE LocaleBase = NULL;
 
-#ifdef __amigaos4__
-struct IntuitionIFace *IIntuition = NULL;
-struct MUIMasterIFace *IMUIMaster = NULL;
-struct CxIFace *ICx = NULL;
-struct LocaleIFace *ILocale = NULL;
-#endif
 
 static struct Catalog *ExchangeCatalog;
 
@@ -414,48 +408,16 @@ static BOOL OpenLibraries(void)
 	IntuitionBase = (struct IntuitionBase *) OpenLibrary("intuition.library", 39);
 	if (NULL == IntuitionBase)
 		return FALSE;
-#ifdef __amigaos4__
-	else
-		{
-		IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-		if (NULL == IIntuition)
-			return FALSE;
-		}
-#endif
 
 	MUIMasterBase = OpenLibrary(MUIMASTER_NAME, MUIMASTER_VMIN-1);
 	if (NULL == MUIMasterBase)
 		return FALSE;
-#ifdef __amigaos4__
-	else
-		{
-		IMUIMaster = (struct MUIMasterIFace *)GetInterface((struct Library *)MUIMasterBase, "main", 1, NULL);
-		if (NULL == IMUIMaster)
-			return FALSE;
-		}
-#endif
 
 	CxBase = OpenLibrary("commodities.library", 40);
 	if (NULL == CxBase)
 		return FALSE;
-#ifdef __amigaos4__
-	else
-		{
-		ICx = (struct CxIFace *)GetInterface((struct Library *)CxBase, "main", 1, NULL);
-		if (NULL == ICx)
-			return FALSE;
-		}
-#endif
 
 	LocaleBase = (T_LOCALEBASE) OpenLibrary("locale.library", 39);
-#ifdef __amigaos4__
-	if (NULL != LocaleBase)
-		{
-		ILocale = (struct LocaleIFace *)GetInterface((struct Library *)LocaleBase, "main", 1, NULL);
-		if (NULL == ILocale)
-			return FALSE;
-		}
-#endif
 
 	return TRUE;
 }
@@ -471,47 +433,19 @@ static void CloseLibraries(void)
 			CloseCatalog(ExchangeCatalog);
 			ExchangeCatalog = NULL;
 			}
-#ifdef __amigaos4__
-		if (ILocale)
-			{
-			DropInterface((struct Interface *)ILocale);
-			ILocale = NULL;
-			}
-#endif
 		CloseLibrary((struct Library *) LocaleBase);
 		LocaleBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (ICx)
-		{
-		DropInterface((struct Interface *)ICx);
-		ICx = NULL;
-		}
-#endif
 	if (CxBase)
 		{
 		CloseLibrary((struct Library *) CxBase);
 		CxBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IMUIMaster)
-		{
-		DropInterface((struct Interface *) IMUIMaster);
-		IMUIMaster = NULL;
-		}
-#endif
 	if (MUIMasterBase)
 		{
 		CloseLibrary(MUIMasterBase);
 		MUIMasterBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *) IIntuition);
-		IIntuition = NULL;
-		}
-#endif
 	if (IntuitionBase)
 		{
 		CloseLibrary((struct Library *) IntuitionBase);
@@ -526,11 +460,7 @@ static STRPTR GetLocString(ULONG MsgId)
 	struct Exchange_LocaleInfo li;
 
 	li.li_Catalog = ExchangeCatalog;
-#ifndef __amigaos4__
 	li.li_LocaleBase = LocaleBase;
-#else
-	li.li_ILocale = ILocale;
-#endif
 
 	return (STRPTR)GetExchangeString(&li, MsgId);
 }
@@ -625,11 +555,7 @@ static SAVEDS(APTR) INTERRUPT CxListConstructHookFunc(struct Hook *hook, APTR un
 		xle->xle_Task  = bc->bc_Task;
 		xle->xle_Pri   = bc->bc_Node.ln_Pri;
 		xle->xle_Flags = bc->bc_Flags;
-#ifdef __AROS__
-		xle->xle_Addr  = bc->bc_Port;
-#else
 		xle->xle_Addr  = bc->bc_Addr;
-#endif
 
 		Success = TRUE;
 		} while (0);

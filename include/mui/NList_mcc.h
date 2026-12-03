@@ -34,7 +34,7 @@
 extern "C" {
 #endif
 
-#if !defined(__AROS__) && defined(__PPC__)
+#if defined(__PPC__)
   #if defined(__GNUC__)
     #pragma pack(2)
   #elif defined(__VBCC__)
@@ -44,11 +44,10 @@ extern "C" {
 
 /***********************************************************************/
 
-/* STACKED ensures proper alignment on AROS 64 bit systems */
-#if !defined(__AROS__) && !defined(STACKED)
+#if !(defined(STACKED))
 #define STACKED
 #endif
-#if !defined(__AROS__) && !defined(SIPTR)
+#if !(defined(SIPTR))
 #define SIPTR LONG
 #endif
 
@@ -61,11 +60,7 @@ extern "C" {
 #endif
 
 #define MUIC_NList "NList.mcc"
-#if defined(__AROS__) && !defined(NO_INLINE_STDARG)
-#define NListObject MUIOBJMACRO_START(MUIC_NList)
-#else
 #define NListObject MUI_NewObject(MUIC_NList
-#endif
 
 /* Attributes */
 
@@ -658,7 +653,7 @@ struct NList_CopyColumnToClipMessage
   STACKED LONG str_pos2;
 };
 
-#if !defined(__AROS__) && defined(__PPC__)
+#if defined(__PPC__)
   #if defined(__GNUC__)
     #pragma pack()
   #elif defined(__VBCC__)

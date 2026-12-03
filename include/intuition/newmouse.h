@@ -7,7 +7,6 @@
 #ifndef NEWMOUSE_H
 #define NEWMOUSE_H
 
-#if !defined(__MORPHOS__)
 
 #define NEWMOUSE_VERSION	1
 
@@ -25,7 +24,6 @@
 
 #define NM_BUTTON_FOURTH	(0x7E)
 
-#endif /* __MORPHOS__ */
 
 #endif /* NEWMOUSE_H */
 

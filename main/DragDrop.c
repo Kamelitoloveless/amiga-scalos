@@ -24,11 +24,7 @@
 #include <proto/intuition.h>
 #include <proto/graphics.h>
 #include <proto/utility.h>
-#ifdef __AROS__
-#include <proto/popupmenu.h>
-#else
 #include <proto/pm.h>
-#endif
 #include <proto/icon.h>
 #include <proto/iconobject.h>
 #include <proto/rexxsyslib.h>

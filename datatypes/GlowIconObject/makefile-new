@@ -15,15 +15,7 @@ include		config.mk
 # Project Object files
 #
 
-ifeq ($(MACHINE), ppc-amigaos)
-OBJS	=       $(OBJDIR)/GlowIconObject-aos4.o $(OBJDIR)/GlowIconObject.o
-else
-ifeq ($(MACHINE), i386-aros)
-OBJS	=       $(OBJDIR)/GlowIconObject-aros.o $(OBJDIR)/GlowIconObject.o
-else
 OBJS	=       $(OBJDIR)/GlowIconObject-classic.o $(OBJDIR)/GlowIconObject.o
-endif
-endif
 
 ##############################################################################
 #

@@ -41,12 +41,6 @@
 
 #include "iconobj.h"
 
-#ifdef __AROS__
-// FIXME: temporary fix until we have figured out
-// how to deal with these deprecated defines.
-#define IA_ShadowPen    (IA_Dummy + 0x09)
-#define IA_HighlightPen (IA_Dummy + 0x0A)
-#endif
 
 //----------------------------------------------------------------------------
 
@@ -102,17 +96,6 @@ struct ScalosGfxBase *ScalosGfxBase;
 #ifdef TIMESTAMPS
 T_TIMERBASE TimerBase;
 #endif /* TIMESTAMPS */
-#ifdef __amigaos4__
-struct Library *NewlibBase;
-struct Interface *INewlib;
-struct GraphicsIFace *IGraphics;
-struct UtilityIFace *IUtility;
-struct ExecIFace *IExec;
-struct CyberGfxIFace *ICyberGfx;
-struct DOSIFace *IDOS;
-struct IntuitionIFace *IIntuition;
-struct ScalosGfxIFace *IScalosGfx;
-#endif
 
 void *PubMemPool;
 void *ChipMemPool;
@@ -358,35 +341,6 @@ ULONG OpenDatatype(struct IconObjectDtLibBase *dtLib)
 		}
 #endif /* TIMESTAMPS */
 
-#ifdef __amigaos4__
-		NewlibBase = OpenLibrary("newlib.library", 0);
-		if (NULL == NewlibBase)
-			return 0;
-		INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-		if (NULL == INewlib)
-			return 0;
-		IDOS = (struct DOSIFace *) GetInterface((struct Library *) DOSBase, "main", 1, NULL);
-		if (IDOS == NULL)
-			return 0;
-		IUtility = (struct UtilityIFace *) GetInterface((struct Library *) UtilityBase, "main", 1, NULL);
-		if (NULL == IUtility)
-			return 0;
-		if (CyberGfxBase != NULL)       // CyberGfxBase may be NULL
-			{
-			ICyberGfx = (struct CyberGfxIFace *) GetInterface((struct Library *) CyberGfxBase, "main", 1, NULL);
-			if (ICyberGfx == NULL)
-				return 0;
-			}
-		IIntuition = (struct IntuitionIFace *) GetInterface((struct Library *) IntuitionBase, "main", 1, NULL);
-		if (NULL == IIntuition)
-			return 0;
-		IGraphics = (struct GraphicsIFace *) GetInterface((struct Library *) GfxBase, "main", 1, NULL);
-		if (NULL == IGraphics)
-			return 0;
-		IScalosGfx = (struct ScalosGfxIFace *) GetInterface((struct Library *) ScalosGfxBase, "main", 1, NULL);
-		if (NULL == IScalosGfx)
-			return 0;
-#endif /* __amigaos4__ */
 
 		PubMemPool = CreatePool(PUBMEMPOOL_MEMFLAGS, PUBMEMPOOL_PUDDLESIZE, PUBMEMPOOL_THRESHSIZE);
 		d1(kprintf("%s/%s/%ld: PubMemPool=%08lx\n", __FILE__, __FUNC__, __LINE__, PubMemPool));
@@ -440,48 +394,6 @@ void CloseDatatype(struct IconObjectDtLibBase *dtLib)
 			PubMemPool = NULL;
 			}
 
-#ifdef __amigaos4__
-		if (ICyberGfx)
-			{
-			DropInterface((struct Interface *)ICyberGfx);
-			ICyberGfx = NULL;
-			}
-		if (IScalosGfx)
-			{
-			DropInterface((struct Interface *)IScalosGfx);
-			IScalosGfx = NULL;
-			}
-		if (IGraphics)
-			{
-			DropInterface((struct Interface *)IGraphics);
-			IGraphics = NULL;
-			}
-		if (IIntuition)
-			{
-			DropInterface((struct Interface *)IIntuition);
-			IIntuition = NULL;
-			}
-		if (IUtility)
-			{
-			DropInterface((struct Interface *)IUtility);
-			IUtility = NULL;
-			}
-		if (IDOS)
-			{
-			DropInterface((struct Interface *)IDOS);
-			IDOS = NULL;
-			}
-		if (INewlib)
-			{
-			DropInterface(INewlib);
-			INewlib = NULL;
-			}
-		if (NewlibBase)
-			{
-			CloseLibrary(NewlibBase);
-			NewlibBase = NULL;
-			}
-#endif
 
 		if (NULL != CyberGfxBase)
 			{
@@ -2774,14 +2686,11 @@ static struct BitMap *GenMask(Class *cl, Object *o,
 	if (BmHeight < ImgMaskHeight)
 		BmHeight = ImgMaskHeight;
 
-#if !defined(__AROS__)
-	// XXX: is this really AROS specific?
 	// maybe it's better to remove BMF_INTERLEAVED at all
 	if (BmFlags & BMF_INTERLEAVED)
 		{
 		BmWidth *= BmDepth;
 		}
-#endif
 
 	d1(KPrintF("%s/%s/%ld:  o=%08lx  <%s>  BmWidth=%lu  BmHeight=%lu\n", __FILE__, __FUNC__, __LINE__, o, inst->iobj_name, BmWidth, BmHeight));
 	d1(KPrintF("%s/%s/%ld:  MaskPlane=%08lx\n", __FILE__, __FUNC__, __LINE__, MaskPlane));

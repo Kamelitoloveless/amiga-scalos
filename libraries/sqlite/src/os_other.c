@@ -23,9 +23,6 @@
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <scalos/scalos.h>
-#ifdef __amigaos4__
-#define Flush(f) FFlush(f)
-#endif /* __amigaos4__ */
 #include <proto/timer.h>
 
 #undef GLOBAL

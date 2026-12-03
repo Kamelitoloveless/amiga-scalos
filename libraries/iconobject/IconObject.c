@@ -58,14 +58,6 @@ struct ExecBase *SysBase;
 struct IntuitionBase *IntuitionBase;
 T_UTILITYBASE UtilityBase;
 struct DosLibrary * DOSBase;
-#ifdef __amigaos4__
-struct Library *NewlibBase;
-struct Interface *INewlib;
-struct ExecIFace *IExec;
-struct IntuitionIFace *IIntuition;
-struct UtilityIFace *IUtility;
-struct DOSIFace *IDOS;
-#endif
 
 static void *MemPool;
 static struct SignalSemaphore PubMemPoolSemaphore;
@@ -94,41 +86,6 @@ BOOL IconObjectInit(struct IconObjectBase *IconObjectBase)
 	DOSBase = (APTR) OpenLibrary( "dos.library", 39 );
 	IntuitionBase = (APTR) OpenLibrary( "intuition.library", 39 );
 	UtilityBase = (APTR) OpenLibrary( "utility.library", 39 );
-#ifdef __amigaos4__
-	if (DOSBase)
-		{
-		IDOS = (struct DOSIFace *)GetInterface((struct Library *)DOSBase, "main", 1, NULL);
-		if (!IDOS)
-			{
-			CloseLibrary((struct Library *)DOSBase);
-			DOSBase = NULL;
-			}
-		}
-	if (IntuitionBase)
-		{
-		IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-		if (!IIntuition)
-			{
-			CloseLibrary((struct Library *)IIntuition);
-			IntuitionBase = NULL;
-			}
-		}
-	if (UtilityBase)
-		{
-		IUtility = (struct UtilityIFace *)GetInterface(UtilityBase, "main", 1, NULL);
-		if (!IUtility)
-			{
-			CloseLibrary((struct Library *)UtilityBase);
-			UtilityBase = NULL;
-			}
-		}
-	NewlibBase = OpenLibrary("newlib.library", 0);
-	if (NULL == NewlibBase)
-		return 0;
-	INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-	if (NULL == INewlib)
-		return 0;
-#endif /* __amigaos4__ */
 
 	MemPool = CreatePool(MEMPOOL_MEMFLAGS, MEMPOOL_PUDDLESIZE, MEMPOOL_THRESHSIZE);
 	d1(kprintf("%s/%s/%ld: MemPool=%08lx\n", __FILE__, __FUNC__, __LINE__, MemPool));
@@ -205,39 +162,18 @@ void IconObjectCleanup(struct IconObjectBase *IconObjectBase)
 		RemAssignList("LIBS", IconObjectBase->iob_dtPathLock);
 		IconObjectBase->iob_dtPathLock = 0;
 		}
-#ifdef __amigaos4__
-	if (INewlib)
-		{
-		DropInterface(INewlib);
-		INewlib = NULL;
-		}
-	if (NewlibBase)
-		{
-		CloseLibrary(NewlibBase);
-		NewlibBase = NULL;
-		}
-#endif /* __amigaos4__ */
 	if (UtilityBase)
 		{
-#ifdef __amigaos4__
-		DropInterface((struct Interface *)IUtility);
-#endif /* __amigaos4__ */
 		CloseLibrary((struct Library *) UtilityBase);
 		UtilityBase = NULL;
 		}
 	if (IntuitionBase)
 		{
-#ifdef __amigaos4__
-		DropInterface((struct Interface *)IIntuition);
-#endif /* __amigaos4__ */
 		CloseLibrary((struct Library *) IntuitionBase);
 		IntuitionBase = NULL;
 	       }
 	if (DOSBase)
 		{
-#ifdef __amigaos4__
-		DropInterface((struct Interface *)IDOS);
-#endif /* __amigaos4__ */
 		CloseLibrary((struct Library *) DOSBase);
 		DOSBase = NULL;
 		}
@@ -342,9 +278,6 @@ static void AddDtLib( CONST_STRPTR LibFileName, struct IconObjectBase *IconObjec
 
 	do	{
 		struct Library *DTClassBase;
-#ifdef __amigaos4__
-		struct DTClassIFace *IDTClass;
-#endif /* __amigaos4__ */
 
 		node = IconNode_New( LibFileName, IconObjectBase);
 		if (NULL == node)
@@ -362,21 +295,11 @@ static void AddDtLib( CONST_STRPTR LibFileName, struct IconObjectBase *IconObjec
 
 		if (SCHAR_MIN == node->in_LibBase->lib_Node.ln_Pri)
 			break;
-#ifdef __amigaos4__
-		node->in_IFace = IDTClass = (struct DTClassIFace *)GetInterface(DTClassBase, "main", 1, NULL);
-		d1(kprintf("%s/%ld:  in_IFace=%08lx\n", __FUNC__, __LINE__, node->in_IFace));
-		if (NULL == node->in_IFace)
-			break;
-#endif /* __amigaos4__ */
 
 		d1(kprintf("%s/%ld:  OpenLib(%s) OK\n", __FUNC__, __LINE__, LibFileName));
 		d1(kprintf("%s/%ld:  lib_IdString=<%s>  ln_Pri=%ld\n", __FUNC__, __LINE__, node->in_LibBase->lib_IdString, node->in_LibBase->lib_Node.ln_Pri));
 
-#ifdef __AROS__
-		node->in_Class = AROS_LVO_CALL0(Class *, struct Library *, DTClassBase, 5,);
-#else
 		node->in_Class = ObtainEngine();
-#endif
 		d1(kprintf("%s/%ld:  in_Class=%08lx\n", __FUNC__, __LINE__, node->in_Class));
 		if (NULL == node->in_Class)
 			break;
@@ -470,9 +393,6 @@ static VOID FreeClassList( struct IconObjectBase *IconObjectBase )
 		if ( n1->in_LibBase )
 			{
 			//RemLibrary( n1->in_LibBase );
-#ifdef __amigaos4__
-			DropInterface((struct Interface *)n1->in_IFace);
-#endif /* __amigaos4__ */
 			CloseLibrary( n1->in_LibBase );
 			}
 		IconNode_Free(n1, IconObjectBase );
@@ -746,7 +666,7 @@ static void MyFreeVecPooled(APTR mem)
 
 //----------------------------------------------------------------------------------------
 
-#if !defined(__SASC) && !defined(__amigaos4__)
+#if !(defined(__SASC))
 void exit(int x)
 {
    (void) x;

@@ -115,11 +115,7 @@ static const char %b_Block[] =
 
 CONST_STRPTR Get%bString(struct %b_LocaleInfo *li, LONG stringNum)
 {
-#ifndef __amigaos4__
-    struct Library     *LocaleBase = li->li_LocaleBase;
-#else
-    struct LocaleIFace *ILocale    = li->li_ILocale;
-#endif
+    struct Library *LocaleBase = li->li_LocaleBase;
 
     CONST_STRPTR  builtIn = "";
     ULONG n;
@@ -133,21 +129,10 @@ CONST_STRPTR Get%bString(struct %b_LocaleInfo *li, LONG stringNum)
         }
     }
 
-#ifndef __amigaos4__
     if (LocaleBase)
     {
         return GetCatalogStr(li->li_Catalog, stringNum, (STRPTR)builtIn);
     }
-#else
-    if (ILocale)
-    {
-#ifdef __USE_INLINE__
-        return GetCatalogStr(li->li_Catalog, stringNum, (STRPTR)builtIn);
-#else
-        return ILocale->GetCatalogStr(li->li_Catalog, stringNum, (STRPTR)builtIn);
-#endif
-    }
-#endif
 
     return builtIn;
 }

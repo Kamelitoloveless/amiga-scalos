@@ -102,7 +102,7 @@
 	#define	tr_time			Time
 	#define	tv_secs			Seconds
 	#define	tv_micro		Microseconds
-#else //defined(__amigaos4__) && defined(__NEW_TIMEVAL_DEFINITION_USED__)
+#else
 	typedef struct timeval  	T_TIMEVAL;
 	typedef struct timerequest	T_TIMEREQUEST;
 #endif //defined(__NEW_TIMEVAL_DEFINITION_USED__)

@@ -1148,14 +1148,6 @@ void ReLockDrag(struct DragHandle *dh, struct internalScaWindowTask *iwt, BOOL w
 
 		d1(kprintf("%s/%s/%ld: dh=%08lx  drgh_flags=%08lx\n", __FILE__, __FUNC__, __LINE__, dh, dh->drgh_flags));
 
-#if defined(__MORPHOS__)
-		if (DOSBase->dl_lib.lib_Version >= 51)
-			{
-			WaitTOF();
-			if (iwt)
-				WaitBOVP(&iwt->iwt_WinScreen->ViewPort);
-			}
-#endif //defined(__MORPHOS__)
 		SCA_LockDrag(dh);
 
 		Locked2 = dh->drgh_flags & DRGHF_LayersLocked;

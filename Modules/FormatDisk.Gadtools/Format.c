@@ -151,19 +151,9 @@ BOOL FastFSType;
 struct IntuitionBase *IntuitionBase;
 struct GfxBase *GfxBase;
 struct Library *GadToolsBase, *IconBase, *DiskfontBase;
-#ifndef __amigaos4__
 T_UTILITYBASE UtilityBase;
-#endif
 T_LOCALEBASE LocaleBase = NULL;
 
-#ifdef __amigaos4__
-struct IntuitionIFace *IIntuition;
-struct GraphicsIFace *IGraphics;
-struct GadToolsIFace *IGadTools;
-struct IconIFace *IIcon;
-struct LocaleIFace *ILocale;
-struct DiskfontIFace *IDiskfont;
-#endif
 
 //-----------------------------------------------------------------------------
 
@@ -235,35 +225,17 @@ int main(int argc, char *argv[])
 	GfxBase = (struct GfxBase *) OpenLibrary("graphics.library", 39);
 	IconBase = (struct Library *) OpenLibrary("icon.library", 39);
 	GadToolsBase = (struct Library *) OpenLibrary("gadtools.library",39);
-#ifndef __amigaos4__
 	UtilityBase = (T_UTILITYBASE) OpenLibrary("utility.library", 39);
-#endif
 	DiskfontBase = (struct Library *) OpenLibrary("diskfont.library", 39);
 
 	LocaleBase = (T_LOCALEBASE) OpenLibrary("locale.library", 39);
 
 	if (IntuitionBase==NULL || GfxBase==NULL || IconBase==NULL || GadToolsBase==NULL
 		|| DiskfontBase==NULL
-#ifndef __amigaos4__
 		|| UtilityBase==NULL
-#endif
 	)
 		cleanup(100);
 
-#ifdef __amigaos4__
-	IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-	IGraphics = (struct GraphicsIFace *)GetInterface((struct Library *)GfxBase, "main", 1, NULL);
-	IIcon = (struct IconIFace *)GetInterface((struct Library *)IconBase, "main", 1, NULL);
-	IGadTools = (struct GadToolsIFace *)GetInterface((struct Library *)GadToolsBase, "main", 1, NULL);
-	IDiskfont = (struct DiskfontIFace *)GetInterface((struct Library *)DiskfontBase, "main", 1, NULL);
-	if (LocaleBase)
-		ILocale = (struct LocaleIFace *)GetInterface((struct Library *)LocaleBase, "main", 1, NULL);
-
-	if (IIntuition==NULL || IGraphics==NULL || IIcon==NULL || IGadTools==NULL
-		|| IDiskfont==NULL
-	)
-		cleanup(100);
-#endif
 
 	if (LocaleBase)
 		{
@@ -761,11 +733,7 @@ CONST_STRPTR GetLocString(ULONG MsgId)
 	struct FormatDisk_LocaleInfo li;
 
 	li.li_Catalog = FormatDiskCatalog;
-#ifndef __amigaos4__
 	li.li_LocaleBase = LocaleBase;
-#else
-	li.li_ILocale = ILocale;
-#endif
 
 	return GetFormatDiskString(&li, MsgId);
 }
@@ -924,43 +892,21 @@ BOOL alertIsWriteProtected(CONST_STRPTR devName)
 // Exit from the program, closing any open libraries
 void cleanup(ULONG err)
 {
-#ifdef __amigaos4__
-	if (IDiskfont)
-		DropInterface((struct Interface *)IDiskfont);
-#endif
 	if (DiskfontBase)
 		CloseLibrary((struct Library *) DiskfontBase);
 
-#ifndef __amigaos4__
 	if (UtilityBase)
 		CloseLibrary((struct Library *) UtilityBase);
-#endif
 
-#ifdef __amigaos4__
-	if (IIntuition)
-		DropInterface((struct Interface *)IIntuition);
-#endif
 	if (IntuitionBase!=NULL)
 		CloseLibrary((struct Library *)IntuitionBase);
 
-#ifdef __amigaos4__
-	if (IGraphics)
-		DropInterface((struct Interface *)IGraphics);
-#endif
 	if (GfxBase!=NULL)
 		CloseLibrary((struct Library *)GfxBase);
 
-#ifdef __amigaos4__
-	if (IGadTools)
-		DropInterface((struct Interface *)IGadTools);
-#endif
 	if (GadToolsBase!=NULL)
 		CloseLibrary(GadToolsBase);
 
-#ifdef __amigaos4__
-	if (IIcon)
-		DropInterface((struct Interface *)IIcon);
-#endif
 	if (IconBase!=NULL)
 		CloseLibrary(IconBase);
 
@@ -976,10 +922,6 @@ void cleanup(ULONG err)
 			CloseCatalog(FormatDiskCatalog);
 			FormatDiskCatalog = NULL;
 			}
-#ifdef __amigaos4__
-		if (ILocale)
-			DropInterface((struct Interface *)ILocale);
-#endif
 		CloseLibrary((struct Library *) LocaleBase);
 		LocaleBase = NULL;
 		}
@@ -1081,14 +1023,6 @@ static void BtoCstring(BSTR bstr, STRPTR Buffer, size_t BuffLen)
 {
 	size_t Len;
 
-#ifdef __AROS__
-	// AROS needs special handling because it uses NULL-terminated
-	// strings on some platforms.
-	Len = AROS_BSTR_strlen(bstr);
-	if (Len >= BuffLen)
-		Len = BuffLen  - 2;
-	strncpy(Buffer, AROS_BSTR_ADDR(bstr), Len);
-#else
 	const char *bString = BADDR(bstr);
 
 	*Buffer = '\0';
@@ -1098,7 +1032,6 @@ static void BtoCstring(BSTR bstr, STRPTR Buffer, size_t BuffLen)
 		Len = BuffLen  - 2;
 
 	strncpy(Buffer, bString + 1, Len);
-#endif
 	Buffer[Len] = '\0';
 }
 

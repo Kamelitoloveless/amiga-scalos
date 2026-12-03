@@ -45,25 +45,11 @@ OpenURLBase;
 
 /****************************************************************************/
 
-#ifdef __amigaos4__
- #include <interfaces/openurl.h>
- #ifdef __USE_INLINE__
-  #include <inline4/openurl.h>
- #endif /* __USE_INLINE__ */
- #ifndef CLIB_OPENURL_PROTOS_H
-  #define CLIB_OPENURL_PROTOS_H 1
- #endif /* CLIB_OPENURL_PROTOS_H */
- #ifndef __NOGLOBALIFACE__
-  extern struct OpenURLIFace *IOpenURL;
- #endif /* __NOGLOBALIFACE__ */
-#else /* __amigaos4__ */
  #ifndef CLIB_OPENURL_PROTOS_H
   #include <clib/openurl_protos.h>
  #endif /* CLIB_OPENURL_PROTOS_H */
  #if defined(__GNUC__)
-  #ifdef __AROS__
-    #include <defines/openurl.h>
-  #elif __PPC__
+  #if __PPC__
    #include <ppcinline/openurl.h>
   #else
     #include <inline/openurl.h>
@@ -75,7 +61,6 @@ OpenURLBase;
  #else
   #include <pragmas/openurl_pragmas.h>
  #endif /* __GNUC__ */
-#endif /* __amigaos4__ */
 
 /****************************************************************************/
 

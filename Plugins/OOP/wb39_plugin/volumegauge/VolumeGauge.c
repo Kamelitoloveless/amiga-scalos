@@ -39,9 +39,7 @@
 #include "volumegauge.h"
 
 // aus Amiga.lib
-#if !defined(__amigaos4__) && !defined(__AROS__)
 extern ULONG HookEntry(struct Hook *, Object *, APTR);
-#endif
 
 
 static struct RastPort *NewObtainGIRPort(struct GadgetInfo *gInfo);

@@ -37,16 +37,10 @@
 #define SUPERCLASS MUIC_Area
 
 #define DataTypesBase	(inst->dtbase)
-#ifdef __amigaos4__
-#define IDataTypes	(inst->dtiface)
-#endif
 
 struct DtMCCInstance
 {
 	struct Library *dtbase;
-#ifdef __amigaos4__
-	struct DataTypesIFace *dtiface;
-#endif
 	STRPTR name;
 	APTR dto;
 	struct BitMapHeader *bmhd;
@@ -97,11 +91,6 @@ static ULONG mNew(struct IClass *cl,Object *obj,Msg msg)
 		d1(KPrintF(__FUNC__ "/%ld:  dtbase=%08lx", __LINE__, inst->dtbase));
 		if (NULL == inst->dtbase)
 			break;
-#ifdef __amigaos4__
-		inst->dtiface = (struct DataTypesIFace *)GetInterface(inst->dtbase, "main", 1, NULL);
-		if (NULL == inst->dtiface)
-			break;
-#endif
 		inst->FailIfUnavailable = GetTagData(MUIA_ScaDtpic_FailIfUnavailable, FALSE, ops->ops_AttrList);
 		inst->Tiled = GetTagData(MUIA_ScaDtpic_Tiled, FALSE, ops->ops_AttrList);
 
@@ -161,13 +150,6 @@ static ULONG mDispose(struct IClass *cl,Object *obj,Msg msg)
 
 	d1(kprintf(__FUNC__ "/%ld:  \n", __LINE__));
 
-#ifdef __amigaos4__
-	if (inst->dtiface)
-		{
-		DropInterface((struct Interface *)inst->dtiface);
-		inst->dtiface = NULL;
-		}
-#endif
 	if (inst->dtbase)
 		{
 		CloseLibrary(inst->dtbase);

@@ -102,21 +102,7 @@ M68KFUNC_END
 static char handlername[] = "PM Input Handler";
 ///
 
-#ifdef __AROS__
-AROS_UFH2(struct InputEvent *, myhandler_aros,
- AROS_UFHA(struct InputEvent *, ev, A0),
- AROS_UFHA(struct MsgPort *, port, A1))
-{
-    AROS_USERFUNC_INIT
-    
-    return myhandler(ev, port);
-    
-    AROS_USERFUNC_EXIT
-}
-#define HANDLER_CODE (APTR)AROS_ASMSYMNAME(myhandler_aros)
-#else
 #define HANDLER_CODE (void *)myhandler
-#endif
 
 
 /// Install handler

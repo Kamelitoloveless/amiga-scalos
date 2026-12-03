@@ -40,9 +40,6 @@ static SAVEDS(ULONG) cwbselHookFunc(struct Hook *hook, APTR reserved, struct Ico
 struct Library *WorkbenchBase;
 extern struct ExecBase *SysBase;
 
-#ifdef __amigaos4__
-struct WorkbenchIFace *IWorkbench;
-#endif
 
 struct Hook cwbselHook;
 
@@ -60,11 +57,6 @@ int main()
 	WorkbenchBase = OpenLibrary(WORKBENCH_NAME, 44);
 	if (NULL == WorkbenchBase)
 		return 10;
-#ifdef __amigaos4__
-	IWorkbench = (struct WorkbenchIFace *)GetInterface(WorkbenchBase, "main", 1, NULL);
-	if (NULL == IWorkbench)
-		return 10;
-#endif
 
 //	printf("wt_fDragging = %08lx\n", offsetof(struct extScaWindowTask, wt_fDragging));
 
@@ -239,13 +231,6 @@ int main()
 	printf("MakeWorkbenchObjectVisible(%s) returned %d\n", kName, Result);
 
 	printf("======================================================\n");
-#endif
-#ifdef __amigaos4__
-	if (IWorkbench)
-		{
-		DropInterface((struct Interface *)IWorkbench);
-		IWorkbench = NULL;
-		}
 #endif
 	if (WorkbenchBase)
 		{

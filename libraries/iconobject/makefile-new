@@ -15,16 +15,7 @@ include		config.mk
 # Project Object files
 #
 
-ifeq ($(MACHINE),ppc-amigaos)
-OBJS	:=	$(OBJDIR)/IconObject-aos4.o \
-		$(OBJDIR)/iconobject-aos4-68kstubs.o
-else
-ifeq ($(MACHINE),i386-aros)
-OBJS	:=	$(OBJDIR)/IconObject-aros.o
-else
 OBJS	:=	$(OBJDIR)/IconObject-classic.o
-endif
-endif
 
 OBJS	+=	$(OBJDIR)/IconObject.o
 

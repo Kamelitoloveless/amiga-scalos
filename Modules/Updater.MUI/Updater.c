@@ -195,9 +195,9 @@ static BOOL ErrorMsg(ULONG MsgId, ...);
 static void AddLogMsg(ULONG MsgId, ...);
 static void ParseArguments(void);
 static CURLcode DownloadFile(struct VersionFileHandle *vfh, CONST_STRPTR Filename, ULONG ProgressMin, ULONG ProgressMax);
-#if !defined(__SASC) &&!defined(__MORPHOS__)
+#if !(defined(__SASC))
 size_t stccpy(char *dest, const char *src, size_t MaxLen);
-#endif //!defined(__SASC) &&!defined(__MORPHOS__)
+#endif
 
 //----------------------------------------------------------------------------
 
@@ -223,19 +223,6 @@ extern T_UTILITYBASE __UtilityBase;
 T_UTILITYBASE UtilityBase;
 #endif /* defined(__GNUC__) && defined(M68K) */
 
-#ifdef __amigaos4__
-struct DOSIFace *IDOS;
-struct IntuitionIFace *IIntuition = NULL;
-struct MUIMasterIFace *IMUIMaster = NULL;
-struct ScalosIFace *IScalos = NULL;
-struct SocketIFace *ISocket = NULL;
-struct LocaleIFace *ILocale = NULL;
-struct TimerIFace *ITimer;
-struct UtilityIFace *IUtility;
-struct IconIFace *IIcon = NULL;
-struct AmiSSLMasterIFace *IAmiSSLMaster;
-struct AmiSSLIFace *IAmiSSL;
-#endif
 
 static struct Catalog *FindCatalog;
 
@@ -275,13 +262,7 @@ static ULONG globalImageNr = 0;
 
 static ULONG SelectedCount = 0;
 
-#if defined(__amigaos4__)
-static CONST_STRPTR OsName = "AmigaOS4";
-#elif defined(__MORPHOS__)
-static CONST_STRPTR OsName = "MorphOS";
-#else
 static CONST_STRPTR OsName = "AmigaOS3";
-#endif
 
 static struct Hook AboutHook = {{ NULL, NULL }, HOOKFUNC_DEF(OpenAboutFunc), NULL };
 static struct Hook AboutMUIHook = {{ NULL, NULL }, HOOKFUNC_DEF(OpenAboutMUIFunc), NULL };
@@ -319,11 +300,7 @@ DISPATCHER_PROTO(myComponentsNList);
 
 static struct MUI_CustomClass *myComponentsNListClass;
 
-#ifdef __AROS__
-#define myComponentsNListObject BOOPSIOBJMACRO_START(myComponentsNListClass->mcc_Class)
-#else
 #define myComponentsNListObject NewObject(myComponentsNListClass->mcc_Class, 0
-#endif
 
 static EVP_PKEY *ScalosPubKey;		// Scalos public key for signature verification
 
@@ -977,14 +954,6 @@ static BOOL MyInitAmiSSL(void)
 			}
 #endif
 
-#ifdef __amigaos4__
-		IAmiSSLMaster = (struct AmiSSLMasterIFace *)GetInterface(AmiSSLMasterBase, "main", 1, NULL);
-		if (NULL == IAmiSSLMaster)
-			{
-			ErrMsgID = MSGID_AMISSL_FAIL_AMISSLMASTER_INTERFACE;
-			break;
-			}
-#endif //__amigaos4__
 
 #ifndef STATIC_SSL
 		if (!InitAmiSSLMaster(AMISSL_CURRENT_VERSION, TRUE))
@@ -1001,14 +970,6 @@ static BOOL MyInitAmiSSL(void)
 			}
 #endif
 
-#ifdef __amigaos4__
-		IAmiSSL = (struct AmiSSLIFace *)GetInterface(AmiSSLBase, "main", 1, NULL);
-		if (NULL == IAmiSSL)
-			{
-			ErrMsgID = MSGID_AMISSL_FAIL_AMISSL_INTERFACE;
-			break;
-			}
-#endif //__amigaos4__
 
 #ifndef STATIC_SSL
 		if (0 != InitAmiSSL(AmiSSL_ErrNoPtr, (ULONG) &errno,
@@ -1041,85 +1002,35 @@ static BOOL OpenLibraries(CONST_STRPTR LibName)
 	DOSBase = (struct DosLibrary *) OpenLibrary(LibName, 39);
 	if (NULL == DOSBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IDOS = (struct DOSIFace *)GetInterface((struct Library *)DOSBase, "main", 1, NULL);
-	if (NULL == IDOS)
-		return FALSE;
-#endif //__amigaos4__
 
 	LibName = "utility.library";
 	UtilityBase = (APTR) OpenLibrary(LibName, 39 );
 	if (NULL == UtilityBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IUtility = (APTR) GetInterface((struct Library *)UtilityBase, "main", 1, NULL);
-	if (NULL == IUtility)
-		return FALSE;
-#endif /* __amigaos4__ */
 
 	LibName = "intuition.library";
 	IntuitionBase = (struct IntuitionBase *) OpenLibrary(LibName, 39);
 	if (NULL == IntuitionBase)
 		return FALSE;
-#ifdef __amigaos4__
-	else
-		{
-		IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-		if (NULL == IIntuition)
-			return FALSE;
-		}
-#endif //__amigaos4__
 
 	LibName = MUIMASTER_NAME;
 	MUIMasterBase = OpenLibrary(LibName, MUIMASTER_VMIN-1);
 	if (NULL == MUIMasterBase)
 		return FALSE;
-#ifdef __amigaos4__
-	else
-		{
-		IMUIMaster = (struct MUIMasterIFace *)GetInterface((struct Library *)MUIMasterBase, "main", 1, NULL);
-		if (NULL == IMUIMaster)
-			return FALSE;
-		}
-#endif //__amigaos4__
 
 	LibName = "bsdsocket.library";
 	SocketBase = OpenLibrary(LibName, 0);
 	if (NULL == SocketBase)
 		return FALSE;
-#ifdef __amigaos4__
-	else
-		{
-		ISocket = (struct SocketIFace *)GetInterface(SocketBase, "main", 1, NULL);
-		if (NULL == ISocket)
-			return FALSE;
-		}
-#endif //__amigaos4__
 
 
 	LibName = "scalos.library";
 	ScalosBase = (struct ScalosBase *) OpenLibrary(LibName, 40);
 	if (NULL == ScalosBase)
 		return FALSE;
-#ifdef __amigaos4__
-	else
-		{
-		IScalos = (struct ScalosIFace *)GetInterface((struct Library *)ScalosBase, "main", 1, NULL);
-		if (NULL == IScalos)
-			return FALSE;
-		}
-#endif //__amigaos4__
 
 	LibName = "locale.library";
 	LocaleBase = (T_LOCALEBASE) OpenLibrary(LibName, 39);
-#ifdef __amigaos4__
-	if (NULL != LocaleBase)
-		{
-		ILocale = (struct LocaleIFace *)GetInterface((struct Library *)LocaleBase, "main", 1, NULL);
-		if (NULL == ILocale)
-			return FALSE;
-		}
-#endif //__amigaos4__
 
 	TimerPort = CreateMsgPort();
 	TimerIO = (T_TIMEREQUEST *)CreateIORequest(TimerPort, sizeof(T_TIMEREQUEST));
@@ -1131,21 +1042,11 @@ static BOOL OpenLibraries(CONST_STRPTR LibName)
 	TimerBase = (T_TIMERBASE) TimerIO->tr_node.io_Device;
 	if (NULL == TimerBase)
 		return FALSE;
-#ifdef __amigaos4__
-	ITimer = (struct TimerIFace *)GetInterface((struct Library *)TimerBase, "main", 1, NULL);
-	if (NULL == ITimer)
-		return FALSE;
-#endif //__amigaos4__
 
 	LibName = "icon.library";
 	IconBase = OpenLibrary(LibName, 39);
 	if (NULL == IconBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IIcon = (struct IconIFace *)GetInterface(IconBase, "main", 1, NULL);
-	if (NULL == IIcon)
-		return FALSE;
-#endif //__amigaos4__
 
 	return TRUE;
 }
@@ -1154,13 +1055,6 @@ static BOOL OpenLibraries(CONST_STRPTR LibName)
 
 static void CloseLibraries(void)
 {
-#ifdef __amigaos4__
-	if (IIcon)
-		{
-		DropInterface((struct Interface *)IIcon);
-		IIcon = NULL;
-		}
-#endif
 	if (IconBase)
 		{
 		CloseLibrary(IconBase);
@@ -1170,25 +1064,12 @@ static void CloseLibraries(void)
 #ifndef STATIC_SSL
 	if (AmiSSLBase)
 		{
-#ifdef __amigaos4__
-		if (IAmiSSL)
-			{
-			CleanupAmiSSL(TAG_DONE);
-			DropInterface((struct Interface *)IAmiSSL);
-			IAmiSSL = NULL;
-			}
-#else //__amigaos4__
 		CleanupAmiSSL(TAG_END);
-#endif //__amigaos4__
 
 		CloseAmiSSL();
 		AmiSSLBase = NULL;
 		}
 
-#ifdef __amigaos4__
-	DropInterface((struct Interface *)IAmiSSLMaster);
-	IAmiSSLMaster = NULL;
-#endif //__amigaos4__
 
 	CloseLibrary(AmiSSLMasterBase);
 	AmiSSLMasterBase = NULL;
@@ -1196,9 +1077,6 @@ static void CloseLibraries(void)
 
 	if (TimerIO)
 		{
-#ifdef __amigaos4__
-		DropInterface((struct Interface *)ITimer);
-#endif
 		CloseDevice(&TimerIO->tr_node);
 		DeleteIORequest(&TimerIO->tr_node);
 
@@ -1210,13 +1088,6 @@ static void CloseLibraries(void)
 		DeleteMsgPort(TimerPort);
 		TimerPort = NULL;
 		}
-#ifdef __amigaos4__
-	if (IDOS)
-		{
-		DropInterface((struct Interface *)IDOS);
-		IDOS = NULL;
-		}
-#endif //__amigaos4__
 	if (DOSBase)
 		{
 		CloseLibrary((struct Library *) DOSBase);
@@ -1229,73 +1100,31 @@ static void CloseLibraries(void)
 			CloseCatalog(FindCatalog);
 			FindCatalog = NULL;
 			}
-#ifdef __amigaos4__
-		if (ILocale)
-			{
-			DropInterface((struct Interface *)ILocale);
-			ILocale = NULL;
-			}
-#endif
 		CloseLibrary((struct Library *) LocaleBase);
 		LocaleBase = NULL;
 		}
 
-#ifdef __amigaos4__
-	if (ISocket)
-		{
-		DropInterface((struct Interface *)ISocket);
-		ISocket	= NULL;
-		}
-#endif
 	if (SocketBase)
 		{
 		CloseLibrary((struct Library *) SocketBase);
 		SocketBase = NULL;
 		}
 
-#ifdef __amigaos4__
-	if (IScalos)
-		{
-		DropInterface((struct Interface *)IScalos);
-		IScalos = NULL;
-		}
-#endif
 	if (ScalosBase)
 		{
 		CloseLibrary((struct Library *) ScalosBase);
 		ScalosBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IMUIMaster)
-		{
-		DropInterface((struct Interface *)IMUIMaster);
-		IMUIMaster = NULL;
-		}
-#endif
 	if (MUIMasterBase)
 		{
 		CloseLibrary(MUIMasterBase);
 		MUIMasterBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *)IIntuition);
-		IIntuition = NULL;
-		}
-#endif
 	if (IntuitionBase)
 		{
 		CloseLibrary((struct Library *) IntuitionBase);
 		IntuitionBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IUtility)
-		{
-		DropInterface((struct Interface *)IUtility);
-		IUtility = NULL;
-		}
-#endif /* __amigaos4__ */
 	if (UtilityBase)
 		{
 		CloseLibrary((struct Library *) UtilityBase);
@@ -1310,11 +1139,7 @@ static STRPTR GetLocString(ULONG MsgId)
 	struct Updater_LocaleInfo li;
 
 	li.li_Catalog = FindCatalog;  
-#ifndef __amigaos4__
 	li.li_LocaleBase = LocaleBase;
-#else
-	li.li_ILocale = ILocale;
-#endif
 
 	return (STRPTR)GetUpdaterString(&li, MsgId);
 }
@@ -2703,22 +2528,18 @@ static void UpdateSelectedCount(void)
 
 //----------------------------------------------------------------------------
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
 int select(int nfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
 	struct timeval *timeout)
 {
 	return (int) WaitSelect(nfds, readfds, writefds, exceptfds, timeout, NULL);
 }
-#endif
 
 //----------------------------------------------------------------------------
 
-#if !defined(__amigaos4__)
 int __wrap_ioctl(int s, int cmd, char *arg)
 {
 	return IoctlSocket(s, cmd, arg);
 }
-#endif
 
 //----------------------------------------------------------------------------
 
@@ -3411,7 +3232,7 @@ static CURLcode DownloadFile(struct VersionFileHandle *vfh, CONST_STRPTR Filenam
 
 //----------------------------------------------------------------------------
 
-#if !defined(__SASC) &&!defined(__MORPHOS__)
+#if !(defined(__SASC))
 // Replacement for SAS/C library functions
 
 size_t stccpy(char *dest, const char *src, size_t MaxLen)
@@ -3430,6 +3251,6 @@ size_t stccpy(char *dest, const char *src, size_t MaxLen)
 	return Count;
 }
 
-#endif //!defined(__SASC) &&!defined(__MORPHOS__)
+#endif
 
 //----------------------------------------------------------------------------

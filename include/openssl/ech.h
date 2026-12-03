@@ -93,13 +93,8 @@ int OSSL_ECHSTORE_new_config_amiga(OSSL_ECHSTORE *es,
 #endif
 
 #if defined(OPENSSL_SYS_AMIGA) && !defined(AMISSL_COMPILE)
-# if defined(__amigaos4__) && !defined(__USE_INLINE__)
-#  define OSSL_ECHSTORE_new_config(es,echversion,max_name_length,public_name,suite) \
-     IAmiSSL->OSSL_ECHSTORE_new_config_amiga(es,echversion,max_name_length,public_name,&(suite))
-# else
 #  define OSSL_ECHSTORE_new_config(es,echversion,max_name_length,public_name,suite) \
      OSSL_ECHSTORE_new_config_amiga(es,echversion,max_name_length,public_name,&(suite))
-# endif
 #else
 int OSSL_ECHSTORE_new_config(OSSL_ECHSTORE *es,
     uint16_t echversion, uint8_t max_name_length,

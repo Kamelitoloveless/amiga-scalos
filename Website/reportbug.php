@@ -54,8 +54,6 @@ model, any add-on cards etc. Click the &quot;Report Bug&quot; button to send us 
         <td valign="top"><div class="cell">
 	  <select name="os">
 	    <option label="AmigaOS 3.x">AmigaOS 3.x/68K</option>
-	    <option label="AmigaOS4">AmigaOS4</option>
-	    <option label="MorphOS">MorphOS</option>
           </select>
         </div></td>
       </tr>
@@ -69,7 +67,6 @@ model, any add-on cards etc. Click the &quot;Report Bug&quot; button to send us 
             <option label="060">060</option>
             <option label="68K Emulation">68K Emulation</option>
             <option label="UAE (020)">UAE (020)</option>
-	    <option label="PPC">PowerPC</option>
           </select>
         </div></td>
       </tr>

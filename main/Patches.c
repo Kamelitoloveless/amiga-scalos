@@ -56,31 +56,6 @@
 
 // local data structures
 
-#if defined(__MORPHOS__)
-// Extended DiskObject structure
-#define OWN_MAGIC 0x466f4164
-
-struct OwnDiskObject
-	{
-	struct DiskObject diskobj;
-	struct FreeList *fl;       /* this is safe for WB 3.1 */
-	/* start of additions */
-	ULONG ownmagic;
-	APTR ownptr;
-	APTR png_context;
-	ULONG ttnum;
-	ULONG ttcur;
-	STRPTR path;
-	APTR glowchunk;
-	ULONG glowsize;
-	struct BitMap *pngimage;
-	ULONG pngimage_width;
-	ULONG pngimage_height;
-	};
-
-#define ISOWN(x) (((struct OwnDiskObject *)x)->ownmagic == OWN_MAGIC && ((struct OwnDiskObject *)x)->ownptr == x)
-
-#endif /* __MORPHOS__ */
 
 
 struct DosOpenInfo
@@ -115,33 +90,6 @@ static void PatchAsyncWBUndoCreateDir(CONST_STRPTR name);
 
 // public data items
 
-#ifdef __AROS__
-
-#ifdef TEST_OPENWINDOWTAGLIST
-struct Window * (*OldOpenWindowTagList) ();
-#endif /* TEST_OPENWINDOWTAGLIST */
-ULONG (*OldCloseWB) ();
-ULONG (*OldOpenWB) ();
-ULONG (*OldRemoveAppIcon) ();
-BOOL (*OldRemoveAppWindow) ();
-BOOL (*OldRemoveAppMenuItem) ();
-struct Screen * (*OldOpenScreenTagList) ();
-void (*OldUpdateWorkbench) ();
-APTR OldAddAppIconA;
-APTR OldAddAppWindowA;
-APTR OldAppAppMenuItemA;
-APTR OldSetBackFill;
-APTR OldWBInfo;
-BOOL (*OldPutDiskObject) ();
-BOOL (*OldDeleteDiskObject) ();
-BOOL (*OldPutIconTagList) ();
-ULONG (*OldDeleteFile) ();
-ULONG (*OldRename) ();
-BPTR (*OldOpen) ();
-ULONG (*OldClose) ();
-BPTR (*OldCreateDir) ();
-
-#else
 
 #ifdef TEST_OPENWINDOWTAGLIST
 LIBFUNC_P3_DPROTO(struct Window *, (*OldOpenWindowTagList),
@@ -211,7 +159,6 @@ LIBFUNC_P2_DPROTO(BPTR, (*OldCreateDir),
 //LIBFUNC_P1_DPROTO(CONST_STRPTR, (*OldwbPrivate2),
 //	D0, ULONG, StringID);
 
-#endif
 
 //----------------------------------------------------------------------------
 
@@ -314,12 +261,7 @@ LIBFUNC_P1(LONG, sca_CloseWorkBench,
 
 		d1(KPrintF("%s/%s/%ld: OldCloseWB=%08lx\n", __FILE__, __FUNC__, __LINE__, OldCloseWB));
 
-#ifdef __AROS__
-		Success = AROS_CALL0(LONG, (*OldCloseWB),
-				     struct IntuitionBase *, iBase);
-#else
 		Success = CALLLIBFUNC_P1((*OldCloseWB), A6, iBase);
-#endif
 		} while (0);
 
 	d1(KPrintF("%s/%s/%ld: Success=%ld\n", __FILE__, __FUNC__, __LINE__, Success));
@@ -350,12 +292,7 @@ LIBFUNC_P1(LONG, sca_OpenWorkBench,
 			break;
 			}
 
-#ifdef __AROS__
-		Success = AROS_CALL0(IPTR, (*OldOpenWB),
-				     struct IntuitionBase *, iBase);
-#else
 		Success = CALLLIBFUNC_P1((*OldOpenWB), A6, iBase);
-#endif
 		if (!Success)
 			break;
 
@@ -405,22 +342,6 @@ static LONG ReOpenScalos(void)
 		if (GuiGFXBase && NULL == PenShareMap)
 			PenShareMap = CreatePenShareMapA(NULL);
 
-#if defined(__MORPHOS__)
-#if defined(SA_OpacitySupport)
-		if (IntuitionBase->LibNode.lib_Version >= 51)
-			{
-			LONG attr;
-
-			GetAttr(SA_OpacitySupport, iInfos.xii_iinfos.ii_Screen, &attr);
-			d1(KPrintF("%s/%s/%ld: SA_OpacitySupport=%ld\n", __FILE__, __FUNC__, __LINE__, attr));
-			iInfos.xii_Layers3D = attr > SAOS_OpacitySupport_OnOff;
-			}
-		else
-#endif //defined(SA_OpacitySupport)
-			{
-			iInfos.xii_Layers3D = NULL != FindTask("« LayerInfoTask »");
-			}
-#endif //defined(__MORPHOS__)
 
 		ReplyPort = CreateMsgPort();
 		if (NULL == ReplyPort)
@@ -519,46 +440,6 @@ LIBFUNC_P8(struct AppIcon *, sca_AddAppIconA,
 
 		if (NULL == IconObj)
 			{
-#if defined(__MORPHOS__)
-			d1(KPrintF("%s/%s/%ld: DiskObj=%08lx\n", __FILE__, __FUNC__, __LINE__, DiskObj));
-			if (ISOWN(DiskObj))
-				{
-				struct OwnDiskObject *odo = (struct OwnDiskObject *) DiskObj;
-
-				d1(KPrintF("%s/%s/%ld: odo=%08lx  path=<%s>\n", __FILE__, __FUNC__, __LINE__, odo, odo->path));
-
-				if (odo->path)
-					{
-					STRPTR PathCopy = AllocCopyString(odo->path);
-
-					if (PathCopy)
-						{
-						ULONG pos = IsIconName(PathCopy);
-
-						d1(KPrintF("%s/%s/%ld: PathCopy=<%s>  pos=%08lx\n", __FILE__, __FUNC__, __LINE__, PathCopy, pos));
-
-						if (0 != pos && ~0 != pos)
-							{
-							// remove ".info" extension
-							STRPTR ppos = (STRPTR) pos;
-							*ppos = '\0';
-							}
-
-						d1(KPrintF("%s/%s/%ld: PathCopy=<%s>\n", __FILE__, __FUNC__, __LINE__, PathCopy));
-
-						IconObj = NewIconObjectTags(PathCopy,
-							IDTA_SupportedIconTypes, CurrentPrefs.pref_SupportedIconTypes,
-							IDTA_SizeConstraints, (ULONG) &CurrentPrefs.pref_IconSizeConstraints,
-							IDTA_ScalePercentage, CurrentPrefs.pref_IconScaleFactor,
-							IDTA_SizeConstraints, (ULONG) &iInfos.xii_iinfos.ii_AppWindowStruct->ws_IconSizeConstraints,
-							IDTA_ScalePercentage, iInfos.xii_iinfos.ii_AppWindowStruct->ws_IconScaleFactor,
-							TAG_END);
-
-						FreeCopyString(PathCopy);
-						}
-					}
-				}
-#endif /* __MORPHOS__ */
 
 			if (NULL == TagList || !GetTagData(WBAPPICONA_PropagatePosition, 0, TagList))
 				{
@@ -748,9 +629,6 @@ static struct DiskObject *CloneDiskObject(const struct DiskObject *origDiskObj)
 		d1(kprintf("%s/%s/%ld: NewDiskObj=%08lx\n", __FILE__, __FUNC__, __LINE__, NewDiskObj));
 		if (NewDiskObj)
 			{
-#if defined(__MORPHOS__)
-			*NewDiskObj = *origDiskObj;
-#endif /* __MORPHOS__ */
 
 			NewDiskObj->do_Gadget.Width = origDiskObj->do_Gadget.Width;
 			NewDiskObj->do_Gadget.Height = origDiskObj->do_Gadget.Height;
@@ -894,13 +772,7 @@ LIBFUNC_P2(ULONG, sca_RemoveAppIcon,
 
 	if (NULL == AppObj || 0 == TypeOfMem(appIcon) || ID_SC != AppObj->appo_Kennung)
 		{
-#ifdef __AROS__
-		return AROS_CALL1(BOOL, (*OldRemoveAppIcon),
-				  AROS_LDA(struct AppIcon *, appIcon, A0),
-				  struct Library *, wbBase);
-#else
 		return CALLLIBFUNC_P2((*OldRemoveAppIcon), A0, appIcon, A6, wbBase);
-#endif
 		}
 
 	TagList = AppObj->appo_TagList;
@@ -960,13 +832,7 @@ LIBFUNC_P2(BOOL, sca_RemoveAppWindow,
 	d1(KPrintF("%s/%s/%ld: aw=%08lx\n", __FILE__, __FUNC__, __LINE__, aw));
 
 	if (NULL == aw || 0 == TypeOfMem(aw) || ID_SC != appo->appo_Kennung)
-#ifdef __AROS__
-		return AROS_CALL1(BOOL, (*OldRemoveAppWindow),
-				  AROS_LDA(struct AppWindow *, aw, A0),
-				  struct Library *, wbBase);
-#else
 		return (BOOL) CALLLIBFUNC_P2((*OldRemoveAppWindow), A0, aw, A6, wbBase);
-#endif
 
 	CloseLibrary(&ScalosBase->scb_LibNode);
 
@@ -1007,13 +873,7 @@ LIBFUNC_P2(BOOL, sca_RemoveAppMenuItem,
 	d1(KPrintF("%s/%s/%ld: ami=%08lx\n", __FILE__, __FUNC__, __LINE__, ami));
 
 	if (NULL == ami || 0 == TypeOfMem(ami) || ID_SC != appo->appo_Kennung)
-#if __AROS__
-		return AROS_CALL1(BOOL, (*OldRemoveAppMenuItem),
-				  AROS_LDA(struct AppMenuItem *, ami, A0),
-				  struct Library *, wbBase);
-#else
 		return (BOOL) CALLLIBFUNC_P2((*OldRemoveAppMenuItem), A0, ami, A6, wbBase);
-#endif
 
 	CloseLibrary(&ScalosBase->scb_LibNode);
 
@@ -1219,9 +1079,6 @@ LIBFUNC_P3(struct Window *, sca_OpenWindowTagList,
 		case WA_ExtraGadgetsStartID:
 			d1(KPrintF("%s/%s/%ld: WA_ExtraGadgetsStartID  data=%08lx\n", __FILE__, __FUNC__, __LINE__, ti->ti_Data));
 			break;
-		case WA_ExtraGadget_Iconify:
-			d1(KPrintF("%s/%s/%ld: WA_ExtraGadget_Iconify  data=%08lx\n", __FILE__, __FUNC__, __LINE__, ti->ti_Data));
-			break;
 		case WA_ExtraGadget_Lock:
 			d1(KPrintF("%s/%s/%ld: WA_ExtraGadget_Lock  data=%08lx\n", __FILE__, __FUNC__, __LINE__, ti->ti_Data));
 			break;
@@ -1318,17 +1175,10 @@ LIBFUNC_P3(struct Window *, sca_OpenWindowTagList,
 		}
 */
 
-#ifdef __AROS__
-	Win = AROS_CALL2(struct Window *, (*OldOpenWindowTagList),
-			 AROS_LDA(struct NewWindow *, newWin, A0),
-			 AROS_LDA(struct TagItem   *, TagList, A1),
-			 struct IntuitionBase *, iBase);
-#else
 	Win = (struct Window *) CALLLIBFUNC_P3((*OldOpenWindowTagList),
 		A0, newWin,
 		A1, TagList,
                 A6, iBase);
-#endif
 
 	d1(KPrintF("%s/%s/%ld: >>> Window=%08lx\n", __FILE__, __FUNC__, __LINE__, Win));
 	if (Win)
@@ -1430,17 +1280,10 @@ LIBFUNC_P3(struct Screen *, sca_OpenScreenTagList,
 
 			ti[nTag].ti_Tag = TAG_END;
 
-#ifdef __AROS__
-			Scr = AROS_CALL2(struct Screen *, (*OldOpenScreenTagList),
-					 AROS_LDA(struct NewScreen *, newScr, A0),
-					 AROS_LDA(struct TagItem   *, ti, A1),
-					 struct IntuitionBase *, iBase);
-#else
 			Scr = (struct Screen *) CALLLIBFUNC_P3((*OldOpenScreenTagList),
 				A0, newScr,
 				A1, ti,
 	                        A6, iBase);
-#endif
 
 			if (Scr && PalettePrefs.pal_ScreenColorList)
 				{
@@ -1462,17 +1305,10 @@ LIBFUNC_P3(struct Screen *, sca_OpenScreenTagList,
 		}
 	else
 		{
-#ifdef __AROS__
-		Scr = AROS_CALL2(struct Screen *, (*OldOpenScreenTagList),
-				 AROS_LDA(struct NewScreen *, newScr, A0),
-				 AROS_LDA(struct TagItem   *, TagList, A1),
-				 struct IntuitionBase *, iBase);
-#else
 		Scr = (struct Screen *) CALLLIBFUNC_P3((*OldOpenScreenTagList),
 			A0, newScr,
 			A1, TagList,
                         A6, iBase);
-#endif
 		}
 
 	d1(KPrintF("%s/%s/%ld: Scr=%08lx\n", __FILE__, __FUNC__, __LINE__, Scr));
@@ -1586,15 +1422,8 @@ LIBFUNC_P3(BOOL, sca_PutDiskObject,
 	A1, const struct DiskObject *, diskObj,
 	A6, struct Library *, IconBase)
 {
-#ifdef __AROS__
-	BOOL Success = AROS_CALL2(BOOL, (*OldPutDiskObject),
-				  AROS_LDA(CONST_STRPTR,        Name, A0),
-				  AROS_LDA(struct DiskObject *, diskObj, A1),
-				  struct Library *, IconBase);
-#else
 	BOOL Success = CALLLIBFUNC_P3((*OldPutDiskObject),
 		A0, Name, A1, diskObj, A6, IconBase);
-#endif
 
 	d1(KPrintF("%s/%s/%ld: Success=%ld\n", __FILE__, __FUNC__, __LINE__, Success));
 
@@ -1614,14 +1443,8 @@ LIBFUNC_P2(BOOL, sca_DeleteDiskObject,
 	A0, CONST_STRPTR, Name,
 	A6, struct Library *, IconBase)
 {
-#ifdef __AROS__
-	BOOL Success = AROS_CALL1(BOOL, (*OldDeleteDiskObject),
-				  AROS_LDA(UBYTE *, Name, A0),
-				  struct Library *, IconBase);
-#else
 	BOOL Success = CALLLIBFUNC_P2((*OldDeleteDiskObject),
 		A0, Name, A6, IconBase);
-#endif
 
 	d1(KPrintF("%s/%s/%ld: Success=%ld\n", __FILE__, __FUNC__, __LINE__, Success));
 
@@ -1645,16 +1468,8 @@ LIBFUNC_P4(BOOL, sca_PutIconTagList,
 	A6, struct Library *, IconBase)
 {
 	//ULONG NotifyWB;
-#ifdef __AROS__
-	BOOL Success = AROS_CALL3(BOOL, (*OldPutIconTagList),
-				  AROS_LDA(CONST_STRPTR,        Name, A0),
-				  AROS_LDA(struct DiskObject *, diskObj, A1),
-				  AROS_LDA(struct TagItem *,    tags, A2),
-				  struct Library *, IconBase);
-#else
 	BOOL Success = CALLLIBFUNC_P4((*OldPutIconTagList),
 		A0, Name, A1, diskObj, A2, tags, A6, IconBase);
-#endif
 
 	//NotifyWB = GetTagData(ICONPUTA_NotifyWorkbench, FALSE, tags);
 
@@ -1726,14 +1541,8 @@ LIBFUNC_P2(ULONG, sca_DeleteFile,
 
 	d1(KPrintF("%s/%s/%ld: START Name=<%s>  Task=<%s>\n", __FILE__, __FUNC__, __LINE__, Name, FindTask(NULL)->tc_Node.ln_Name));
 
-#ifdef __AROS__
-	Success = AROS_CALL1(BOOL, (*OldDeleteFile),
-			     AROS_LDA(CONST_STRPTR, Name, D1),
-			     struct DosLibrary *, DOSBase);
-#else
 	Success = CALLLIBFUNC_P2((*OldDeleteFile),
 		D1, Name, A6, DOSBase);
-#endif
 
 	if (Success)
 		{
@@ -1805,15 +1614,8 @@ LIBFUNC_P3(ULONG, sca_Rename,
 
 	d1(kprintf("%s/%s/%ld: in=%08lx  fLock=%08lx\n", __FILE__, __FUNC__, __LINE__, in, fLock));
 
-#ifdef __AROS__
-	Success = AROS_CALL2(LONG, (*OldRename),
-			     AROS_LDA(CONST_STRPTR, oldName, D1),
-			     AROS_LDA(CONST_STRPTR, newName, D2),
-			     struct DosLibrary *, DOSBase);
-#else
 	Success = CALLLIBFUNC_P3((*OldRename),
 		D1, oldName, D2, newName, A6, DOSBase);
-#endif
 
 	if (Success)
 		{
@@ -1941,16 +1743,9 @@ LIBFUNC_P3(BPTR, sca_Open,
 	T_ExamineData *fib = NULL;
 	struct DosOpenInfo *doi;
 
-#ifdef __AROS__
-	file = AROS_CALL2(BPTR, (*OldOpen),
-			  AROS_LDA(CONST_STRPTR, name,       D1),
-			  AROS_LDA(LONG,         accessMode, D2),
-			  struct DosLibrary *, DOSBase);
-#else
 	file = CALLLIBFUNC_P3((*OldOpen),
 		D1, name, D2, accessMode,
                 A6, DOSBase);
-#endif
 
 	d1(KPrintF("%s/%s/%ld: file=%08lx  name=<%s>  accessMode=%ld\n", __FILE__, __FUNC__, __LINE__, file, name, accessMode));
 #if 1
@@ -2109,14 +1904,8 @@ LIBFUNC_P2(ULONG, sca_Close,
 		}
 #endif
 
-#ifdef __AROS__
-	Success = AROS_CALL1(BOOL, (*OldClose),
-			     AROS_LDA(BPTR, file, D1),
-			     struct DosLibrary *, DOSBase);
-#else
 	Success = CALLLIBFUNC_P2((*OldClose),
 		D1, file, A6, DOSBase);
-#endif
 
 #if 1
 	ScalosExamineEnd(&fib);
@@ -2152,14 +1941,8 @@ LIBFUNC_P2(BPTR, sca_CreateDir,
 
 	PatchAsyncWBUndoCreateDir(name);
 
-#ifdef __AROS__
-	lock = AROS_CALL1(BPTR, (*OldCreateDir),
-			  AROS_LDA(CONST_STRPTR, name, D1),
-			  struct DosLibrary *, DOSBase);
-#else
 	lock = CALLLIBFUNC_P2((*OldCreateDir),
 		D1, name, A6, DOSBase);
-#endif
 
 	if (BNULL != lock)
 		{

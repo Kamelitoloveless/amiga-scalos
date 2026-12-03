@@ -72,9 +72,6 @@ static BOOL IconsOverlap(const struct ScaIconNode *in1, const struct ScaIconNode
 
 
 struct Library *PreferencesBase = NULL;
-#ifdef __amigaos4__
-struct PreferencesIFace *IPreferences = NULL;
-#endif
 
 ULONG MenuOpenParentWindow(struct ScaWindowStruct *swi)
 {
@@ -331,14 +328,6 @@ BOOL ReadScalosPrefs(void)
 	PreferencesBase = OpenLibrary("preferences.library", 39);
 	if (NULL == PreferencesBase)
 		return FALSE;
-#ifdef __amigaos4__
-	IPreferences = (struct PreferencesIFace *)GetInterface((struct Library *)PreferencesBase, "main", 1, NULL);
-	if (NULL == IPreferences)
-		{
-		CloseLibrary(PreferencesBase);
-		return FALSE;
-		}
-#endif
 
 	d1(kprintf(__FUNC__ "/%ld\n", __LINE__));
 
@@ -365,9 +354,6 @@ BOOL ReadScalosPrefs(void)
 		FreePrefsHandle(PrefsHandle);
 		}
 
-#ifdef __amigaos4__
-	DropInterface((struct Interface *)IPreferences);
-#endif
 	CloseLibrary(PreferencesBase);
 
 	if (ScalosBase->scb_LibNode.lib_Version >= 39 && ScalosBase->scb_LibNode.lib_Revision >= 234)

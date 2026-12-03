@@ -48,13 +48,8 @@
 
 // local data definitions
 
-#if defined(__MORPHOS__)
-#define	TITLEBAR_ON	FALSE
-#define	TITLEBAR_OFF	TRUE
-#else
 #define	TITLEBAR_ON	TRUE
 #define	TITLEBAR_OFF	FALSE
-#endif
 
 //----------------------------------------------------------------------------
 

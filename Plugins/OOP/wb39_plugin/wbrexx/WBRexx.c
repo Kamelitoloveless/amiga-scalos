@@ -36,9 +36,6 @@
 
 #include "wbrexx.h"
 
-#ifdef __amigaos4__
-#define SetRexxVar(msg, var, val, len) SetRexxVarFromMsg((var), (val), (msg))
-#endif
 
 /****************************************************************************/
 
@@ -69,9 +66,6 @@ extern struct Library *CxBase;
 // To be initialized by this module
 T_REXXSYSBASE RexxSysBase;
 
-#ifdef __amigaos4__
-struct RexxSysIFace *IRexxSys;
-#endif
 
 LONG LastError = RETURN_OK;		// will be returned by APPLICATION.LASTERROR
 
@@ -1437,13 +1431,6 @@ static SAVEDS(void) WBRexxProcess(void)
 
 	DeleteRexxParseData(&LocalData.ParseData);
 
-#ifdef __amigaos4__
-	if (IRexxSys)
-		{
-		DropInterface((struct Interface *)IRexxSys);
-		IRexxSys = NULL;
-		}
-#endif
 	if (RexxSysBase)
 		{
 		CloseLibrary((struct Library *) RexxSysBase);
@@ -1503,15 +1490,6 @@ static int WBRexxProcessInit(struct LocalData *LocalData)
 
 		return(RETURN_FAIL);
 		}
-#ifdef __amigaos4__
-	IRexxSys = (struct RexxSysIFace *)GetInterface((struct Library *)RexxSysBase, "main", 1, NULL);
-	if (NULL == IRexxSys)
-		{
-//		Printf("Could not get RexxSys' OS4 Interface");
-
-		return(RETURN_FAIL);
-		}
-#endif
 
 		/* Create the command parser data. */
 
@@ -1522,10 +1500,6 @@ static int WBRexxProcessInit(struct LocalData *LocalData)
 		{
 //		Printf("Error creating rexx parse data.\n");
 
-#ifdef __amigaos4__
-		DropInterface((struct Interface *)IRexxSys);
-		IRexxSys = NULL;
-#endif
 		CloseLibrary((struct Library *) RexxSysBase);
 		RexxSysBase = NULL;
 
@@ -1543,10 +1517,6 @@ static int WBRexxProcessInit(struct LocalData *LocalData)
 
 		DeleteRexxParseData(&LocalData->ParseData);
 
-#ifdef __amigaos4__
-		DropInterface((struct Interface *)IRexxSys);
-		IRexxSys = NULL;
-#endif
 		CloseLibrary((struct Library *) RexxSysBase);
 		RexxSysBase = NULL;
 

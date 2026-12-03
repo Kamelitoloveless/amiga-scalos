@@ -98,20 +98,10 @@ struct LibListEntry
 	struct Library **lle_LibBase;
 	WORD lle_LibVersion;
 	ULONG lle_Flags;
-#ifdef __amigaos4__
-	CONST_STRPTR lle_IFaceName;
-	struct Interface **lle_IFace;
-	WORD lle_IFaceVersion;
-#endif
 	};
 
-#ifdef __amigaos4__
-#define LLE(libname, baseptr, version, flags, ifacename, ifaceptr, ifaceversion) \
-	{libname, baseptr, version, flags, ifacename, ifaceptr, ifaceversion}
-#else
 #define LLE(libname, baseptr, version, flags, ifacename, ifaceptr, ifaceversion) \
 	{libname, baseptr, version, flags}
-#endif
 
 // Values in lle_Flags
 #define	LLEFLAGF_Optional	0x00000001
@@ -148,7 +138,6 @@ static void ScalosMain(LONG *ArgArray);
 
 T_CONSOLEDEVICE	ConsoleDevice;
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
 #ifdef __GNUC__
 // Options for libnix
 char *__procname = "Workbench";
@@ -165,9 +154,8 @@ long __stack = 16384;				// Amount of stack space our task needs
 char *__procname = "Workbench";			// The name of the task to create        
 long __priority = 5;				// The priority to run us at
 #endif
-#endif // !__amigaos4__
 
-#if defined(__GNUC__) && !defined(__AROS__)
+#if defined(__GNUC__)
 struct ExecBase *SysBase;
 #endif
 
@@ -211,36 +199,6 @@ struct Library *TTEngineBase;
 struct Library *SQLite3Base;
 struct ScalosGfxBase *ScalosGfxBase;
 
-#ifdef __amigaos4__
-// Library interfaces
-struct AslIFace *IAsl;
-struct CommoditiesIFace *ICommodities;
-struct ConsoleIFace *IConsole;
-struct CyberGfxIFace *ICyberGfx;
-struct DataTypesIFace *IDataTypes;
-struct DiskfontIFace *IDiskfont;
-struct DOSIFace *IDOS;
-struct GraphicsIFace *IGraphics;
-struct GuiGFXIFace *IGuiGFX;
-struct GadToolsIFace *IGadTools;
-struct IconIFace *IIcon;
-struct IconobjectIFace *IIconobject;
-struct IFFParseIFace *IIFFParse;
-struct IntuitionIFace *IIntuition;
-struct LayersIFace *ILayers;
-struct LocaleIFace *ILocale;
-struct PopupMenuIFace *IPopupMenu;
-struct PreferencesIFace *IPreferences;
-struct RexxSysIFace *IRexxSys;
-struct ScalosIFace *IScalos;
-struct ScalosGfxIFace *IScalosGfx;
-struct TimerIFace *ITimer;
-struct WorkbenchIFace *IWorkbench;
-struct UtilityIFace *IUtility;
-//struct Library *ITitlebarImage;
-struct TTEngineIFace *ITTEngine;
-struct SQLite3Interface *ISQLite3;
-#endif
 
 //----------------------------------------------------------------------------
 
@@ -396,9 +354,6 @@ static BOOL ReadDiskPluginData(struct PluginClass *plugDef)
 ///
 	BOOL Success = FALSE;
 	struct ScaOOPPluginBase *ScalosPluginBase;
-#ifdef __amigaos4__
-	struct ScalosPluginIFace *IScalosPlugin = NULL;
-#endif
 	const struct ScaClassInfo *ci;
 
 	d1(KPrintF("%s/%s/%ld: Plugin FileName=<%s>\n", __FILE__, __FUNC__, __LINE__, plugDef->plug_filename));
@@ -407,10 +362,6 @@ static BOOL ReadDiskPluginData(struct PluginClass *plugDef)
 		fInitializingPlugins = TRUE;
 
 		ScalosPluginBase = (struct ScaOOPPluginBase *) OpenLibrary(plugDef->plug_filename, 0);
-#ifdef __amigaos4__
-		if (NULL != ScalosPluginBase)
-			IScalosPlugin = (struct ScalosPluginIFace *) GetInterface((struct Library *)ScalosPluginBase, "main", 1, NULL);
-#endif
 
 		d1(KPrintF("%s/%s/%ld: ScalosPluginBase=%08lx\n", __FILE__, __FUNC__, __LINE__, ScalosPluginBase));
 		if (NULL == ScalosPluginBase)
@@ -462,10 +413,6 @@ static BOOL ReadDiskPluginData(struct PluginClass *plugDef)
 
 	if (ScalosPluginBase)
 		{
-#ifdef __amigaos4__
-		if (IScalosPlugin)
-			DropInterface((struct Interface *)IScalosPlugin);
-#endif
 		CloseLibrary((struct Library *) ScalosPluginBase);
 		}
 
@@ -512,15 +459,6 @@ static BOOL OpenConsoleDevice(void)
 		return FALSE;
 
 	ConsoleDevice = (T_CONSOLEDEVICE) ioConsole->io_Device;
-#ifdef __amigaos4__
-	IConsole = (struct ConsoleIFace *)GetInterface((struct Library *)ConsoleDevice, "main", 1, NULL);
-	if (NULL == IConsole)
-		{
-		CloseDevice((struct IORequest *)ioConsole);
-		ConsoleDevice = NULL;
-		return FALSE;
-		}
-#endif
 
 	return TRUE;
 ///
@@ -532,9 +470,6 @@ static void CloseConsoleDevice(void)
 ///
 	if (ConsoleDevice)
 		{
-#ifdef __amigaos4__
-		DropInterface((struct Interface *)IConsole);
-#endif
 		ConsoleDevice = NULL;
 		CloseDevice((struct IORequest *) ioConsole);
 		}
@@ -578,9 +513,6 @@ static M68KFUNC_P3(ULONG, ReadDiskPlugin,
 		{
 		struct PluginClass *plug = sccl->sccl_plugin;
 		struct ScaOOPPluginBase *ScalosPluginBase;
-#ifdef __amigaos4__
-		struct ScalosPluginIFace *IScalosPlugin;
-#endif
 
 		fInitializingPlugins = TRUE;
 
@@ -589,18 +521,11 @@ static M68KFUNC_P3(ULONG, ReadDiskPlugin,
 		if (NULL == plug->plug_base)
 			{
 			plug->plug_base = OpenLibrary(plug->plug_filename, 0);
-#ifdef __amigaos4__
-		    if (plug->plug_base)
-				plug->plug_iface = GetInterface(plug->plug_base, "main", 1, NULL);
-#endif
 			}
 
 		d1(kprintf("%s/%s/%ld: plug=%08lx  plug_base=%08lx\n", __FILE__, __FUNC__, __LINE__, plug, plug->plug_base));
 
 		ScalosPluginBase = (struct ScaOOPPluginBase *) plug->plug_base;
-#ifdef __amigaos4__
-		IScalosPlugin = (struct ScalosPluginIFace *) plug->plug_iface;
-#endif
 
 		do	{
 			const struct ScaClassInfo *ci;
@@ -802,17 +727,6 @@ static ULONG OpenLibraries(void)
 		if (NULL == *lle->lle_LibBase)
 			{
 			*lle->lle_LibBase = OpenLibrary((STRPTR) lle->lle_LibName, lle->lle_LibVersion);
-#ifdef __amigaos4__
-			if (*lle->lle_LibBase && lle->lle_IFace != NULL)
-				{
-				*lle->lle_IFace = GetInterface(*lle->lle_LibBase, lle->lle_IFaceName, lle->lle_IFaceVersion, NULL);
-				if (!(*lle->lle_IFace))
-					{
-					CloseLibrary(*lle->lle_LibBase);
-					*lle->lle_LibBase = NULL;
-					}
-				}
-#endif
 
 			if (NULL == *lle->lle_LibBase &&
 				!(lle->lle_Flags & LLEFLAGF_Optional))
@@ -1015,13 +929,6 @@ static void CleanupScalosClasses(void)
 			if (plug->plug_base)
 				{
 				Forbid();
-#ifdef __amigaos4__
-				if (plug->plug_iface)
-					{
-					DropInterface(plug->plug_iface);
-					plug->plug_iface = NULL;
-					}
-#endif
 				CloseLibrary(plug->plug_base);
 				RemLibrary(plug->plug_base);
 				Permit();
@@ -1105,7 +1012,7 @@ int main(int argc, char **argv)
 	// set new task name
 	MyTask->tc_Node.ln_Name = (char *) WbProcName;
 
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) && !defined(__AROS__)
+#if defined(__GNUC__)
 	__exitstdio();
 #endif
 
@@ -1270,11 +1177,6 @@ static void ScalosMain(LONG *ArgArray)
 		TimerBase = (T_TIMERBASE) MainWindowTask->iorequest->tr_node.io_Device;
 		if (NULL == TimerBase)
 			break;
-#ifdef __amigaos4__
-		ITimer = (struct TimerIFace *)GetInterface((struct Library *)TimerBase, "main", 1, NULL);
-		if (NULL == ITimer)
-			break;
-#endif
 
 		RandomSeed = IntuitionBase->Micros / 33333;
 
@@ -1439,9 +1341,7 @@ static void ScalosMain(LONG *ArgArray)
 
 		if (MainWindowTask->emulation)
 			{
-#if !defined(__MORPHOS__)
 			((char *) WorkbenchBase)[45] |= 0x02;	// set flag "Wb opened"
-#endif /* __MORPHOS__ */
 
 			iInfos.xii_iinfos.ii_Screen = LockPubScreen("Workbench");
 			d1(KPrintF("%s/%s/%ld: ii_Screen=%08lx\n", __FILE__, __FUNC__, __LINE__, iInfos.xii_iinfos.ii_Screen));
@@ -1479,22 +1379,6 @@ static void ScalosMain(LONG *ArgArray)
 				break;
 			}
 
-#if defined(__MORPHOS__)
-#if defined(SA_OpacitySupport)
-		if (IntuitionBase->LibNode.lib_Version >= 51)
-			{
-			LONG attr;
-
-			GetAttr(SA_OpacitySupport, iInfos.xii_iinfos.ii_Screen, &attr);
-			d1(KPrintF("%s/%s/%ld: SA_OpacitySupport=%ld\n", __FILE__, __FUNC__, __LINE__, attr));
-			iInfos.xii_Layers3D = attr > SAOS_OpacitySupport_OnOff;
-			}
-		else
-#endif //defined(SA_OpacitySupport)
-			{
-			iInfos.xii_Layers3D = NULL != FindTask("« LayerInfoTask »");
-			}
-#endif //defined(__MORPHOS__)
 
 		d1(KPrintF("%s/%s/%ld: ii_Screen=%08lx\n", __FILE__, __FUNC__, __LINE__, iInfos.xii_iinfos.ii_Screen));
 
@@ -1813,9 +1697,6 @@ static void ScalosMain(LONG *ArgArray)
 
 	if (MainWindowTask && MainWindowTask->iorequest)
 		{
-#ifdef __amigaos4__
-		DropInterface((struct Interface *)ITimer);
-#endif
 		CloseDevice(&MainWindowTask->iorequest->tr_node);
 		DeleteIORequest(&MainWindowTask->iorequest->tr_node);
 

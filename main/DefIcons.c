@@ -13,9 +13,6 @@
 #include <dos/dosextens.h>
 #include <dos/dostags.h>
 #include <dos/filehandler.h>
-#ifdef __amigaos4__
-#include <dos/anchorpath.h>
-#endif
 #include <libraries/iffparse.h>
 #include <libraries/locale.h>
 #include <intuition/intuitionbase.h>

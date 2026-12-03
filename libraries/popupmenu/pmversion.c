@@ -10,9 +10,7 @@
 // $Revision$
 //
 
-#if defined(__amigaos4__) || defined(__MORPHOS__)
-#define __CPU__ "PPC"
-#elif defined( _M68020)
+#if defined( _M68020)
 #ifdef _M68030
 #ifdef _M68040
 #ifdef _M68060

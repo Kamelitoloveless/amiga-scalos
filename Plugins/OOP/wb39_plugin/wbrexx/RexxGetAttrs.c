@@ -38,9 +38,6 @@
 #include "wbrexx.h"
 #include "Scalos_Helper.h"
 
-#ifdef __amigaos4__
-#define SetRexxVar(msg, var, val, len) SetRexxVarFromMsg((var), (val), (msg))
-#endif
 
 static ULONG GetWindowCount(void);
 static void SetRexxStemVar(struct RexxMsg *Message, const char *Stem, const char *VarName, const char *Value);
@@ -108,10 +105,10 @@ static ULONG GetCount_AllIcon(struct UData UserData, struct LeafData *lData);
 static ULONG GetCount_SelectedIcon(struct UData UserData, struct LeafData *lData);
 static ULONG GetCount_UnselectedIcon(struct UData UserData, struct LeafData *lData);
 static BOOL IsIconNodeOpen(struct ScaIconNode *sIcon);
-#if defined(__GNUC__) && !defined(__MORPHOS__) && ! defined(__amigaos4__) && !defined(__AROS__)
+#if defined(__GNUC__)
 static size_t stccpy(char *dest, const char *src, size_t MaxLen);
 static char *scalos_strupr(char *q);
-#endif /* defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) */
+#endif
 
 
 // aus wb39.c
@@ -2533,7 +2530,7 @@ static BOOL IsIconNodeOpen(struct ScaIconNode *sIcon)
 }
 
 
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) && !defined(__AROS__)
+#if defined(__GNUC__)
 // Replacement for SAS/C library functions
 
 static size_t stccpy(char *dest, const char *src, size_t MaxLen)
@@ -2564,4 +2561,4 @@ static char *scalos_strupr(char *q)
 }
 
 
-#endif /* defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) */
+#endif

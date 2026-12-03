@@ -71,18 +71,6 @@ struct Library *CyberGfxBase;
 #ifdef TIMESTAMPS
 T_TIMERBASE TimerBase;
 #endif /* TIMESTAMPS */
-#ifdef __amigaos4__
-struct Library *NewlibBase;
-struct Interface *INewlib;
-struct WorkbenchIFace *IWorkbench;
-struct ExecIFace *IExec;
-struct IntuitionIFace *IIntuition;
-struct UtilityIFace *IUtility;
-struct IconIFace *IIcon;
-struct GraphicsIFace *IGraphics;
-struct DOSIFace *IDOS;
-struct CyberGfxIFace *ICyberGfx;
-#endif /* __amigaos4__ */
 
 #ifdef __GNUC__
 extern T_UTILITYBASE __UtilityBase;
@@ -101,9 +89,9 @@ static ULONG DtClone(Class *cl, Object *o, struct iopCloneIconObject *iocio);
 
 static CONST_STRPTR GetFileNameForDefaultIcon(ULONG IconType);
 static BOOL IsPiDiskObject(const struct DiskObject *icon);
-#if !defined(__SASC) &&!defined(__MORPHOS__)
+#if !(defined(__SASC))
 size_t stccpy(char *dest, const char *src, size_t MaxLen);
-#endif /* !defined(__SASC) &&!defined(__MORPHOS__)  */
+#endif
 static BOOL GetARGBfromSAC(struct ARGBHeader *argbh,
 	const struct ScalosBitMapAndColor *sac);
 static void FreePngImage(struct ARGBHeader *argbh, BOOL DoFreeIcon);
@@ -691,16 +679,6 @@ static CONST_STRPTR GetFileNameForDefaultIcon(ULONG IconType)
 {
 	static const struct DefIconName DefIconNames[] =
 		{
-#if defined(__AROS__)
-		{ WBDISK,	"ENVARC:sys/def_disk" 		},
-		{ WBDRAWER,	"ENVARC:sys/def_drawer" 	},
-		{ WBTOOL,	"ENVARC:sys/def_tool" 		},
-		{ WBPROJECT,	"ENVARC:sys/def_project" 	},
-		{ WBGARBAGE,	"ENVARC:sys/def_trashcan" 	},
-		{ WBDEVICE,	"ENVARC:sys/def_device" 	},
-		{ WBKICK,	"ENVARC:sys/def_kick" 		},
-		{ WBAPPICON,	"ENVARC:sys/def_appicon"	}
-#else
 		{ WBDISK,	"ENV:sys/def_disk" 	},
 		{ WBDRAWER,	"ENV:sys/def_drawer" 	},
 		{ WBTOOL,	"ENV:sys/def_tool" 	},
@@ -709,7 +687,6 @@ static CONST_STRPTR GetFileNameForDefaultIcon(ULONG IconType)
 		{ WBDEVICE,	"ENV:sys/def_device" 	},
 		{ WBKICK,	"ENV:sys/def_kick" 	},
 		{ WBAPPICON,	"ENV:sys/def_appicon"	}
-#endif
 		};
 
 	ULONG n;
@@ -764,55 +741,22 @@ ULONG OpenDatatype(struct PngIconObjectDtLibBase *dtLib)
 		InitSemaphore(&PngMemPoolSemaphore);
 
 		IntuitionBase = (struct IntuitionBase *) OpenLibrary("intuition.library", 39);
-#ifdef __amigaos4__
-		if (IntuitionBase != NULL)
-			{
-			IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-			if (IIntuition == NULL)
-				{
-				CloseLibrary((struct Library *)IntuitionBase);
-				IntuitionBase = NULL;
-				}
-			}
-#endif /* __amigaos4__ */
 		if (NULL == IntuitionBase)
 			return 0;
 
 		d1(kprintf("%s/%s/%ld: \n", __FILE__, __FUNC__, __LINE__));
 
 		UtilityBase = (T_UTILITYBASE) OpenLibrary("utility.library", 39);
-#ifdef __amigaos4__
-		if (UtilityBase != NULL)
-			{
-			IUtility = (struct UtilityIFace *)GetInterface((struct Library *)UtilityBase, "main", 1, NULL);
-			if (IUtility == NULL)
-				{
-				CloseLibrary((struct Library *)UtilityBase);
-				UtilityBase = NULL;
-				}
-			}
-#endif /* __amigaos4__ */
 		if (NULL == UtilityBase)
 			return 0;
 
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) && !defined(__AROS__)
+#if defined(__GNUC__)
 		__UtilityBase = UtilityBase;
-#endif /* defined(__GNUC__) && !defined(__MORPHOS__) */
+#endif
 
 		d1(kprintf("%s/%s/%ld: \n", __FILE__, __FUNC__, __LINE__));
 
 		GfxBase = (struct GfxBase *) OpenLibrary(GRAPHICSNAME, 39);
-#ifdef __amigaos4__
-		if (GfxBase != NULL)
-			{
-			IGraphics = (struct GraphicsIFace *)GetInterface((struct Library *)GfxBase, "main", 1, NULL);
-			if (IGraphics == NULL)
-				{
-				CloseLibrary((struct Library *)GfxBase);
-				GfxBase = NULL;
-				}
-			}
-#endif /* __amigaos4__ */
 		if (NULL == GfxBase)
 			return 0;
 
@@ -822,62 +766,18 @@ ULONG OpenDatatype(struct PngIconObjectDtLibBase *dtLib)
 		d1(KPrintF("%s/%s/%ld: WorkbenchBase=%08lx\n", __FILE__, __FUNC__, __LINE__, WorkbenchBase));
 		if (NULL == WorkbenchBase)
 			return 0;
-#ifdef __amigaos4__
-		IWorkbench = (struct WorkbenchIFace *)GetInterface((struct Library *)WorkbenchBase, "main", 1, NULL);
-		if (NULL == IWorkbench)
-			return 0;
-#endif /* __amigaos4__ */
 
 		d1(kprintf("%s/%s/%ld: \n", __FILE__, __FUNC__, __LINE__));
 
 		DOSBase = (struct DosLibrary *) OpenLibrary(DOSNAME, 39);
-#ifdef __amigaos4__
-		if (DOSBase != NULL)
-			{
-			IDOS = (struct DOSIFace *)GetInterface((struct Library *)DOSBase, "main", 1, NULL);
-			if (IDOS == NULL)
-				{
-				CloseLibrary((struct Library *)DOSBase);
-				DOSBase = NULL;
-				}
-			}
-#endif /* __amigaos4__ */
 		if (NULL == DOSBase)
 			return 0;
 
 		IconBase = OpenLibrary(ICONNAME, 39);
-#ifdef __amigaos4__
-		if (IconBase != NULL)
-			{
-			IIcon = (struct IconIFace *)GetInterface((struct Library *)IconBase, "main", 1, NULL);
-			if (IIcon == NULL)
-				{
-				CloseLibrary((struct Library *)IconBase);
-				IconBase = NULL;
-				}
-			}
-#endif /* __amigaos4__ */
 		if (NULL == IconBase)
 			return 0;
 
 		CyberGfxBase = OpenLibrary(CYBERGFXNAME, 0);
-#ifdef __amigaos4__
-		if (CyberGfxBase != NULL)
-			{
-			ICyberGfx = (struct CyberGfxIFace *)GetInterface((struct Library *)CyberGfxBase, "main", 1, NULL);
-			if (ICyberGfx == NULL)
-				{
-				CloseLibrary((struct Library *)CyberGfxBase);
-				CyberGfxBase = NULL;
-				}
-			}
-		NewlibBase = OpenLibrary("newlib.library", 0);
-		if (NULL == NewlibBase)
-			return 0;
-		INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-		if (NULL == INewlib)
-			return 0;
-#endif /* __amigaos4__ */
 		if (NULL == CyberGfxBase)
 			return 0;
 
@@ -912,10 +812,8 @@ ULONG OpenDatatype(struct PngIconObjectDtLibBase *dtLib)
 		}
 #endif /* TIMESTAMPS */
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
 		if (_STI_240_InitMemFunctions())
 			return 0;
-#endif /* __amigaos4__ */
 
 		PngMemPool = CreatePool(MEMPOOL_MEMFLAGS, MEMPOOL_PUDDLESIZE, MEMPOOL_THRESHSIZE);
 		if (NULL == PngMemPool)
@@ -953,9 +851,7 @@ void CloseDatatype(struct PngIconObjectDtLibBase *dtLib)
 			PngIconClass = dtLib->nib_ClassLibrary.cl_Class = NULL;
 			}
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
 		_STD_240_TerminateMemFunctions();
-#endif /* __amigaos4__ */
 
 		if (NULL != PngMemPool)
 			{
@@ -963,23 +859,8 @@ void CloseDatatype(struct PngIconObjectDtLibBase *dtLib)
 			PngMemPool = NULL;
 			}
 
-#ifdef __amigaos4__
-		if (INewlib)
-			{
-			DropInterface(INewlib);
-			INewlib = NULL;
-			}
-		if (NewlibBase)
-			{
-			CloseLibrary(NewlibBase);
-			NewlibBase = NULL;
-			}
-#endif
 		if (NULL != CyberGfxBase)
 			{
-#ifdef __amigaos4__
-			DropInterface((struct Interface *)ICyberGfx);
-#endif /* __amigaos4__ */
 			CloseLibrary(CyberGfxBase);
 			CyberGfxBase = NULL;
 			}
@@ -988,13 +869,6 @@ void CloseDatatype(struct PngIconObjectDtLibBase *dtLib)
 			CloseLibrary(IconObjectDTBase);
 			IconObjectDTBase = NULL;
 			}
-#ifdef __amigaos4__
-		if (NULL != IWorkbench)
-			{
-			DropInterface((struct Interface *)IWorkbench);
-			IWorkbench = NULL;
-			}
-#endif /* __amigaos4__ */
 		if (NULL != WorkbenchBase)
 			{
 			CloseLibrary(WorkbenchBase);
@@ -1002,41 +876,26 @@ void CloseDatatype(struct PngIconObjectDtLibBase *dtLib)
 			}
 		if (NULL != IntuitionBase)
 			{
-#ifdef __amigaos4__
-			DropInterface((struct Interface *)IIntuition);
-#endif /* __amigaos4__ */
 			CloseLibrary((struct Library *) IntuitionBase);
 			IntuitionBase = NULL;
 			}
 		if (NULL != UtilityBase)
 			{
-#ifdef __amigaos4__
-			DropInterface((struct Interface *)IUtility);
-#endif /* __amigaos4__ */
 			CloseLibrary((struct Library *) UtilityBase);
 			UtilityBase = NULL;
 			}
 		if (NULL != GfxBase)
 			{
-#ifdef __amigaos4__
-			DropInterface((struct Interface *)IGraphics);
-#endif /* __amigaos4__ */
 			CloseLibrary((struct Library *) GfxBase);
 			GfxBase = NULL;
 			}
 		if (NULL != IconBase)
 			{
-#ifdef __amigaos4__
-			DropInterface((struct Interface *)IIcon);
-#endif /* __amigaos4__ */
 			CloseLibrary(IconBase);
 			IconBase = NULL;
 			}
 		if (NULL != DOSBase)
 			{
-#ifdef __amigaos4__
-			DropInterface((struct Interface *)IDOS);
-#endif /* __amigaos4__ */
 			CloseLibrary((struct Library *) DOSBase);
 			DOSBase = NULL;
 			}
@@ -1048,7 +907,6 @@ void CloseDatatype(struct PngIconObjectDtLibBase *dtLib)
 #if !defined(__SASC)
 // Replacement for SAS/C library functions
 
-#if !defined(__MORPHOS__)
 // Replacement for SAS/C library functions
 
 size_t stccpy(char *dest, const char *src, size_t MaxLen)
@@ -1066,16 +924,13 @@ size_t stccpy(char *dest, const char *src, size_t MaxLen)
 
 	return Count;
 }
-#endif /*__MORPHOS__*/
 
-#ifndef __amigaos4__
 void exit(int x)
 {
 	(void) x;
 	while (1)
 		;
 }
-#endif /* __amigaos4__ */
 
 #endif /* !defined(__SASC) */
 //-----------------------------------------------------------------------------

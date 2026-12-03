@@ -28,14 +28,11 @@
       <td><center><font size="2" face="helvetica" color="#dddddd"><b>--- HOT NEWS ---</b></font></center></td>
     </tr>
 
-    <tr bgcolor="#88ff88">
-      <td><div class="cell"><div align="center">After lots of work, a first native <b>AROS</b> version of Scalos is available <a href="http://sourceforge.net/projects/scalos/files/latest/download?source=files" target="_blank">here</td>
-    </tr>
     <tr bgcolor="#cccccc">
       <td><div class="cell"><div align="center">Scalos goes <b>open source</b>!<br>Scalos source code has been released as open source under BSD license. We have created a Scalos project on <a href="http://sourceforge.net/projects/scalos" target="_blank">Sourceforge</a></div></div></td>
     </tr>
     <tr bgcolor="#88ff88">
-      <td><div class="cell"><div align="center">After lots of improvements and bugfixes, Scalos V41.7 finally has been released!!<br>Major new features are <b>Undo/Redo</b> for most desktop and icon actions, and an <b>online updater</b> module.<br>Download archives for AmigaOS 3.x/68K, AmigaOS 4.x/PPC, and MorphOS are available on the <a href="downloads.php#beta"> Downloads page.</a></div></div></td>
+      <td><div class="cell"><div align="center">After lots of improvements and bugfixes, Scalos V41.7 finally has been released for AmigaOS 3.x/68K!!<br>Major new features are <b>Undo/Redo</b> for most desktop and icon actions, and an <b>online updater</b> module. The archive is available on the <a href="downloads.php#beta"> Downloads page.</a></div></div></td>
     </tr>
     <tr bgcolor="#cccccc">
       <td><div class="cell"><div align="center">Updated Scalos Developers' Pack for Scalos V41.7 is available for download on the <a href="developers.php#archives">Developers page</a>!</div></div></td>
@@ -84,7 +81,6 @@ Got a question for us? Either subscribe to our mailing list <a href="links.php">
       <li><a href="about.php#whatis">What is Scalos?</a></li>
       <li><a href="about.php#histscalos">The History of Scalos</a></li>
       <li><a href="about.php#registered">What about the existing registered users?</a></li>
-      <li><a href="about.php#powerpc">What about the PowerPC?</a></li>
     </ul>
   </dd>
 </dl>

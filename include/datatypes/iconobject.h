@@ -187,9 +187,6 @@ enum ioFontHookMsgTypes
 	iofMsg_SETTRANSPARENCY,
 	};
 
-#if defined(__MORPHOS__)
-#pragma pack(2)
-#endif
 
 struct ioFontMsg_DoneRastPort
 	{
@@ -270,9 +267,6 @@ struct ioFontMsg_SetTransparency
 	ULONG iofst_Transparency;	// 0=no transparency (opaque), 255=maximum transparency
 	};
 
-#if defined(__MORPHOS__)
-#pragma pack()
-#endif
 
 /*----------------------------------------------------------------------------------*/
 

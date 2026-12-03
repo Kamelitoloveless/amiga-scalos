@@ -34,11 +34,7 @@
 #endif
 
 #define MUIC_NListview "NListview.mcc"
-#if defined(__AROS__) && !defined(NO_INLINE_STDARG)
-#define NListviewObject MUIOBJMACRO_START(MUIC_NListview)
-#else
 #define NListviewObject MUI_NewObject(MUIC_NListview
-#endif
 
 /* Attributes */
 

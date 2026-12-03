@@ -118,24 +118,13 @@ static struct ScaWindowStruct *FindScalosWindow(BPTR dirLock);
 extern struct ExecBase *SysBase;
 struct IntuitionBase *IntuitionBase = NULL;
 T_LOCALEBASE LocaleBase = NULL;
-#ifndef __amigaos4__
 T_UTILITYBASE UtilityBase = NULL;
-#endif
 struct Library *MUIMasterBase = NULL;
 struct Library *IconBase = NULL;
 struct Library *IconobjectBase = NULL;
 struct Library *PreferencesBase = NULL;
 struct ScalosBase *ScalosBase = NULL;
 
-#ifdef __amigaos4__
-struct IntuitionIFace *IIntuition = NULL;
-struct LocaleIFace *ILocale = NULL;
-struct MUIMasterIFace *IMUIMaster = NULL;
-struct IconIFace *IIcon = NULL;
-struct IconobjectIFace *IIconobject = NULL;
-struct PreferencesIFace *IPreferences = NULL;
-struct ScalosIFace *IScalos = NULL;
-#endif
 
 static BYTE gd_Selected = 1;			// +jmc+ - CreateIcon gadget state.
 
@@ -395,63 +384,25 @@ static BOOL OpenLibraries(void)
 	MUIMasterBase = OpenLibrary(MUIMASTER_NAME, MUIMASTER_VMIN-1);
 	if (NULL == MUIMasterBase)
 		return FALSE;
-#ifdef __amigaos4__
-	else
-		{
-		IMUIMaster = (struct MUIMasterIFace *)GetInterface((struct Library *)MUIMasterBase, "main", 1, NULL);
-		if (NULL == IMUIMaster)
-			return FALSE;
-		}
-#endif
 
 
 	IntuitionBase = (struct IntuitionBase *) OpenLibrary("intuition.library", 39);
 	if (NULL == IntuitionBase)
 		return FALSE;
-#ifdef __amigaos4__
-	else
-		{
-		IIntuition = (struct IntuitionIFace *)GetInterface((struct Library *)IntuitionBase, "main", 1, NULL);
-		if (NULL == IIntuition)
-			return FALSE;
-		}
-#endif
 
 	LocaleBase = (T_LOCALEBASE) OpenLibrary("locale.library", 38);
-#ifdef __amigaos4__
-	if (NULL != LocaleBase)
-		ILocale = (struct LocaleIFace *)GetInterface((struct Library *)LocaleBase, "main", 1, NULL);
-#endif
 
 	IconBase = OpenLibrary("icon.library", 39);
 	if (NULL == IconBase)
 		return FALSE;
-#ifdef __amigaos4__
-	else
-		{
-		IIcon = (struct IconIFace *)GetInterface((struct Library *)IconBase, "main", 1, NULL);
-		if (NULL == IIcon)
-			return FALSE;
-		}
-#endif
 
-#ifndef __amigaos4__
 	UtilityBase = (T_UTILITYBASE) OpenLibrary("utility.library", 39);
 	if (NULL == UtilityBase)
 		return FALSE;
-#endif
 
 	IconobjectBase = OpenLibrary(ICONOBJECTNAME, 39);
 	if (NULL == IconobjectBase)
 		return FALSE;
-#ifdef __amigaos4__
-	else
-		{
-		IIconobject = (struct IconobjectIFace *)GetInterface((struct Library *)IconobjectBase, "main", 1, NULL);
-		if (NULL == IIconobject)
-			return FALSE;
-		}
-#endif
 
 	PreferencesBase = OpenLibrary("preferences.library", 0);
 	if (NULL == PreferencesBase)
@@ -459,26 +410,10 @@ static BOOL OpenLibraries(void)
 		printf(GetLocString(MSGID_OPEN_PREFS_LIBRARY_FAILED), "preferences.library");
 		d1(kprintf(__FILE__ "/" __FUNC__ "/%ld: PreferencesBase = NULL\n", __LINE__));
 		}
-#ifdef __amigaos4__
-	else
-		{
-		IPreferences = (struct PreferencesIFace *)GetInterface((struct Library *)PreferencesBase, "main", 1, NULL);
-		if (NULL == IPreferences)
-			return FALSE;
-		}
-#endif
 
 	ScalosBase = (struct ScalosBase *) OpenLibrary(SCALOSNAME, 40);
 	if (NULL == ScalosBase)
 		return FALSE;
-#ifdef __amigaos4__
-	else
-		{
-		IScalos = (struct ScalosIFace *)GetInterface((struct Library *)ScalosBase, "main", 1, NULL);
-		if (NULL == IScalos)
-			return FALSE;
-		}
-#endif //__amigaos4__
 
 	return TRUE;
 }
@@ -487,92 +422,41 @@ static BOOL OpenLibraries(void)
 
 static void CloseLibraries(void)
 {
-#ifdef __amigaos4__
-	if (IScalos)
-		{
-		DropInterface((struct Interface *)IScalos);
-		IScalos = NULL;
-		}
-#endif
 	if (ScalosBase)
 		{
 		CloseLibrary((struct Library *) ScalosBase);
 		ScalosBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IPreferences)
-		{
-		DropInterface((struct Interface *)IPreferences);
-		IPreferences = NULL;
-		}
-#endif
 	if (PreferencesBase)
 		{
 		CloseLibrary(PreferencesBase);
 		PreferencesBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIconobject)
-		{
-		DropInterface((struct Interface *)IIconobject);
-		IIconobject = NULL;
-		}
-#endif
 	if (IconobjectBase)
 		{
 		CloseLibrary(IconobjectBase);
 		IconobjectBase = NULL;
 		}
-#ifndef __amigaos4__
 	if (UtilityBase)
 		{
 		CloseLibrary((struct Library *) UtilityBase);
 		UtilityBase = NULL;
 		}
-#endif
-#ifdef __amigaos4__
-	if (ILocale)
-		{
-		DropInterface((struct Interface *)ILocale);
-		ILocale = NULL;
-		}
-#endif
 	if (LocaleBase)
 		{
 		CloseLibrary((struct Library *)LocaleBase);
 		LocaleBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIcon)
-		{
-		DropInterface((struct Interface *)IIcon);
-		IIcon = NULL;
-		}
-#endif
 	if (IconBase)
 		{
 		CloseLibrary(IconBase);
 		IconBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IIntuition)
-		{
-		DropInterface((struct Interface *)IIntuition);
-		IIntuition = NULL;
-		}
-#endif
 	if (IntuitionBase)
 		{
 		CloseLibrary((struct Library *)IntuitionBase);
 		IntuitionBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IMUIMaster)
-		{
-		DropInterface((struct Interface *)IMUIMaster);
-		IMUIMaster = NULL;
-		}
-#endif
 	if (MUIMasterBase)
 		{
 		CloseLibrary(MUIMasterBase);
@@ -720,11 +604,7 @@ static STRPTR GetLocString(ULONG MsgId)
 	struct NewDrawer_LocaleInfo li;
 
 	li.li_Catalog = gb_Catalog;
-#ifndef __amigaos4__
 	li.li_LocaleBase = LocaleBase;
-#else
-	li.li_ILocale = ILocale;
-#endif
 
 	return (STRPTR)GetNewDrawerString(&li, MsgId);
 }

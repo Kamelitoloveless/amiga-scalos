@@ -43,10 +43,6 @@
 
 //----------------------------------------------------------------------------
 
-#ifdef __amigaos4__
-#define ExtLib(base) ((struct ExtendedLibrary *)((ULONG)base + ((struct Library *)base)->lib_PosSize))
-#define ISQLite3 ((struct SQLite3IFace *)ExtLib(SQLite3Base)->MainIFace)
-#endif
 
 //----------------------------------------------------------------------------
 
@@ -58,21 +54,13 @@ struct ExecBase *SysBase;
 T_UTILITYBASE UtilityBase;
 struct DosLibrary * DOSBase;
 T_TIMERBASE TimerBase;
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__AROS__)
+#if defined(__GNUC__)
 struct Library *__MathIeeeDoubBasBase;
 #endif
-#ifdef __amigaos4__
-struct Library *NewlibBase;
-struct Interface *INewlib;
-struct ExecIFace *IExec;
-struct UtilityIFace *IUtility;
-struct DOSIFace *IDOS;
-struct TimerIFace *ITimer;
-#endif
 
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__AROS__)
+#if defined(__GNUC__)
 extern T_UTILITYBASE __UtilityBase;
-#endif /* defined(__GNUC__) && !defined(__MORPHOS__) */
+#endif
 
 int errno;
 
@@ -92,10 +80,8 @@ BOOL SQLite3Init(struct SQLite3Base *SQLite3Base)
 	d1(kprintf("%s/%ld:   START SQLite3Base=%08lx  procName=<%s>\n",__FUNC__ , __LINE__, \
 		SQLite3Base, FindTask(NULL)->tc_Node.ln_Name));
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
 	if (_STI_240_InitMemFunctions())
 		return FALSE;
-#endif
 
 	d1(kprintf("%s/%ld: END Success\n",__FUNC__ , __LINE__));
 
@@ -122,47 +108,23 @@ BOOL SQLite3Open(struct SQLite3Base *SQLite3Base)
 		if (NULL == TimerBase)
 			break;
 
-#ifdef __amigaos4__
-		ITimer = (struct TimerIFace *)GetInterface(TimerBase, "main", 1, NULL);
-		if (NULL == ITimer)
-			break;
-#endif /* __amigaos4__ */
 
 		UtilityBase = (APTR) OpenLibrary( "utility.library", 39 );
 		if (NULL == UtilityBase)
 			break;
-#ifdef __amigaos4__
-		IUtility = (APTR) GetInterface((struct Library *)UtilityBase, "main", 1, NULL);
-		if (NULL == IUtility)
-			break;
-#endif /* __amigaos4__ */
 
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) && !defined(__AROS__)
+#if defined(__GNUC__)
 		__UtilityBase = UtilityBase;
 
 		__MathIeeeDoubBasBase = OpenLibrary("mathieeedoubbas.library", 0);
 		if (NULL == __MathIeeeDoubBasBase)
 			break;
 
-#endif /* defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__)*/
+#endif
 
 		DOSBase = (APTR) OpenLibrary( "dos.library", 39 );
 		if (NULL == DOSBase)
 			break;
-#ifdef __amigaos4__
-		IDOS = (APTR) GetInterface((struct Library *)DOSBase, "main", 1, NULL);
-		if (NULL == IDOS)
-			break;
-		NewlibBase = OpenLibrary("newlib.library", 0);
-		if (NULL == NewlibBase)
-			break;
-		INewlib = GetInterface(NewlibBase, "main", 1, NULL);
-		if (NULL == INewlib)
-			break;
-//		  kprintf("%s/%s/%ld: NewlibBase=%lx, INewlib=%lx\n", __FILE__, __FUNC__, __LINE__,
-//			  NewlibBase, INewlib
-//		  );
-#endif /* __amigaos4__ */
 
 		if (SQLITE_OK != sqlite3_config(SQLITE_CONFIG_MUTEX, sqlite3OtherMutex()))
 			break;
@@ -181,35 +143,16 @@ void SQLite3Cleanup(struct SQLite3Base *SQLite3Base)
 {
 	d1(kprintf("%s/%ld:  START\n", __FUNC__, __LINE__));
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
 	_STD_240_TerminateMemFunctions();
-#endif
 
-#if defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) && !defined(__AROS__)
+#if defined(__GNUC__)
 	if (__MathIeeeDoubBasBase)
 		{
 		CloseLibrary(__MathIeeeDoubBasBase);
 		__MathIeeeDoubBasBase = NULL;
 		}
-#endif /* defined(__GNUC__) && !defined(__MORPHOS__) && !defined(__amigaos4__) */
+#endif
 
-#ifdef __amigaos4__
-	if (INewlib)
-		{
-		DropInterface(INewlib);
-		INewlib = NULL;
-		}
-	if (NewlibBase)
-		{
-		CloseLibrary(NewlibBase);
-		NewlibBase = NULL;
-		}
-	if (ITimer)
-		{
-		DropInterface((struct Interface *)ITimer);
-		ITimer = NULL;
-		}
-#endif /* __amigaos4__ */
 	if (SQLite3Base->sql3_TimerIO)
 		{
 		struct MsgPort *TimerPort = SQLite3Base->sql3_TimerIO->tr_node.io_Message.mn_ReplyPort;
@@ -222,25 +165,11 @@ void SQLite3Cleanup(struct SQLite3Base *SQLite3Base)
 		SQLite3Base->sql3_TimerIO = NULL;
 		TimerBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IUtility)
-		{
-		DropInterface((struct Interface *)IUtility);
-		IUtility = NULL;
-		}
-#endif /* __amigaos4__ */
 	if (UtilityBase)
 		{
 		CloseLibrary((struct Library *) UtilityBase);
 		UtilityBase = NULL;
 		}
-#ifdef __amigaos4__
-	if (IDOS)
-		{
-		DropInterface((struct Interface *)IDOS);
-		IDOS = NULL;
-		}
-#endif /* __amigaos4__ */
 	if (DOSBase)
 		{
 		CloseLibrary((struct Library *) DOSBase);
@@ -1915,7 +1844,6 @@ LIBFUNC_END
 #if !defined(__SASC)
 // Replacement for SAS/C library functions
 
-#if !defined(__MORPHOS__) && !defined(__amigaos4__) && !defined(__AROS__)
 
 struct WBStartup *_WBenchMsg;
 
@@ -1930,7 +1858,6 @@ void exit(int x)
    while (1)
 	  ;
 }
-#endif /*__MORPHOS__*/
 
 #endif /* !defined(__SASC) */
 //-----------------------------------------------------------------------------

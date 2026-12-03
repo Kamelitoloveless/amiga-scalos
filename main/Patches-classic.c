@@ -53,24 +53,15 @@
 
 // local data structures
 
-#if defined(__MORPHOS__)
-	#define PPATCHFUNC(x)		 { TRAP_LIB, 0, (APTR) x }
-	#define	PPATCH_NEWFUNC(ple)	 (APTR) &ple->pe_EmulEntry
-#else
 	#define	PPATCHFUNC(x)		 (APTR) x
 	#define	PPATCH_NEWFUNC(ple)	 ple->pe_NewFunction
-#endif
 
 struct PatchEntry
 	{
 	struct Library **pe_Library;
 	ULONG pe_MinVersion;
 	LONG pe_LibOffset;
-#ifdef __MORPHOS__
-	struct EmulLibEntry pe_EmulEntry;
-#else
 	APTR pe_NewFunction;
-#endif
 	APTR *pe_OldFunction;
 	};
 
@@ -256,7 +247,6 @@ static BOOL RemovePatches(const struct PatchEntry *PatchList)
 			d1(KPrintF("%s/%s/%ld: Library=%08lx  LVO=%ld  NewFunc=%08lx  patchedFunc=%08lx\n", \
 				__FILE__, __FUNC__, __LINE__, *PatchList->pe_Library, \
 				PatchList->pe_LibOffset, PPATCH_NEWFUNC(pl), patchedFunction));
-#if !defined(__MORPHOS__)
 			if (patchedFunction != PPATCH_NEWFUNC(pl))
 				{
 				*pl->pe_OldFunction = SetFunction(*pl->pe_Library,
@@ -264,7 +254,6 @@ static BOOL RemovePatches(const struct PatchEntry *PatchList)
 
 				Success = FALSE;
 				}
-#endif /* __MORPHOS__ */
 			}
 
 		pl++;
