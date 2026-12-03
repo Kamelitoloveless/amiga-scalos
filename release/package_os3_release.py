@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+"""Stage the OS3 installer package under release/ScalosBeta."""
 
 from pathlib import Path
 import os

@@ -26,6 +26,39 @@ Also, provide some means for us to contact you if the
 bug is hard to re-create at our end also.
 
 
+BUILDING
+========
+
+The supported build entry point is "make" from the repository root. It builds
+the AmigaOS 3 target and uses the component "makefile-new" files. Legacy
+component "makefile" files are not used by this root build.
+
+Common commands:
+
+    make                              Build for OS3 (one job)
+    make -j"$(nproc)"                 Build using all available CPU cores
+    make clean                        Remove generated objects and binaries
+    make clean && make -j"$(nproc)"   Clean, then rebuild using all CPU cores
+    make release                      Build and stage the installer package
+
+Set AMIGA_CROSS_PREFIX if the cross-compiler is installed somewhere other
+than the configured default:
+
+    make -j"$(nproc)" AMIGA_CROSS_PREFIX=/path/to/GCC-6.50-Dev
+
+Intermediate objects and final binaries are kept in per-component
+".obj_os3" and ".bin_os3" directories. To create the installer-ready package:
+
+    make release
+
+The package is staged in "release/ScalosBeta". The root-level Rexx "Release"
+script is retained for legacy use; "make release" is the supported
+Linux-hosted packaging path. "make clean" does not remove an existing release
+package; rerun "make release" to refresh it.
+The packaging script is "release/package_os3_release.py"; only the generated
+"release/ScalosBeta" payload is ignored by Git.
+
+
 
 INSTALLATION
 ============

@@ -1,5 +1,6 @@
 .obj_os3/
-/release/
+/release/ScalosBeta/
+/release/.ScalosBeta.tmp-*/
 .bin_os3/
 
 **/Catalogs/*/Scalos/*.catalog
