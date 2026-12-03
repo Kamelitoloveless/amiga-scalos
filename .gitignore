@@ -1,0 +1,10 @@
+.obj_os3/
+.bin_os3/
+
+**/Catalogs/*/Scalos/*.catalog
+**/catalogs/*/Scalos/*.catalog
+
+/main/MsgIdNames.h
+/Plugins/Preview/Video/video.map
+/Plugins/OOP/TitleClock/prefs/Title_Clock_Prefs
+/Plugins/OOP/TitleClock/prefs/Title_Clock_Prefs.debug

@@ -116,12 +116,6 @@ static void SaveToEnv(void);					//+jmc+
 
 //----------------------------------------------------------------------------
 
-#if !defined(__AROS__) && !defined(__amigaos4__)
-#include <dos.h>
-
-long _stack = 16384;	        // minimum stack size, used by SAS/C startup code
-#endif
-
 //----------------------------------------------------------------------------
 
 extern struct ExecBase *SysBase;

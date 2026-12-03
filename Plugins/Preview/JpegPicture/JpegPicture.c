@@ -97,6 +97,72 @@ static BOOL GenerateARGBFromJPG(struct ARGBHeader *argbSrc,
 METHODDEF(void) JpegErrorExit(j_common_ptr cinfo);
 METHODDEF(void) JpegOutputDummy(j_common_ptr cinfo);
 
+#if JPEG_LIB_VERSION < 80
+struct JpegMemorySource
+	{
+	struct jpeg_source_mgr pub;
+	JOCTET eoi_buffer[2];
+	};
+
+static void JpegMemorySourceInit(j_decompress_ptr cinfo)
+{
+	(void) cinfo;
+}
+
+static boolean JpegMemorySourceFill(j_decompress_ptr cinfo)
+{
+	struct JpegMemorySource *src = (struct JpegMemorySource *) cinfo->src;
+
+	WARNMS(cinfo, JWRN_JPEG_EOF);
+	src->eoi_buffer[0] = 0xff;
+	src->eoi_buffer[1] = JPEG_EOI;
+	src->pub.next_input_byte = src->eoi_buffer;
+	src->pub.bytes_in_buffer = sizeof(src->eoi_buffer);
+
+	return TRUE;
+}
+
+static void JpegMemorySourceTerm(j_decompress_ptr cinfo)
+{
+	(void) cinfo;
+}
+
+static void JpegMemorySourceSkip(j_decompress_ptr cinfo, long num_bytes)
+{
+	struct jpeg_source_mgr *src = cinfo->src;
+
+	if (num_bytes <= 0)
+		return;
+
+	while (num_bytes > (long) src->bytes_in_buffer)
+		{
+		num_bytes -= (long) src->bytes_in_buffer;
+		src->fill_input_buffer(cinfo);
+		}
+
+	src->next_input_byte += num_bytes;
+	src->bytes_in_buffer -= num_bytes;
+}
+
+static void JpegMemorySource(j_decompress_ptr cinfo, const JOCTET *buffer, size_t size)
+{
+	struct JpegMemorySource *src;
+
+	if (NULL == cinfo->src)
+		cinfo->src = (struct jpeg_source_mgr *)
+			(*cinfo->mem->alloc_small)((j_common_ptr) cinfo, JPOOL_PERMANENT, sizeof(*src));
+
+	src = (struct JpegMemorySource *) cinfo->src;
+	src->pub.init_source = JpegMemorySourceInit;
+	src->pub.fill_input_buffer = JpegMemorySourceFill;
+	src->pub.skip_input_data = JpegMemorySourceSkip;
+	src->pub.resync_to_restart = jpeg_resync_to_restart;
+	src->pub.term_source = JpegMemorySourceTerm;
+	src->pub.bytes_in_buffer = size;
+	src->pub.next_input_byte = buffer;
+}
+#endif
+
 //-----------------------------------------------------------
 
 BOOL initPlugin(struct PluginBase *PluginBase)
@@ -380,7 +446,11 @@ LIBFUNC_P5(LONG, LIBSCAPreviewGenerate,
 			jpeg_create_decompress(&cinfo);
 
 			// set memory as data source
+#if JPEG_LIB_VERSION >= 80
 			jpeg_mem_src(&cinfo, FileBuffer, FileSize);
+#else
+			JpegMemorySource(&cinfo, (const JOCTET *) FileBuffer, FileSize);
+#endif
 
 			// obtain image info
 			jpeg_read_header(&cinfo, TRUE);
@@ -879,7 +949,7 @@ FILE *fopen(const char *name, const char *mode)
 #endif
 //-----------------------------------------------------------------------------
 #if 1
-int fclose(FILE *fh)
+__attribute__((weak)) int fclose(FILE *fh)
 {
 	d1(kprintf("%s/%ld: fh=%08lx\n", __FUNC__, __LINE__, fh));
 
@@ -996,6 +1066,9 @@ METHODDEF(void) JpegOutputDummy(j_common_ptr cinfo)
 //-----------------------------------------------------------------------------
 
 #if !defined(__amigaos4__) && !defined(__AROS__)
+#ifdef errno
+#undef errno
+#endif
 int errno = 0;
 #endif
 

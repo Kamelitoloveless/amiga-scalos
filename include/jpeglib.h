@@ -1,3 +1,6 @@
+#ifdef M68K
+#include_next <jpeglib.h>
+#else
 /*
  * jpeglib.h
  *
@@ -1178,3 +1181,4 @@ struct jpeg_color_quantizer { long dummy; };
 #endif
 
 #endif /* JPEGLIB_H */
+#endif /* M68K */

@@ -28,6 +28,7 @@
 #include <string.h>
 
 #include <defs.h>
+#include <saslib.h>
 #include "devicefilter.h"
 
 //-----------------------------------------------------------------

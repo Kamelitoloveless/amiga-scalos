@@ -52,7 +52,8 @@ else
 
 INCLUDES	+= 	#
 
-LFLAGS	+=	-lauto
+LFLAGS	+=	-lmui \
+		-ldebug
 
 endif
 endif

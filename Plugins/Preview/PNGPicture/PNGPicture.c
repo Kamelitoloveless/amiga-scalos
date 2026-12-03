@@ -770,6 +770,9 @@ APTR _WBenchMsg;
 //-----------------------------------------------------------------------------
  
 #if !defined(__amigaos4__) && !defined(__AROS__)
+#ifdef errno
+#undef errno
+#endif
 int errno = 0;
 #endif
 

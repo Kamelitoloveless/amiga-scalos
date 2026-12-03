@@ -23,6 +23,10 @@ OBJS	=      	$(OBJDIR)/WindowProperties.o \
 		$(OBJDIR)/Backfill.o \
 		$(OBJDIR)/ToolTypes.o \
 
+ifeq ($(MACHINE), m68k-amigaos)
+OBJS	+=	$(OBJDIR)/saslib.o
+endif
+
 ##############################################################################
 #
 # Autodependencies

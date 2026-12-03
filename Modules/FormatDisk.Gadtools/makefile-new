@@ -27,6 +27,10 @@ OBJS	=	$(OBJDIR)/NSD_64bit.o		\
 		$(OBJDIR)/GetInputFromWindow.o	\
 		$(OBJDIR)/GUI.o			\
 
+ifeq ($(MACHINE), m68k-amigaos)
+OBJS	+=	$(OBJDIR)/saslib.o
+endif
+
 ##############################################################################
 #
 # Autodependencies
@@ -67,6 +71,7 @@ $(OBJDIR)/%.o: $(ICONOBJMCC_DIR)/%.c
 	$(run-cc)
 
 $(OBJS): $(OBJDIR)/FormatDisk_Locale.h
+$(OBJS:.o=.d): $(OBJDIR)/FormatDisk_Locale.h
 
 $(OBJDIR)/FormatDisk_Locale.h : FormatDisk.cd
 	@$(ECHO) "FlexCat $@"

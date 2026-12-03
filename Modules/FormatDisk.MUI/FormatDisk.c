@@ -111,12 +111,6 @@ static void GetCapacityString(STRPTR Buffer, size_t MaxLength, const struct Info
 
 //----------------------------------------------------------------------------
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
-#include <dos.h>
-
-long _stack = 16384;		// minimum stack size, used by SAS/C startup code
-#endif
-
 //----------------------------------------------------------------------------
 
 extern struct ExecBase *SysBase;

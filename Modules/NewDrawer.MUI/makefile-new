@@ -19,6 +19,10 @@ include		config.mk
 
 OBJS	=      	$(OBJDIR)/NewDrawer.o \
 
+ifeq ($(MACHINE), m68k-amigaos)
+OBJS	+=	$(OBJDIR)/saslib.o
+endif
+
 ##############################################################################
 #
 # Autodependencies

@@ -65,6 +65,8 @@ INCLUDES	+=	#
 
 LFLAGS	+=	-lmempools \
 		-ljpeg \
+		-lm \
+		-lgcc \
 		-ldebug \
 		-lamiga21 \
 		-lamiga \

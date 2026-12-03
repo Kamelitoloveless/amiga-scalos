@@ -75,12 +75,6 @@
 
 //----------------------------------------------------------------------------
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
-#include <dos.h>
-
-long _stack = 16384;		// minimum stack size, used by SAS/C startup code
-#endif
-
 //----------------------------------------------------------------------------
 
 // local data structures
@@ -2720,7 +2714,7 @@ int select(int nfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
 //----------------------------------------------------------------------------
 
 #if !defined(__amigaos4__)
-int ioctl(int s, int cmd, char *arg)
+int __wrap_ioctl(int s, int cmd, char *arg)
 {
 	return IoctlSocket(s, cmd, arg);
 }

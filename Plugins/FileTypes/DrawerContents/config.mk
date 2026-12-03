@@ -8,14 +8,15 @@ include $(TOPLEVEL)/rules.mk
 ##############################################################################
 
 COMMON_DIR	= $(TOPLEVEL)/common/Plugin
+SASLIB_DIR	= $(TOPLEVEL)/common/saslib
 
-INCLUDES	+= -I$(COMMON_DIR)
+INCLUDES	+= -I$(COMMON_DIR) -I$(SASLIB_DIR)
 
 SCALOS_LOCALE	= $(OBJDIR)/DrawerContents_locale.h
 
 CFLAGS 		+= -D SCALOSLOCALE=$(SCALOS_LOCALE)
 
-vpath 	%.c	$(COMMON_DIR)
+vpath 	%.c	$(COMMON_DIR) $(SASLIB_DIR)
 
 ##############################################################################
 

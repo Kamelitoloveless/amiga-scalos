@@ -26,6 +26,13 @@
 #undef errno
 #endif
 int errno;
+
+__attribute__((weak)) void exit(int status)
+{
+	(void) status;
+	while (1)
+		;
+}
 #endif
 
 #ifndef d

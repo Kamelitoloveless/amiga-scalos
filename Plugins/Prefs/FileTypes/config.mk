@@ -11,17 +11,19 @@ FONTSAMPLE_DIR	= $(TOPLEVEL)/common/FontSampleMCC
 ICONOBJMCC_DIR	= $(TOPLEVEL)/common/IconobjectMCC
 DATATYPESMCC_DIR  = $(TOPLEVEL)/common/DataTypesMCC
 COMMON_DIR	= $(TOPLEVEL)/common/Plugin
+SASLIB_DIR	= $(TOPLEVEL)/common/saslib
 
 INCLUDES	+=	-I$(FONTSAMPLE_DIR) \
 			-I$(ICONOBJMCC_DIR) \
 			-I$(DATATYPESMCC_DIR) \
-			-I$(COMMON_DIR)
+			-I$(COMMON_DIR) \
+			-I$(SASLIB_DIR)
 
 SCALOS_LOCALE	= $(OBJDIR)/ScalosFileTypes_locale.h
 
 CFLAGS += -D SCALOSLOCALE=$(SCALOS_LOCALE)
 
-vpath 	%.c	$(COMMON_DIR)
+vpath 	%.c	$(COMMON_DIR) $(SASLIB_DIR)
 
 ##############################################################################
 
@@ -70,9 +72,7 @@ else
 ###############################################################################
 # AmigaOS
 
-LFLAGS	+=	-lscalos \
-		-lpreferences \
-		-lmempools \
+LFLAGS	+=	-lmempools \
 		-ldebug \
 		-lmui \
 		-lnix \

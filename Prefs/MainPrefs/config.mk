@@ -58,6 +58,7 @@ OPTIMIZE	=	-O3 -fomit-frame-pointer
 
 LFLAGS	+=	-lnix \
 		-lnixmain \
+		-lmui \
 		-lamiga21 \
 		-lamiga \
 		-lstubs

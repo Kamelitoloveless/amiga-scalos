@@ -7,6 +7,11 @@ include $(TOPLEVEL)/rules.mk
 
 ##############################################################################
 
+SASLIB_DIR	= $(TOPLEVEL)/common/saslib
+
+INCLUDES	+= -I$(SASLIB_DIR)
+vpath	%.c	$(SASLIB_DIR)
+
 SCALOS_LOCALE	= $(OBJDIR)/Rename_Locale.h
 
 CFLAGS += -D SCALOSLOCALE=$(SCALOS_LOCALE)
@@ -53,7 +58,7 @@ else
 
 INCLUDES	+= 	#
 
-LFLAGS	+=	#
+LFLAGS	+=	-lmui
 
 endif
 endif

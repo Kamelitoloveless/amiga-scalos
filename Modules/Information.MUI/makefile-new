@@ -23,6 +23,10 @@ OBJS	=      	$(OBJDIR)/Information.o \
 		$(OBJDIR)/int64.o \
 		$(OBJDIR)/FsAbstraction.o \
 
+ifeq ($(MACHINE), m68k-amigaos)
+OBJS	+=	$(OBJDIR)/saslib.o
+endif
+
 ##############################################################################
 #
 # Autodependencies

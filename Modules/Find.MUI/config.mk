@@ -12,6 +12,10 @@ SCALOS_LOCALE	= $(OBJDIR)/Find_Locale.h
 CFLAGS += -D SCALOSLOCALE=$(SCALOS_LOCALE)
 
 ICONOBJMCC_DIR	= $(TOPLEVEL)/common/IconobjectMCC
+SASLIB_DIR	= $(TOPLEVEL)/common/saslib
+
+INCLUDES	+= -I$(SASLIB_DIR)
+vpath	%.c	$(SASLIB_DIR)
 
 ##############################################################################
 # Check gcc
@@ -54,7 +58,7 @@ else
 ###############################################################################
 # AmigaOS
 
-LFLAGS	+=	#
+LFLAGS	+=	-lmui
 
 endif
 endif

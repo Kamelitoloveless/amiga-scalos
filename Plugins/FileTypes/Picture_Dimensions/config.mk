@@ -64,9 +64,7 @@ else
 
 INCLUDES	+=	#
 
-LFLAGS	+=	-lscalos \
-		-lpreferences \
-		-lmempools \
+LFLAGS	+=	-lmempools \
 		-ldebug \
 		-lmui \
 		-lnix \

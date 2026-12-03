@@ -117,12 +117,6 @@ struct FileNode
 
 //----------------------------------------------------------------------------
 
-#if !defined(__AROS__) && !defined(__amigaos4__)
-#include <dos.h>
-
-long _stack = 16384;		// minimum stack size, used by SAS/C startup code
-#endif
-
 //----------------------------------------------------------------------------
 	
 CONST_STRPTR VerString = "$VER: Empty_Trashcan.module 40.1 "__DATE__ " " COMPILER_STRING;

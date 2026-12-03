@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
+#include <math.h>
 #include <ctype.h>
 #include <limits.h>
 #include <stdio.h>
@@ -33,13 +34,6 @@ static double mypow10(int n);
 static int _scanfshared(int (*infunc)(void *inarg),void (*unfunc)(int c, void *inarg),void *inarg,const char *format,va_list args);
 
 //---------------------------------------------------------------------------------------
-
-int fputc(int c, FILE *stream)
-{
-	d1(KPrintF("%s/%s/%ld: stream=%08lx  c=%c\n", __FILE__, __FUNC__, __LINE__, stream, c));
-	// Writing is not supported
-	return -1;
-}
 
 //-----------------------------------------------------------------------------
 
@@ -227,7 +221,20 @@ void *memalign(size_t blocksize, size_t bytes)
 
 //-----------------------------------------------------------------------------
 
+#ifdef errno
+#undef errno
+#endif
 int errno = 0;
+
+int __fpclassify_double(double value)
+{
+	return __fpclassifyd(value);
+}
+
+double __nan(void)
+{
+	return __builtin_nan("");
+}
 
 //int stderr = 0;
 
@@ -716,7 +723,7 @@ extern void *__INIT_LIST__[];
 extern void *__EXIT_LIST__[];
 #endif
 
-extern struct DosLibrary *__DOSBase;
+struct DosLibrary *__DOSBase;
 extern struct Library *MathIeeeSingBasBase;
 extern struct Library *MathIeeeDoubBasBase;
 extern struct Library *MathIeeeDoubTransBase;

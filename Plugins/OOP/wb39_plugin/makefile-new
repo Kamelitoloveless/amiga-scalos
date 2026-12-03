@@ -73,7 +73,7 @@ $(BINDIR)/$(NAME) $(BINDIR)/$(NAME_DB) : $(OBJS_NAME)
 
 $(BINDIR)/$(TEST) $(BINDIR)/$(TEST_DB) : $(OBJS_TEST)
 	@$(ECHO) "Link $(TEST)"
-	@$(CC) $(STARTUP) $(OBJS_TEST) $(LFLAGS) $(DEFINES) -o$(BINDIR)/$(TEST_DB)
+	@$(CC) $(STARTUP) $(OBJS_TEST) $(filter-out -nostartfiles,$(LFLAGS)) $(DEFINES) -o$(BINDIR)/$(TEST_DB)
 	@$(STRIP) $(SFLAGS) $(BINDIR)/$(TEST_DB) -o $(BINDIR)/$(TEST)
 	@chmod u+x $@
 

@@ -532,13 +532,6 @@ static void FreeCopyString(STRPTR lp);
 
 const char versTag[] = "\0$VER: Scalos Information.module V" VERS_MAJOR "." VERS_MINOR " (" __DATE__ ") " COMPILER_STRING;
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
-#include <dos.h>
-
-long _stack = 32768;		// minimum stack size, used by SAS/C startup code
-#endif
-
-
 //----------------------------------------------------------------------------
 
 int main(int argc, char *argv[])

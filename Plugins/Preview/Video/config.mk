@@ -80,16 +80,15 @@ else
 
 INCLUDES	+=	#
 
-LFLAGS	+=	-specs=gg:etc/specs -nostdlib\
-		-lm2 \
-		-lgcc \
-		-lmempools \
-		-lnix\
-		-lc \
+LFLAGS	+=	-lmempools \
+		-lnix \
+		-lnixmain \
 		-ldebug \
 		-lamiga21 \
 		-lamiga \
 		-lstubs \
+		-lm \
+		-lgcc \
 		-Wl,-Map,video.map \
 #		--verbose \
 

@@ -51,7 +51,7 @@ else
 
 INCLUDES	+= 	#
 
-LFLAGS	+=	#
+LFLAGS	+=	-lmui
 
 endif
 endif

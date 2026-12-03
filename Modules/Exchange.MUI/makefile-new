@@ -24,6 +24,10 @@ include		config.mk
 
 OBJS	=      	$(OBJDIR)/Exchange.o \
 
+ifeq ($(MACHINE), m68k-amigaos)
+OBJS	+=	$(OBJDIR)/saslib.o
+endif
+
 ##############################################################################
 #
 # Autodependencies

@@ -148,12 +148,6 @@ BOOL FastFSType;
 
 //-----------------------------------------------------------------------------
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
-#include <dos.h>
-
-long _stack = 16384;	// stack size.
-#endif
-
 struct IntuitionBase *IntuitionBase;
 struct GfxBase *GfxBase;
 struct Library *GadToolsBase, *IconBase, *DiskfontBase;

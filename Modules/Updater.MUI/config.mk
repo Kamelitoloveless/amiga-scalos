@@ -64,18 +64,29 @@ else
 ###############################################################################
 # AmigaOS
 
+OPTIONS		:=	$(filter-out -noixemul,$(OPTIONS))
+CFLAGS		:=	$(filter-out -noixemul,$(CFLAGS)) -mcrt=clib2
+LFLAGS		:=	-mcrt=clib2 \
+			-L$(TOPLEVEL)/68k-gcc-lib \
+			-L$(AMIGA_TARGET_PREFIX)/clib2/lib \
+			$(filter-out -noixemul,$(LFLAGS))
+
 INCLUDES	+=      -I$(AMISSL_INC_DIR)\
 
 LFLAGS	+=	-nodefaultlibs \
+		-Wl,--start-group \
 		-lcurl \
 		-lamissl \
+		-lmui \
 		-lz \
-		-lm2 \
-		-lgcc \
 		-lc \
+		-lm \
 		-ldebug \
-		-lamiga \
+		$(AMIGA_TARGET_PREFIX)/lib/libamiga.a \
 		-lstubs \
+		-lgcc \
+		-Wl,--end-group \
+		-Wl,--wrap=ioctl \
 
 CFLAGS		+=	-Dfd_set=APTR
 

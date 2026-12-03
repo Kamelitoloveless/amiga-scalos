@@ -6,10 +6,11 @@ include $(TOPLEVEL)/rules.mk
 ##############################################################################
 
 COMMON_DIR	= $(TOPLEVEL)/common/Plugin
+SASLIB_DIR	= $(TOPLEVEL)/common/saslib
 
-INCLUDES	+= -I$(COMMON_DIR)
+INCLUDES	+= -I$(COMMON_DIR) -I$(SASLIB_DIR)
 
-vpath 	%.c	$(COMMON_DIR)
+vpath 	%.c	$(COMMON_DIR) $(SASLIB_DIR)
 
 ##############################################################################
 
@@ -53,9 +54,7 @@ else
 ###############################################################################
 # AmigaOS
 
-LFLAGS	+=	-lscalos \
-		-lpreferences \
-		-lmempools \
+LFLAGS	+=	-lmempools \
 		-lnix \
 		-lnixmain \
 		-lamiga21 \

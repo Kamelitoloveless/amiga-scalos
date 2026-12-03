@@ -46,6 +46,7 @@ else
 
 LFLAGS	+=	-lnix \
 		-lnixmain \
+		-lmui \
 		-lamiga21 \
 		-lamiga \
 		-lstubs

@@ -73,6 +73,8 @@ INCLUDES	+=	#
 LFLAGS	+=	-lmempools \
 		-lpng \
 		-lz \
+		-lm \
+		-lgcc \
 		-ldebug \
 		-lamiga21 \
 		-lamiga \

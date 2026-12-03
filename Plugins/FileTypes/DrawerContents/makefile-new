@@ -26,6 +26,10 @@ OBJS	=       $(BEGIN_OBJS) \
 		$(OBJDIR)/DrawerContents.o \
 		$(END_OBJS)
 
+ifeq ($(MACHINE), m68k-amigaos)
+OBJS	+=	$(OBJDIR)/saslib.o
+endif
+
 ##############################################################################
 #
 # Autodependencies

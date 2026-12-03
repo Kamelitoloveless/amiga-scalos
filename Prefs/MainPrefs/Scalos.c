@@ -163,12 +163,6 @@ struct LocaleInfo
 
 //-----------------------------------------------------------------
 
-#if !defined(__amigaos4__) && !defined(__AROS__)
-#include <dos.h>
-
-long _stack = 16384;		// minimum stack size, used by SAS/C startup code
-#endif
-
 //----------------------------------------------------------------------------
 
 static ULONG TextWindowColumnsListDragQuery(Class *cl, Object *obj, struct MUIP_DragQuery *msg);
